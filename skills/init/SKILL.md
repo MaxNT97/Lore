@@ -43,7 +43,7 @@ Read only what exists; skip silently what doesn't.
 ## 4. Write .kb/
 
 ```bash
-mkdir -p .kb/conventions .kb/domains
+mkdir -p .kb/conventions .kb/domains .kb/architecture
 ```
 
 ### .kb/kit.yaml
@@ -132,4 +132,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `respect` list in one line, proposed domains if any (ask), and the next step: `/kit:ticket <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `respect` list in one line, proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit:ticket <ticket>`.

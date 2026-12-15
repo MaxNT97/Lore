@@ -26,6 +26,7 @@ Lệnh này ghi `"kit@agent-kit": true` vào `.claude/settings.local.json` (file
 
 - `/kit:init`: đọc config agent sẵn có (chỉ đọc), thu bằng chứng về commit, code, test, env, rồi tạo `.kb/kit.yaml`, `.kb/INDEX.md` và `.kb/conventions/*.md`. Nó thêm `/.kb` vào `.git/info/exclude` và chép tools vào `.kb/.kit/`. Nếu repo là worktree, `.kb` sẽ là symlink tới `.kb` của bản checkout chính.
 - `/kit:ticket <ticket>`: chạy các gate: hiểu ticket → root cause → ≥2 phương án → env + baseline → fix + regression test → so với baseline, typecheck, lint → báo cáo → ghi lại vào kb.
+- `/kit:design <feature>`: thiết kế kiến trúc từ chính bài toán, dùng exemplar của repo để lấy style (xem mục Thiết kế kiến trúc).
 - `/kit:spec [đối tượng đọc]`: viết hoặc chỉnh spec (xem mục Spec bên dưới).
 - `/kit:kb`: nạp kiến thức khi bắt đầu ticket, đề xuất 1–3 fact khi kết thúc. Fact chỉ được ghi sau khi bạn duyệt.
 
@@ -117,6 +118,21 @@ Model của subagent được kit tự truyền vào. Model của session chính
 Review bằng AI chỉ là lớp lọc trước, không thay reviewer và QC là người, vì reviewer AI có thể chung điểm mù với tác giả.
 
 Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy từ brief. Mục decision gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi, và ticket sau chạm vào vùng đó sẽ được nhắc lại.
+
+## Thiết kế kiến trúc (`/kit:design`)
+
+Dùng khi cần thiết kế một module hay hệ thống mới. Ticket feature cỡ M/L tự gọi ở gate 3. Claude không áp sẵn một kiến trúc cố định:
+
+```
+Yêu cầu → trả lời 6 câu hỏi thiết kế cho chính feature này
+        → nhận diện dạng bài toán → kỹ thuật ứng viên
+        → đọc exemplar để lấy style (không lấy hình dạng)
+        → 2–3 phương án, mỗi quyết định gắn với câu hỏi sinh ra nó → bạn chọn
+```
+
+6 câu hỏi: dữ liệu đi qua những trạng thái nào · cái gì đổi, cái gì đứng yên · cái gì ngoài tầm kiểm soát · hỏng thì phục hồi ra sao · làm sao biết chạy đúng trên production · đưa lên production an toàn thế nào.
+
+Exemplar là các module mẫu của repo, lưu ở `.kb/architecture/arch-<name>.md`, có sources nên tự stale khi module đổi. Exemplar chỉ được thêm khi bạn duyệt: lúc `/kit:init` (bạn chỉ định module nào là mẫu) hoặc cuối một ticket feature.
 
 ## Cách trình bày
 

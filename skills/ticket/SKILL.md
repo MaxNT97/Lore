@@ -177,6 +177,7 @@ Also question the ticket itself when there is reason to: if the request looks li
    - fit with existing repo patterns (cite one)
    - effort
    - perf / backward compatibility
+   For a feature of size M/L that needs a new module or subsystem, build the options with the `kit:design` skill (six design questions first, exemplars for style only); its options and table replace the ones here, with the criteria above included.
    List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Chọn phương án nào?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
@@ -282,4 +283,4 @@ The author (this session) does not judge its own work. Review and QC run in fres
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
 
-8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Then set `phase: done` in the brief.
+8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `kit:design`); save only on the user's yes. Then set `phase: done` in the brief.
