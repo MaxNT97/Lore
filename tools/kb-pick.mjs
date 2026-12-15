@@ -71,7 +71,8 @@ results.forEach(function (r) {
     else if (touchedDirs.indexOf(dirOf(s.path)) >= 0 && score < 2) { score = 2; why = 'same dir ' + dirOf(s.path); }
   });
   const domain = (r.entry.rel.match(/^domains\/([^/]+)\//) || [])[1] || m.topic;
-  if (score < 1 && hitDomains[domain]) { score = 1; why = 'domain ' + domain + ' (' + hitDomains[domain] + ')'; }
+  if (hitDomains[domain] && /^map-/.test(String(m.id))) { score = 4; why = 'map of domain ' + domain; }
+  else if (score < 1 && hitDomains[domain]) { score = 1; why = 'domain ' + domain + ' (' + hitDomains[domain] + ')'; }
   if (score) picked.push({ r: r, score: score, why: why });
 });
 
@@ -91,6 +92,13 @@ out.push(touched.length + ' paths, domains hit: ' + (Object.keys(hitDomains).joi
 if (!picked.length) out.push('no matching entries');
 picked.slice(0, max).forEach(function (p) { out.push('- ' + line(p.r) + '  (' + p.why + ')'); });
 if (picked.length > max) out.push('... ' + (picked.length - max) + ' more lower-ranked matches');
+const noMap = Object.keys(hitDomains).filter(function (d) {
+  return !results.some(function (r) {
+    const dom = (r.entry.rel.match(/^domains\/([^/]+)\//) || [])[1] || r.entry.meta.topic;
+    return dom === d && /^map-/.test(String(r.entry.meta.id));
+  });
+});
+if (noMap.length) out.push('no map yet for domain: ' + noMap.join(', '));
 if (conventions.length) {
   out.push('conventions:');
   conventions.forEach(function (r) { out.push('- ' + line(r)); });

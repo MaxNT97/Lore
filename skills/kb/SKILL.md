@@ -40,7 +40,7 @@ domains:
    - only a domain known: `node .kb/.kit/bin/kb-pick.mjs --domain <name>`
    - nothing known yet: read `.kb/INDEX.md` (one line per entry) and choose by topic/summary.
    kb-pick also refreshes statuses and lists the convention entries.
-2. Read only the picked entries you need now (at most ~5). Conventions: read the one the current gate needs (test, env, commit…), not all.
+2. If a touched domain has a `map-<domain>` entry (kb-pick lists it first), read it before anything else: it tells you which files play which role, so exploration only fills the gaps. Then read only the other picked entries you need now (at most ~5). Conventions: read the one the current gate needs (test, env, commit…), not all.
 3. By status:
    - `fresh`: trust it. Don't re-verify.
    - `stale(n)` / `broken`, and the ticket needs it: run `git diff <verified_at>..HEAD -- <sources>` (for broken, `git log --oneline -n 5 -- <path>`), fix the facts that changed, drop sources that no longer matter, then `node .kb/.kit/bin/kb-stamp.mjs <id>` (add `--source <path>` / `--drop-source <path>` / `--dep <name>` as needed). If the diff doesn't touch the facts, just re-stamp.
@@ -70,8 +70,31 @@ Entries are read later by someone (or a model) with no context from this ticket.
    ```
 
    Store it in `.kb/domains/<domain>/`. When a later ticket loads a decision entry, mention it before proposing options, especially if an option was rejected before.
-3. For each fact and the decision, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
-4. Only after approval:
+3. For each fact, the decision, the map and each lesson, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
+4. **Domain map**: for each domain this ticket explored, propose creating `map-<domain>` if kb-pick reported "no map yet", or updating the lines that changed if the map is stale or the ticket found a key file it lacked. It doesn't count toward the 3 facts. Format:
+
+   ```md
+   ---
+   id: map-<domain>
+   topic: <domain>
+   summary: <one line: the main flow, e.g. "input → model → render; selection ở selection.ts">
+   sources:
+     - {path: <each key file listed below>, blob: }
+   ---
+   - <role>: <path> — <what it owns, one line>
+   - Test: <test dir> — <how to run one file>
+   ```
+
+   At most ~10 key files: entry points, state/model, the main flow steps, the place bugs usually land, tests. Don't list every file (glob finds them); list what glob can't tell: the role. Reuse what the exploration subagent already found.
+5. **Retro** (if `.kb/.work/<ticket>.md` has lines under `## Sai lệch`): propose at most 2 lessons. Each lesson has three parts:
+   - **Chuyện gì xảy ra**: from the logged facts;
+   - **Vì sao sai**: the cause of the mistake itself (what was skipped, assumed or misread), not a general "chưa cẩn thận";
+   - **Quy tắc kiểm tra**: a concrete check to do next time, with its trigger ("bug caret trong zcinput → kiểm `selectable` của node trước khi nghi async").
+   Drop any lesson that can't be phrased as a concrete check. Then pick the scope:
+   - **domain/code**: an entry `lesson-<slug>` with `topic: lesson` in `.kb/domains/<domain>/`, with the sources it depends on, so it goes stale when that code changes and kb-pick loads it for that domain;
+   - **general** (how you work, any repo area): one line in `.kb/lessons.md` (`- <trigger> → <check> (<ticket>)`). Keep that file at most ~10 lines: when full, propose merging or dropping old lines instead of adding.
+   If nothing was logged, say so in one line and skip the retro.
+6. Only after approval:
    - write the file under `.kb/conventions/` (repo-wide) or `.kb/domains/<domain>/`;
    - if the domain is new or its paths don't cover the sources, add or extend it under `domains:` in `kit.yaml` (path prefixes, directory-level);
    - `node .kb/.kit/bin/kb-stamp.mjs <id> --ticket <TICKET>`. Sources must be committed in HEAD; if not, stamp after the commit or drop them.

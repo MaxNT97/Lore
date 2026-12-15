@@ -41,7 +41,18 @@ Subagents: pass `model` explicitly when you start them. The main session's model
 
 ## Gate 0: load knowledge
 
-Use the `kit:kb` skill (start). Mention any `decision-*` entry that touches this area.
+Use the `kit:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
+
+## Deviation log
+
+Log mistakes as they happen, not from memory at the end. Whenever one of these occurs, append one factual line to `## Sai lệch` in `.kb/.work/<ticket>.md` (create the brief early if Phase A hasn't locked yet): `<gate>: <what was expected or proposed> → <what turned out true> (<evidence>)`.
+- the user rejects or corrects a root cause, an option, a plan or a brief;
+- the user picks an option other than your recommendation (log the reason they gave);
+- Phase B or C goes back to Phase A;
+- a review finding of severity blocker/major is confirmed (fixed, or the user rules against the author);
+- a QC test case fails;
+- a new failure appears against the baseline.
+Facts only: no lesson, no excuse. Lessons are drawn at gate 8.
 
 ## Phase A: clarify until the user locks the final option
 
@@ -81,7 +92,7 @@ Also question the ticket itself when there is reason to: if the request looks li
 
 1. **Understand**: restate what the type requires (table above) in a few lines. Missing or ambiguous items become open questions.
 
-2. **Root cause — CHECKPOINT**: find where the behavior originates (explore via subagent), then present in this order:
+2. **Root cause — CHECKPOINT**: find where the behavior originates. Start from the domain map if one was loaded; give it to the exploration subagent and ask it to confirm or correct the map and only search what the map doesn't cover. Then present in this order:
    - **Kết luận**: one sentence, "<symptom> xảy ra vì <cause>". Keep cause (what is wrong) separate from mechanism (how it produces the symptom).
    - **Cơ chế**: a short arrow chain, each step with file:line, e.g. `click → onSelect (block.ts:42) → selectable=false bỏ qua → caret về đầu dòng`.
    - **Đã kiểm / Giả định**: two short lists; say how each verified item was checked.
@@ -130,6 +141,8 @@ locked_at: <short sha>
 - Ngoài phạm vi: <...>
 - Spec: .kb/.work/<ticket>.spec.md (if one was written)
 - Câu hỏi đã chốt: <question → answer> (only those that shaped the decision)
+
+## Sai lệch
 
 ## QC test cases
 | TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual |
@@ -190,4 +203,4 @@ The author (this session) does not judge its own work. Review and QC run in fres
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
 
-8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief. Then set `phase: done` in the brief.
+8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Then set `phase: done` in the brief.

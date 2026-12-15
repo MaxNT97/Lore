@@ -78,6 +78,12 @@ Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), 
 - **Kết luận**: bảng finding và test case; bạn quyết có chuyển cho người review hay chưa.
 - **Bàn giao** (`.kb/.work/<ticket>.handoff.md`): mô tả MR cho reviewer và ghi chú test cho QC, viết theo đúng người đọc. Toàn bộ finding và kết quả QC lưu ở `.kb/.work/<ticket>.review.md`.
 
+**Bản đồ domain** (`map-<domain>`): mỗi domain có một mục liệt kê tối đa ~10 file chính kèm vai trò (entry point, state, các bước chính, nơi bug hay xảy ra, test). Mục này không liệt kê mọi file, vì glob đã tìm được; nó ghi lại điều glob không trả lời được: file nào làm gì. Bản đồ được tạo ở ticket đầu tiên khám phá domain, tận dụng kết quả của subagent Explore. `kb-pick` luôn xếp bản đồ lên đầu và báo "no map yet" khi domain chưa có bản đồ. Ticket sau đọc bản đồ trước, rồi chỉ dò phần còn thiếu. Bản đồ có sources nên tự stale khi một file chính đổi.
+
+**Đúc kết từ sai lầm.** Sai lầm được ghi ngay khi xảy ra, dưới dạng dữ kiện, vào `## Sai lệch` trong brief. Các tín hiệu được ghi: bạn bác root cause hay kế hoạch, bạn chọn phương án khác khuyến nghị, phải quay lại Phase A, review có finding blocker/major, QC fail, có lỗi mới so với baseline. Cuối ticket, Claude retro và đề xuất ≤2 bài học, mỗi bài gồm chuyện gì xảy ra → vì sao sai → quy tắc kiểm tra cụ thể. Bạn duyệt rồi mới lưu:
+- bài học gắn với domain/code: `.kb/domains/<d>/lesson-*.md`, có sources nên tự stale khi code đổi, và được `kb-pick` nạp khi làm ticket cùng domain;
+- bài học về cách làm việc chung: `.kb/lessons.md`, tối đa ~10 dòng, được đọc ở đầu mỗi ticket.
+
 **Model theo phase:**
 
 | Việc | Model |
