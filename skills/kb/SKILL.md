@@ -50,8 +50,26 @@ domains:
 ## End of a ticket
 
 1. Propose at most 3 facts, each either `add` (new entry) or `update <id>`. Good facts are non-obvious, reusable and cost time to rediscover: env quirks, gotchas, which file owns a behavior and why, how to run or test something. Not: what grep finds in seconds, things in the diff, the ticket story, or anything already in CLAUDE.md/AGENTS.md/rules.
-2. For each, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
-3. Only after approval:
+2. If the ticket went through a solution choice (kit:ticket gate 3), also propose one decision record. It doesn't count toward the 3 facts:
+
+   ```md
+   ---
+   id: decision-<short-slug>
+   topic: decision
+   summary: <area>: chose <option> over <others> because <deciding criterion>
+   tickets: [ZPC-xxxx]
+   sources:
+     - {path: <files the chosen option changed or relies on>, blob: }
+   ---
+   - Problem: <root cause, one line>
+   - Chosen: <option> — <why, the deciding criteria>
+   - Rejected: <option> — <why>  (one line each)
+   - Revisit if: <condition that would flip the choice>
+   ```
+
+   Store it in `.kb/domains/<domain>/`. When a later ticket loads a decision entry, mention it before proposing options, especially if an option was rejected before.
+3. For each fact and the decision, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
+4. Only after approval:
    - write the file under `.kb/conventions/` (repo-wide) or `.kb/domains/<domain>/`;
    - if the domain is new or its paths don't cover the sources, add or extend it under `domains:` in `kit.yaml` (path prefixes, directory-level);
    - `node .kb/.kit/bin/kb-stamp.mjs <id> --ticket <TICKET>`. Sources must be committed in HEAD; if not, stamp after the commit or drop them.

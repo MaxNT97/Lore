@@ -44,6 +44,17 @@ node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] -- <command>
 
 Tools được chép vào trong repo vì guardrail của một số repo (ví dụ ZHarness) chặn path nằm ngoài repo. Tools chạy được trên Node ≥ 12 và không có dependency.
 
+## Checkpoint: chỗ bạn quyết định
+
+`/kit:ticket` dừng hẳn và chờ bạn trả lời ở các chỗ sau:
+
+1. **Root cause** (gate 2): chuỗi nguyên nhân kèm file:line, tách phần đã kiểm với phần suy luận, nêu độ chắc chắn và các giả thuyết đã loại.
+2. **Giải pháp** (gate 3): 2–3 phương án trong một bảng chấm theo cùng bộ tiêu chí: root cause hay chỉ symptom, phạm vi ảnh hưởng, rủi ro regression, khả năng test, hợp pattern của repo, công sức, perf/tương thích. Khuyến nghị của Claude nằm tách riêng sau bảng. Bạn có thể chọn, kết hợp hoặc đưa phương án của mình.
+3. **Kế hoạch** (gate 3b): file sẽ sửa, thiết kế test regression, những gì ngoài phạm vi. Chưa duyệt thì chưa code.
+4. **Lệch kế hoạch** (gate 5): nếu kế hoạch sai hoặc phạm vi phình ra, Claude dừng để hỏi, không tự đổi hướng.
+
+Cuối ticket, ngoài ≤3 fact, kit còn đề xuất một mục `decision-*`: phương án đã chọn, các phương án bị loại kèm lý do, và điều kiện để xem xét lại. Mục này gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi. Ticket sau chạm vào vùng đó sẽ được nhắc lại.
+
 ## Giảm token
 
 - Log test/lint không bao giờ đổ thẳng vào context: mọi lệnh đều chạy qua `kb-run`, và lần sau so với baseline.
