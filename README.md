@@ -53,8 +53,10 @@ Tools được chép vào trong repo vì guardrail của một số repo (ví d�
   A  làm rõ: hỏi loại + cỡ → hiểu ticket ⇄ root cause ⇄ giải pháp ⇄ kế hoạch
      (vòng lặp với danh sách câu hỏi mở) → bạn "chốt" → brief .kb/.work/<ticket>.md
   ── /compact ──
-  B  baseline → fix + regression test → verify → báo cáo → ghi kb
+  B  baseline → fix + regression test → verify → báo cáo
      (gặp khúc mắc mới thì quay lại A)
+  C  review độc lập → tác giả phản hồi → QC độc lập → bạn kết luận → bàn giao
+  →  ghi kb
 ```
 
 Claude không tự quyết thay bạn, kể cả những việc trông hiển nhiên:
@@ -67,6 +69,28 @@ Claude không tự quyết thay bạn, kể cả những việc trông hiển nh
 Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), Claude luôn recap theo khuôn: "Đã làm" một câu, kèm bảng **Trước → Sau** cho hành vi, code (logic cũ → logic mới, kèm file:line) và test. Mỗi dòng recap cũng được ghi vào phần `## Tiến độ` của brief. Báo cáo cuối gộp lại thành: các bước đã làm, Trước → Sau cho cả ticket, phần đã verify và chưa verify, rủi ro.
 
 **Spec** (`/kit:spec`, hoặc khi `kit:ticket` hỏi và bạn đồng ý): viết hoặc chỉnh spec cho Dev, QC, PO hay Manager. Skill này tách bạch Problem, Objective, Requirement, Constraint, Solution và Implementation; gắn nhãn từng ý là Đã thống nhất, Giả định hay Đề xuất; chỉ chọn những section bài toán cần; đánh mã requirement (`R1…`) và acceptance criteria (`AC1…`); và tự kiểm tra trước khi trả về. Spec lưu ở `.kb/.work/<ticket>.spec.md`. Mã `AC` được dùng tiếp ở Phase B: mỗi test ghi rõ AC nó cover, và báo cáo có một dòng cho mỗi AC.
+
+**Phase C, review và QC công tâm.** Người kiểm không phải người viết, và tiêu chí được chốt trước khi viết code:
+- Kế hoạch ở Phase A có bảng **QC test cases** dạng black-box (từ AC hoặc expected behavior, gồm cả boundary, error path, và hành vi lân cận không được đổi). Bảng này được khoá cùng brief; muốn sửa phải quay lại Phase A, không được sửa cho khớp code.
+- **Review**: một subagent mới, không thấy hội thoại, chỉ nhận brief, spec, diff và rules của repo. Nó được giao *tìm lý do khiến code sai*. Mỗi finding phải có file:line, mức độ và kịch bản gây lỗi. Với ticket `L`, Claude hỏi bạn có chạy thêm `/code-review` ở mức cao không.
+- **Tác giả phản hồi**: với mỗi finding, hoặc sửa, hoặc phản bác kèm bằng chứng. Tác giả không tự đóng finding; tranh chấp do **bạn phân xử**.
+- **QC**: một subagent mới khác chạy đúng các test case đã khoá (tự động qua `kb-run`, còn manual thì để lại cho người), báo pass/fail kèm bằng chứng.
+- **Kết luận**: bảng finding và test case; bạn quyết có chuyển cho người review hay chưa.
+- **Bàn giao** (`.kb/.work/<ticket>.handoff.md`): mô tả MR cho reviewer và ghi chú test cho QC, viết theo đúng người đọc. Toàn bộ finding và kết quả QC lưu ở `.kb/.work/<ticket>.review.md`.
+
+**Model theo phase:**
+
+| Việc | Model |
+|---|---|
+| Phase A (root cause, giải pháp, kế hoạch) | opus |
+| Dò code (Explore) | haiku; sonnet khi luồng phức tạp |
+| Phase B | sonnet cho ticket S/M, opus cho L |
+| Review | opus |
+| QC, bàn giao | sonnet |
+
+Model của subagent được kit tự truyền vào. Model của session chính do bạn đổi (`/model`); kit chỉ đề xuất ở bước chốt, ngay trước `/compact`, vì lúc đó cache đằng nào cũng phải dựng lại.
+
+Review bằng AI chỉ là lớp lọc trước, không thay reviewer và QC là người, vì reviewer AI có thể chung điểm mù với tác giả.
 
 Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy từ brief. Mục decision gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi, và ticket sau chạm vào vùng đó sẽ được nhắc lại.
 

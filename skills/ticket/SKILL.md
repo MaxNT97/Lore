@@ -21,9 +21,23 @@ Every checkpoint message follows the kit style (injected at session start) and t
 ## Token rules (all gates)
 
 - Every test, typecheck, lint or build command goes through `node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] -- <command>`. It keeps the full log in `.kb/.kit/runs/<name>.log` and prints only the summary, the failures and a few detail lines. Read the log only by line range, when the summary is not enough. Never pipe raw test output into the conversation.
-- Wide searches (more than ~3 files to open, or "where is X handled") go to an `Explore` subagent with `model: haiku` (`sonnet` if the reasoning is subtle). Ask it for conclusions with file:line references, not file contents. Read only the lines you then need.
+- Wide searches (more than ~3 files to open, or "where is X handled") go to an `Explore` subagent (model per the table below). Ask it for conclusions with file:line references, not file contents. Read only the lines you then need.
 - Grep before reading; read by line range in large files.
 - One ticket per session. When Phase A is locked, suggest the user run `/compact`; the brief carries the decisions forward.
+
+## Models
+
+Strong model where a wrong judgment is expensive, cheap model where the work follows clear instructions.
+
+| Work | Model |
+|---|---|
+| Phase A in the main session (root cause, options, plan) | opus |
+| Exploration subagent (`Explore`) | haiku; sonnet for subtle flows (async, state, many layers) |
+| Phase B in the main session | sonnet for size S/M, opus for L |
+| 7a review subagent | opus (at least as strong as the author) |
+| 7c QC subagent, 7e handoff | sonnet |
+
+Subagents: pass `model` explicitly when you start them. The main session's model is the user's call (`/model`): never assume it changed; propose a switch only at the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway and the brief carries the decisions.
 
 ## Gate 0: load knowledge
 
@@ -88,8 +102,9 @@ Also question the ticket itself when there is reason to: if the request looks li
 3b. **Plan — CHECKPOINT**: for the chosen option:
    - files to change and what changes in each;
    - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
-   - what is explicitly out of scope.
-   Use a small table (file | thay đổi) for the files. Last line: "Duyệt kế hoạch này chứ?"
+   - what is explicitly out of scope;
+   - **QC test cases**, black-box, derived from the expected behavior (bug) or the `AC`s (feature), never from the code you are about to write: the main case, boundaries, error paths and neighboring behavior that must not change. Table: `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`.
+   Use a small table (file | thay đổi) for the files. Last line: "Duyệt kế hoạch này chứ?" The QC test cases are locked with the brief; later they change only through Phase A, never to fit the code.
 
 ### Lock — CHECKPOINT
 
@@ -115,9 +130,12 @@ locked_at: <short sha>
 - Ngoài phạm vi: <...>
 - Spec: .kb/.work/<ticket>.spec.md (if one was written)
 - Câu hỏi đã chốt: <question → answer> (only those that shaped the decision)
+
+## QC test cases
+| TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual |
 ```
 
-Then suggest `/compact`.
+Then suggest `/compact`, and the model for Phase B per the table ("Ticket M: nên đổi sang Sonnet bằng `/model sonnet` sau khi compact"). The user decides.
 
 ## Phase B: implement the locked brief
 
@@ -140,7 +158,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 4. **Env and baseline**: check the runtime against `.kb` conventions (Node version, package manager, test command). Before changing anything, run the relevant tests with `kb-run.mjs base-<scope> -- <cmd>`; failures already present are part of the baseline.
 
 5. **Fix and regression test**: implement the approved plan. With a spec, each test names the `AC` it covers. Show the regression test failing without the fix and passing with it, both via `kb-run.mjs`.
-   **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing.
+   **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
 
 6. **Verify**: run the targeted tests first, then the full suite once, each with `--baseline` so only new failures show. Typecheck and lint the changed files with the repo's own commands, also via `kb-run.mjs`.
 
@@ -149,6 +167,27 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
    - **Trước → Sau** for the whole ticket: behavior (repro result before vs after), code (one row per changed file: old logic → new logic, and why), tests (baseline vs final: counts, the new regression test, failures that remain from the baseline).
    - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why. With a spec, one row per `AC`: covered by which test or manual check, or not verified.
    - Risks left and any deviation from the locked brief.
-   No retelling of how you explored.
+   No retelling of how you explored. This is the author's self-report; Phase C checks it independently.
+
+## Phase C: independent review and QC
+
+The author (this session) does not judge its own work. Review and QC run in fresh subagents that never see this conversation or your reasoning; they get only the locked brief, the spec, the diff since `locked_at` and the repo's rules. Fill in the ticket id and `locked_at` in the subagent briefs below; add nothing else from this conversation. Their findings go to `.kb/.work/<ticket>.review.md`. Set `phase: C` in the brief.
+
+7a. **Review**: start a fresh `general-purpose` subagent (no fork, `model: opus`) with this brief, filled in:
+   > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; conventions of this repo. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
+   For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
+
+7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. You never close or downgrade a finding yourself.
+   **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
+
+7c. **QC**: start another fresh `general-purpose` subagent (`model: sonnet`) with this brief:
+   > You are QC for a change you did not write. Execute the locked QC test cases in `.kb/.work/<ticket>.md` exactly as written; do not change or drop any. Run automated ones through `node .kb/.kit/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. For each TC report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
+   A failed TC goes back to the author as a finding (7b). A TC that looks wrong is a Phase A question for the user, not something to edit.
+
+7d. **Verdict — CHECKPOINT**: one table for the user: findings (fixed / ruled / open) and TCs (pass / fail / manual). First sentence: ready for human review or not, and why. The user decides.
+
+7e. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `kit:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
+   - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
+   - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
 
 8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief. Then set `phase: done` in the brief.
