@@ -23,11 +23,14 @@ try {
   }
   const results = runCheck(root);
   const bad = results.filter(function (r) { return r.status !== 'fresh'; }).length;
+  let style = '';
+  try { style = fs.readFileSync(path.join(pluginRoot, 'style.md'), 'utf8').trim().slice(0, 4000); } catch (e) {}
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
       additionalContext: 'kit: this repo has a knowledge base at .kb/ (' + results.length + ' entries, ' + bad +
-        ' not fresh; list in .kb/INDEX.md). Use the kit:kb skill at ticket start and end; kit:ticket for the ticket workflow.'
+        ' not fresh; list in .kb/INDEX.md). Use the kit:kb skill at ticket start and end; kit:ticket for the ticket workflow.' +
+        (style ? '\n\n' + style : '')
     }
   };
   if (bad) out.systemMessage = 'kit: ' + bad + ' mục kiến thức lỗi thời';

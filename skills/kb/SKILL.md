@@ -45,9 +45,11 @@ domains:
    - `fresh`: trust it. Don't re-verify.
    - `stale(n)` / `broken`, and the ticket needs it: run `git diff <verified_at>..HEAD -- <sources>` (for broken, `git log --oneline -n 5 -- <path>`), fix the facts that changed, drop sources that no longer matter, then `node .kb/.kit/bin/kb-stamp.mjs <id>` (add `--source <path>` / `--drop-source <path>` / `--dep <name>` as needed). If the diff doesn't touch the facts, just re-stamp.
    - `stale` / `broken`, and the ticket doesn't need it: leave it.
-4. Tell the user in one or two Vietnamese lines which entries you are relying on.
+4. Tell the user in one or two Vietnamese lines which entries you are relying on, and anything an entry changes about the approach (e.g. a rejected option from a decision record).
 
 ## End of a ticket
+
+Entries are read later by someone (or a model) with no context from this ticket. Write them that way: `summary` is the conclusion itself, not a title ("Jest cần Node ≥ 22.22", not "Về jest"); each bullet is one fact plus its condition or evidence; no story of how it was found.
 
 1. Propose at most 3 facts, each either `add` (new entry) or `update <id>`. Good facts are non-obvious, reusable and cost time to rediscover: env quirks, gotchas, which file owns a behavior and why, how to run or test something. Not: what grep finds in seconds, things in the diff, the ticket story, or anything already in CLAUDE.md/AGENTS.md/rules.
 2. If the ticket went through a solution choice (kit:ticket gate 3), also propose one decision record. It doesn't count toward the 3 facts:

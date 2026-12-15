@@ -44,16 +44,32 @@ node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] -- <command>
 
 Tools được chép vào trong repo vì guardrail của một số repo (ví dụ ZHarness) chặn path nằm ngoài repo. Tools chạy được trên Node ≥ 12 và không có dependency.
 
-## Checkpoint: chỗ bạn quyết định
+## Luồng một ticket
 
-`/kit:ticket` dừng hẳn và chờ bạn trả lời ở các chỗ sau:
+```
+/kit:ticket ZPC-xxxx <mô tả>
+  0  nạp kiến thức (kb-pick)
+  A  làm rõ: hỏi loại + cỡ → hiểu ticket ⇄ root cause ⇄ giải pháp ⇄ kế hoạch
+     (vòng lặp với danh sách câu hỏi mở) → bạn "chốt" → brief .kb/.work/<ticket>.md
+  ── /compact ──
+  B  baseline → fix + regression test → verify → báo cáo → ghi kb
+     (gặp khúc mắc mới thì quay lại A)
+```
 
-1. **Root cause** (gate 2): chuỗi nguyên nhân kèm file:line, tách phần đã kiểm với phần suy luận, nêu độ chắc chắn và các giả thuyết đã loại.
-2. **Giải pháp** (gate 3): 2–3 phương án trong một bảng chấm theo cùng bộ tiêu chí: root cause hay chỉ symptom, phạm vi ảnh hưởng, rủi ro regression, khả năng test, hợp pattern của repo, công sức, perf/tương thích. Khuyến nghị của Claude nằm tách riêng sau bảng. Bạn có thể chọn, kết hợp hoặc đưa phương án của mình.
-3. **Kế hoạch** (gate 3b): file sẽ sửa, thiết kế test regression, những gì ngoài phạm vi. Chưa duyệt thì chưa code.
-4. **Lệch kế hoạch** (gate 5): nếu kế hoạch sai hoặc phạm vi phình ra, Claude dừng để hỏi, không tự đổi hướng.
+Claude không tự quyết thay bạn, kể cả những việc trông hiển nhiên:
 
-Cuối ticket, ngoài ≤3 fact, kit còn đề xuất một mục `decision-*`: phương án đã chọn, các phương án bị loại kèm lý do, và điều kiện để xem xét lại. Mục này gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi. Ticket sau chạm vào vùng đó sẽ được nhắc lại.
+- **Loại và cỡ ticket** luôn hỏi bạn: `bug` hoặc `feature` (biến thể `perf-crash`, `config-flag`), và cỡ `S`, `M`, `L`. Loại quyết định thế nào là "đủ rõ": bug cần repro và expected vs actual, feature cần acceptance criteria và phạm vi. Cỡ quyết định số lần dừng: với `S` thì gộp root cause, giải pháp và kế hoạch vào một tin nhắn; với `L` thì Claude hỏi có nên tách ticket không.
+- **Câu hỏi mở**: mỗi câu ghi rõ nó ảnh hưởng quyết định nào và Claude sẽ giả định gì nếu không có câu trả lời. Mỗi lượt Claude hỏi tối đa 3 câu, cuối mỗi tin nhắn ghi `Còn mở: N`. Claude không tự đi tiếp bằng giả định khi bạn chưa đồng ý.
+- **Checkpoint**: root cause (kết luận, cơ chế, đã kiểm/giả định, độ chắc), giải pháp (bảng 7 tiêu chí, khuyến nghị đặt sau bảng), kế hoạch (file, test, ngoài phạm vi).
+- **Chốt**: Phase A chỉ kết thúc khi bạn nói "chốt". Brief ghi lại vấn đề, root cause, phương án chốt, các phương án đã loại, kế hoạch và test. Sau `/compact` hoặc khi mở lại session, Claude đọc brief thay vì cả hội thoại. Thư mục `.kb/.work/` không lẫn vào INDEX.
+
+Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), Claude luôn recap theo khuôn: "Đã làm" một câu, kèm bảng **Trước → Sau** cho hành vi, code (logic cũ → logic mới, kèm file:line) và test. Mỗi dòng recap cũng được ghi vào phần `## Tiến độ` của brief. Báo cáo cuối gộp lại thành: các bước đã làm, Trước → Sau cho cả ticket, phần đã verify và chưa verify, rủi ro.
+
+Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy từ brief. Mục decision gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi, và ticket sau chạm vào vùng đó sẽ được nhắc lại.
+
+## Cách trình bày
+
+`style.md` chứa các nguyên tắc viết cho người đọc: kết luận trước, tách dữ kiện với giả định, chọn bảng/ví dụ/sơ đồ theo nội dung, ít chữ đậm. Hook SessionStart nạp file này vào context, nhưng chỉ ở repo đã init (khoảng 300 token, được cache). Muốn đổi cách trình bày thì sửa đúng file này. Mỗi checkpoint trong `kit:ticket` còn có khuôn riêng: kết luận một câu → bằng chứng → câu hỏi cần bạn trả lời.
 
 ## Giảm token
 

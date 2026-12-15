@@ -130,4 +130,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-Short Vietnamese summary: what was found per convention, what is `chưa rõ`, the `respect` list, anything blocked, and that `.kb/` is excluded. Suggest `/kit:ticket <ticket>` as the next step.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `respect` list in one line, proposed domains if any (ask), and the next step: `/kit:ticket <ticket>`.
