@@ -26,6 +26,7 @@ Lệnh này ghi `"kit@agent-kit": true` vào `.claude/settings.local.json` (file
 
 - `/kit:init`: đọc config agent sẵn có (chỉ đọc), thu bằng chứng về commit, code, test, env, rồi tạo `.kb/kit.yaml`, `.kb/INDEX.md` và `.kb/conventions/*.md`. Nó thêm `/.kb` vào `.git/info/exclude` và chép tools vào `.kb/.kit/`. Nếu repo là worktree, `.kb` sẽ là symlink tới `.kb` của bản checkout chính.
 - `/kit:ticket <ticket>`: chạy các gate: hiểu ticket → root cause → ≥2 phương án → env + baseline → fix + regression test → so với baseline, typecheck, lint → báo cáo → ghi lại vào kb.
+- `/kit:spec [đối tượng đọc]`: viết hoặc chỉnh spec (xem mục Spec bên dưới).
 - `/kit:kb`: nạp kiến thức khi bắt đầu ticket, đề xuất 1–3 fact khi kết thúc. Fact chỉ được ghi sau khi bạn duyệt.
 
 Hook SessionStart chỉ chạy ở repo đã có `.kb/kit.yaml`. Nó chép lại `.kb/.kit/` nếu plugin thay đổi, chạy kb-check, và báo "N mục kiến thức lỗi thời" khi N > 0.
@@ -64,6 +65,8 @@ Claude không tự quyết thay bạn, kể cả những việc trông hiển nh
 - **Chốt**: Phase A chỉ kết thúc khi bạn nói "chốt". Brief ghi lại vấn đề, root cause, phương án chốt, các phương án đã loại, kế hoạch và test. Sau `/compact` hoặc khi mở lại session, Claude đọc brief thay vì cả hội thoại. Thư mục `.kb/.work/` không lẫn vào INDEX.
 
 Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), Claude luôn recap theo khuôn: "Đã làm" một câu, kèm bảng **Trước → Sau** cho hành vi, code (logic cũ → logic mới, kèm file:line) và test. Mỗi dòng recap cũng được ghi vào phần `## Tiến độ` của brief. Báo cáo cuối gộp lại thành: các bước đã làm, Trước → Sau cho cả ticket, phần đã verify và chưa verify, rủi ro.
+
+**Spec** (`/kit:spec`, hoặc khi `kit:ticket` hỏi và bạn đồng ý): viết hoặc chỉnh spec cho Dev, QC, PO hay Manager. Skill này tách bạch Problem, Objective, Requirement, Constraint, Solution và Implementation; gắn nhãn từng ý là Đã thống nhất, Giả định hay Đề xuất; chỉ chọn những section bài toán cần; đánh mã requirement (`R1…`) và acceptance criteria (`AC1…`); và tự kiểm tra trước khi trả về. Spec lưu ở `.kb/.work/<ticket>.spec.md`. Mã `AC` được dùng tiếp ở Phase B: mỗi test ghi rõ AC nó cover, và báo cáo có một dòng cho mỗi AC.
 
 Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy từ brief. Mục decision gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi, và ticket sau chạm vào vùng đó sẽ được nhắc lại.
 

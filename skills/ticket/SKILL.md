@@ -41,6 +41,8 @@ Ask, don't decide. Offer the choices with what in the ticket text points to each
 Then read the matching references from `.kb/.kit/refs/`: bug → `bug-ui.md` (+ `perf-crash.md`), feature → `feature.md` (+ `config-flag.md`).
 If later evidence suggests a different type or size, ask the user; don't reclassify on your own.
 
+Also ask whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `kit:spec` skill during gates 1–3b; its requirements (`R…`) and acceptance criteria (`AC…`) become part of what gets locked.
+
 What "clear enough" means depends on the type:
 
 | | bug | feature |
@@ -111,6 +113,7 @@ locked_at: <short sha>
 - Kế hoạch: <files and changes>
 - Test: <regression test and what it asserts>
 - Ngoài phạm vi: <...>
+- Spec: .kb/.work/<ticket>.spec.md (if one was written)
 - Câu hỏi đã chốt: <question → answer> (only those that shaped the decision)
 ```
 
@@ -136,7 +139,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 
 4. **Env and baseline**: check the runtime against `.kb` conventions (Node version, package manager, test command). Before changing anything, run the relevant tests with `kb-run.mjs base-<scope> -- <cmd>`; failures already present are part of the baseline.
 
-5. **Fix and regression test**: implement the approved plan. Show the regression test failing without the fix and passing with it, both via `kb-run.mjs`.
+5. **Fix and regression test**: implement the approved plan. With a spec, each test names the `AC` it covers. Show the regression test failing without the fix and passing with it, both via `kb-run.mjs`.
    **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing.
 
 6. **Verify**: run the targeted tests first, then the full suite once, each with `--baseline` so only new failures show. Typecheck and lint the changed files with the repo's own commands, also via `kb-run.mjs`.
@@ -144,7 +147,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 7. **Report**: first sentence is the outcome ("Đã fix X; regression test và suite không có lỗi mới"). Then, in this order:
    - **Đã làm**: the steps from `## Tiến độ`, one line each.
    - **Trước → Sau** for the whole ticket: behavior (repro result before vs after), code (one row per changed file: old logic → new logic, and why), tests (baseline vs final: counts, the new regression test, failures that remain from the baseline).
-   - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why.
+   - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why. With a spec, one row per `AC`: covered by which test or manual check, or not verified.
    - Risks left and any deviation from the locked brief.
    No retelling of how you explored.
 
