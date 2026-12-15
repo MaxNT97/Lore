@@ -68,6 +68,7 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
+ticket_sources: {}   # host: method, learned by kit:ticket (mcp:<server> | gh | glab | browser | webfetch)
 domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
 ```
 
