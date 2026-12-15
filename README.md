@@ -51,8 +51,10 @@ Tools được chép vào trong repo vì guardrail của một số repo (ví d�
 /kit:ticket <link | ZPC-xxxx | mô tả>
   0a đọc ticket từ link → ## Ticket trong brief
   0  nạp kiến thức (kb-pick)
-  A  làm rõ: hỏi loại + cỡ → hiểu ticket ⇄ root cause ⇄ giải pháp ⇄ kế hoạch
-     (vòng lặp với danh sách câu hỏi mở) → bạn "chốt" → brief .kb/.work/<ticket>.md
+  1  đọc code nhanh (theo loại ghi trên ticket, chỉ để chọn cách đọc)
+  A  hỏi MỘT lượt: tóm tắt ticket + code · loại/cỡ (gợi ý kèm bằng chứng) · spec? · xưng hô · tất cả Q
+     → root cause (đọc sâu) ⇄ giải pháp ⇄ kế hoạch (câu hỏi mới → hỏi ngay)
+     → bạn "chốt" → brief .kb/.work/<ticket>.md
   ── /compact ──
   B  baseline → fix + regression test → verify → báo cáo
      (gặp khúc mắc mới thì quay lại A)
@@ -65,7 +67,12 @@ Tools được chép vào trong repo vì guardrail của một số repo (ví d�
 Claude không tự quyết thay bạn, kể cả những việc trông hiển nhiên:
 
 - **Loại và cỡ ticket** luôn hỏi bạn: `bug` hoặc `feature` (biến thể `perf-crash`, `config-flag`), và cỡ `S`, `M`, `L`. Loại quyết định thế nào là "đủ rõ": bug cần repro và expected vs actual, feature cần acceptance criteria và phạm vi. Cỡ quyết định số lần dừng: với `S` thì gộp root cause, giải pháp và kế hoạch vào một tin nhắn; với `L` thì Claude hỏi có nên tách ticket không.
-- **Câu hỏi mở**: mỗi câu ghi rõ nó ảnh hưởng quyết định nào và Claude sẽ giả định gì nếu không có câu trả lời. Mỗi lượt Claude hỏi tối đa 3 câu, cuối mỗi tin nhắn ghi `Còn mở: N`. Claude không tự đi tiếp bằng giả định khi bạn chưa đồng ý.
+- **Đọc code trước, rồi hỏi**: Claude đọc nhanh, có mục tiêu (bản đồ domain, đoạn code mà ticket nhắc tới, hành vi hiện tại) để không phải hỏi bạn những điều code trả lời được. Những gì đọc được từ code được nêu như dữ kiện, kèm nguồn, để bạn sửa nếu sai.
+- **Thứ tự đọc nhanh**: với bug, đi từ bản đồ → nơi triệu chứng xuất hiện → lần ngược data flow → `git log`/`blame` các dòng đáng ngờ → test hiện có. Với feature, đi từ bản đồ → entry point → một tính năng tương tự đã có (để theo đúng pattern) → config/flag → test. Dừng khi đã nói được hệ thống đang làm gì và thay đổi sẽ nằm ở đâu.
+- **Cách hỏi**: hỏi bằng kịch bản cụ thể, mỗi câu kèm bằng chứng (ticket nói gì / code đang làm gì / test khẳng định gì) và nhãn người trả lời được (`[PO]`, `[QC]`, `[bạn]`). Sau vòng trả lời đầu tiên, Claude nhắc lại cách hiểu trong 2–3 dòng để bạn xác nhận.
+- **Xưng hô**: trong lượt hỏi đầu tiên, với người chưa có trong `people:` của `kit.yaml`, Claude hỏi bạn tên, vai trò và cách xưng hô (chị/em, anh/em, bạn/mình…) rồi lưu lại, nên lần sau không hỏi nữa. Với bạn, Claude dùng cách xưng hô trong `~/.claude/CLAUDE.md`.
+- **Tin nhắn cho PO/QC**: với các câu có nhãn `[PO]`/`[QC]`, Claude soạn sẵn cho mỗi người một tin nhắn như đồng nghiệp hỏi nhau: bối cảnh → mình đã hiểu gì → chỗ vướng dưới dạng tình huống cụ thể, kèm lựa chọn và đề xuất → trả lời ngắn thế nào là đủ. Tin cho PO nói theo những gì người dùng thấy, không có chi tiết kỹ thuật. Bạn xem lại rồi tự gửi; khi bạn dán câu trả lời vào, Claude cập nhật các `Q` tương ứng.
+- **Câu hỏi mở**: Claude hỏi **tất cả** thắc mắc, không giữ lại câu nào. Câu hỏi được đánh số `Q1…` và nhóm theo quyết định mà nó ảnh hưởng. Mỗi câu có nhãn `[chặn]` (chưa trả lời thì chưa đi tiếp được) hoặc `[mặc định]` (đi tiếp được nếu bạn chấp nhận giả định của Claude). Bạn trả lời ngắn, ví dụ `Q1: a, Q3: không`. Cuối mỗi tin nhắn có dòng `Còn mở: N câu hỏi (M chặn)`. Claude không tự đi tiếp bằng giả định khi bạn chưa đồng ý.
 - **Checkpoint**: root cause (kết luận, cơ chế, đã kiểm/giả định, độ chắc), giải pháp (bảng 7 tiêu chí, khuyến nghị đặt sau bảng), kế hoạch (file, test, ngoài phạm vi).
 - **Chốt**: Phase A chỉ kết thúc khi bạn nói "chốt". Brief ghi lại vấn đề, root cause, phương án chốt, các phương án đã loại, kế hoạch và test. Sau `/compact` hoặc khi mở lại session, Claude đọc brief thay vì cả hội thoại. Thư mục `.kb/.work/` không lẫn vào INDEX.
 
