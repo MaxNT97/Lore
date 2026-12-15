@@ -35,9 +35,28 @@ Lệnh tay, chạy ở root repo:
 ```bash
 node .kb/.kit/bin/kb-check.mjs          # cập nhật status trong INDEX.md; --json, --count
 node .kb/.kit/bin/kb-stamp.mjs <id> [--ticket X] [--source P] [--drop-source P] [--dep N] [--drop-dep N]
+node .kb/.kit/bin/kb-pick.mjs [PATH...] [--changed [BASE]] [--domain NAME] [--max N]
+node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] -- <command>
 ```
 
+- `kb-pick`: chọn mục theo path, không phải đọc hết INDEX. Thứ tự ưu tiên: trùng đúng source → cùng thư mục → domain (theo bảng `domains` trong `kit.yaml`). Mặc định trả tối đa 6 mục, kèm danh sách các mục conventions.
+- `kb-run`: chạy lệnh test/lint/tsc. Log đầy đủ lưu vào `.kb/.kit/runs/<name>.log`; màn hình chỉ in tóm tắt, danh sách fail (jest/vitest/mocha/tsc/eslint) và vài dòng chi tiết. Có `--baseline` thì chỉ hiện các lỗi **mới** so với lần chạy baseline. Exit code giữ nguyên của lệnh gốc.
+
 Tools được chép vào trong repo vì guardrail của một số repo (ví dụ ZHarness) chặn path nằm ngoài repo. Tools chạy được trên Node ≥ 12 và không có dependency.
+
+## Giảm token
+
+- Log test/lint không bao giờ đổ thẳng vào context: mọi lệnh đều chạy qua `kb-run`, và lần sau so với baseline.
+- Việc khám phá rộng giao cho subagent `Explore` chạy bằng model rẻ (haiku), chỉ trả về kết luận kèm file:line.
+- Kiến thức được chọn theo path bằng `kb-pick`. Mục `fresh` thì tin luôn; mục stale chỉ đọc diff của source.
+- Mỗi session một ticket. Sau gate 3 và gate 5, kit đề xuất chạy `/compact`.
+
+Bảng domain trong `.kb/kit.yaml`:
+
+```yaml
+domains:
+  - {name: rtf-input, paths: [src/zcinput/, pc/rtf/]}
+```
 
 ## Format một mục kiến thức
 

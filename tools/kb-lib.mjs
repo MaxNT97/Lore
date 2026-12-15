@@ -197,6 +197,18 @@ export function loadEntries(root) {
   }).filter(Boolean);
 }
 
+export function loadDomains(root) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(kbDir(root), 'kit.yaml'), 'utf8'); } catch (e) { return []; }
+  const parsed = parseEntry('---\n' + text.replace(/\s+#\s.*$/gm, '') + '\n---\n');
+  return asList(parsed && parsed.meta.domains).map(function (d) {
+    if (d && typeof d === 'object') {
+      return { name: String(d.name || ''), paths: asList(d.paths).map(String).filter(Boolean) };
+    }
+    return { name: String(d), paths: [] };
+  }).filter(function (d) { return d.name; });
+}
+
 export function writeEntry(entry) {
   fs.writeFileSync(entry.file, serializeEntry(entry.meta, entry.body));
 }

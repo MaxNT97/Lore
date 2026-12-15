@@ -37,7 +37,7 @@ Read only what exists; skip silently what doesn't.
 - Branches: `git branch -r --format='%(refname:short)' | head -100`, the default branch (`git symbolic-ref refs/remotes/origin/HEAD`). Infer name patterns (e.g. `feature/ZPC-1234-...`) only if most branches follow them.
 - Code style: `.editorconfig`, `.prettierrc*`, `eslint.config.*`/`.eslintrc*`, `stylelint.config.*`, `tsconfig.json` (strict, paths), `.gitattributes`.
 - Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, `.npmrc`, lockfile type, CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses.
-- Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init; note how to run one test file if evidence shows it.
+- Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init. Record the exact commands (one file, the whole suite, typecheck, lint) so later tickets can pass them to `kb-run.mjs` without rediscovering them.
 - Profile: repo name, remote URL host/path (`git remote get-url origin`), main languages (by top-level dirs and config), monorepo/submodules (`.gitmodules`).
 
 ## 4. Write .kb/
@@ -68,8 +68,10 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
-domains: []
+domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
 ```
+
+Leave `domains` empty unless the user confirms a mapping. You may propose 3–8 domains from the top-level source layout (name → path prefixes) in the report; add them only after the user says yes.
 
 ### .kb/conventions/{commit,code,test,env}.md
 
