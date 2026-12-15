@@ -1,0 +1,11 @@
+{
+  "name": "agent-kit",
+  "owner": { "name": "lap60786" },
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./",
+      "description": "Personal ticket workflow and per-repo knowledge base with git-blob staleness tracking"
+    }
+  ]
+}

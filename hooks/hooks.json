@@ -1,0 +1,17 @@
+{
+  "description": "kit: sync .kb/.kit and report stale knowledge entries",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/tools/session-start.mjs\" || true",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

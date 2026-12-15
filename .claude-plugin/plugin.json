@@ -1,0 +1,7 @@
+{
+  "name": "kit",
+  "version": "0.1.0",
+  "description": "Personal ticket workflow and per-repo knowledge base with git-blob staleness tracking",
+  "author": { "name": "lap60786" },
+  "keywords": ["workflow", "knowledge-base"]
+}
