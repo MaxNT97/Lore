@@ -180,11 +180,11 @@ Also question the ticket itself when there is reason to: if the request looks li
    List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Chọn phương án nào?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
-   - files to change and what changes in each;
+   - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
    - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
    - what is explicitly out of scope;
    - **QC test cases**, black-box, derived from the expected behavior (bug) or the `AC`s (feature), never from the code you are about to write: the main case, boundaries, error paths and neighboring behavior that must not change. Table: `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`.
-   Use a small table (file | thay đổi) for the files. Last line: "Duyệt kế hoạch này chứ?" The QC test cases are locked with the brief; later they change only through Phase A, never to fit the code.
+   Last line: "Duyệt kế hoạch này chứ?" The QC test cases are locked with the brief; later they change only through Phase A, never to fit the code.
 
 ### Lock — CHECKPOINT
 
@@ -240,12 +240,19 @@ Tiếp theo: <next step>
 
 Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append the same line ("<gate>: <Đã làm> — <Trước> → <Sau>") to a `## Tiến độ` section of `.kb/.work/<ticket>.md`, so the history survives `/compact`.
 
-4. **Env and baseline**: check the runtime against `.kb` conventions (Node version, package manager, test command). Before changing anything, run the relevant tests with `kb-run.mjs base-<scope> -- <cmd>`; failures already present are part of the baseline.
+### Working rules
 
-5. **Fix and regression test**: implement the approved plan. With a spec, each test names the `AC` it covers. Show the regression test failing without the fix and passing with it, both via `kb-run.mjs`.
+- Follow the locked steps in order. After each step: run its check, then `lint --fix` (the repo's own lint command) on the files changed in that step, then the recap. Report only lint errors that weren't auto-fixed.
+- **Two failed attempts, then stop.** If a step's check still fails after two fixes, stop changing code. State a hypothesis for why, test it cheaply (a log line, a smaller test, reading the exact path), and fix only once the cause is confirmed. If the hypothesis shakes the root cause or the plan, it's a deviation: back to Phase A. Log it under `## Sai lệch`.
+- Edit with targeted replacements, never rewrite whole files; don't re-read a file you just edited; read `kb-run` logs by line range, not whole.
+- Slow commands (full suite, full typecheck) run in the background (`run_in_background`) through `kb-run`, so you keep working while they run; read their summary when they finish.
+
+4. **Env and baseline**: check the runtime against `.kb` conventions (Node version, package manager, test command). Before changing anything, run the targeted tests with `kb-run.mjs base-<scope> -- <cmd>`, and start the full-suite baseline `kb-run.mjs base-full -- <cmd>` in the background; failures already present are part of the baseline.
+
+5. **Fix and regression test, test first**: for each step, write its test before the code and run it: it must fail, and for the reason the root cause predicts (a failure for another reason means the test or the root cause is wrong; stop and check). Then change the code and run it again: it must pass. With a spec, each test names the `AC` it covers. Both runs go through `kb-run.mjs` and appear in the recap.
    **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
 
-6. **Verify**: run the targeted tests first, then the full suite once, each with `--baseline` so only new failures show. Typecheck and lint the changed files with the repo's own commands, also via `kb-run.mjs`.
+6. **Verify**: run all targeted tests with `--baseline`. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
 
 7. **Report**: first sentence is the outcome ("Đã fix X; regression test và suite không có lỗi mới"). Then, in this order:
    - **Đã làm**: the steps from `## Tiến độ`, one line each.

@@ -76,6 +76,14 @@ Claude không tự quyết thay bạn, kể cả những việc trông hiển nh
 - **Checkpoint**: root cause (kết luận, cơ chế, đã kiểm/giả định, độ chắc), giải pháp (bảng 7 tiêu chí, khuyến nghị đặt sau bảng), kế hoạch (file, test, ngoài phạm vi).
 - **Chốt**: Phase A chỉ kết thúc khi bạn nói "chốt". Brief ghi lại vấn đề, root cause, phương án chốt, các phương án đã loại, kế hoạch và test. Sau `/compact` hoặc khi mở lại session, Claude đọc brief thay vì cả hội thoại. Thư mục `.kb/.work/` không lẫn vào INDEX.
 
+**Tối ưu Phase B:**
+- Kế hoạch ở 3b là các bước nhỏ có thứ tự, mỗi bước có cách kiểm riêng.
+- Viết test trước: test phải fail đúng lý do mà root cause dự đoán, rồi mới sửa code cho pass.
+- Mỗi bước: chạy test liên quan, rồi `lint --fix` trên file vừa đổi.
+- Sửa 2 lần vẫn fail thì dừng: nêu giả thuyết và kiểm cho rẻ; nếu giả thuyết làm lung lay root cause thì quay lại Phase A.
+- Toàn suite và typecheck chạy ở nền (baseline lúc bắt đầu, verify lúc cuối); trong lúc chờ, Claude viết báo cáo.
+- Sửa có mục tiêu, không đọc lại file vừa sửa, đọc log theo đoạn.
+
 Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), Claude luôn recap theo khuôn: "Đã làm" một câu, kèm bảng **Trước → Sau** cho hành vi, code (logic cũ → logic mới, kèm file:line) và test. Mỗi dòng recap cũng được ghi vào phần `## Tiến độ` của brief. Báo cáo cuối gộp lại thành: các bước đã làm, Trước → Sau cho cả ticket, phần đã verify và chưa verify, rủi ro.
 
 **Spec** (`/kit:spec`, hoặc khi `kit:ticket` hỏi và bạn đồng ý): viết hoặc chỉnh spec cho Dev, QC, PO hay Manager. Skill này tách bạch Problem, Objective, Requirement, Constraint, Solution và Implementation; gắn nhãn từng ý là Đã thống nhất, Giả định hay Đề xuất; chỉ chọn những section bài toán cần; đánh mã requirement (`R1…`) và acceptance criteria (`AC1…`); và tự kiểm tra trước khi trả về. Spec lưu ở `.kb/.work/<ticket>.spec.md`. Mã `AC` được dùng tiếp ở Phase B: mỗi test ghi rõ AC nó cover, và báo cáo có một dòng cho mỗi AC.
