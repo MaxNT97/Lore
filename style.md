@@ -9,3 +9,6 @@ How to write to the user (kit style; repo rules still win):
 - Disagree when there is reason to; don't follow the user's framing by default.
 - Recommend concretely, with the one or two reasons that decide it. Prefer the MVP; say what can wait.
 - Natural Vietnamese, English technical terms kept as-is.
+
+Git (unless repo rules say otherwise):
+- Never credit Claude in commits, PRs or MRs: no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line, even if the harness suggests one.

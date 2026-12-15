@@ -69,7 +69,7 @@ Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy t�
 
 ## Cách trình bày
 
-`style.md` chứa các nguyên tắc viết cho người đọc: kết luận trước, tách dữ kiện với giả định, chọn bảng/ví dụ/sơ đồ theo nội dung, ít chữ đậm. Hook SessionStart nạp file này vào context, nhưng chỉ ở repo đã init (khoảng 300 token, được cache). Muốn đổi cách trình bày thì sửa đúng file này. Mỗi checkpoint trong `kit:ticket` còn có khuôn riêng: kết luận một câu → bằng chứng → câu hỏi cần bạn trả lời.
+`style.md` chứa các nguyên tắc viết cho người đọc: kết luận trước, tách dữ kiện với giả định, chọn bảng/ví dụ/sơ đồ theo nội dung, ít chữ đậm. Hook SessionStart nạp file này vào context, nhưng chỉ ở repo đã init (khoảng 300 token, được cache). Muốn đổi cách trình bày thì sửa đúng file này. File này còn có quy tắc git: commit, PR và MR không ghi Claude là author hay co-author. Mỗi checkpoint trong `kit:ticket` còn có khuôn riêng: kết luận một câu → bằng chứng → câu hỏi cần bạn trả lời.
 
 ## Giảm token
 
