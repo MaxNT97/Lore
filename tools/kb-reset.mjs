@@ -5,15 +5,15 @@ import { findRoot, kbDir } from './kb-lib.mjs';
 const GROUPS = {
   knowledge: ['domains', 'architecture', 'lessons.md'],
   conventions: ['conventions'],
-  config: ['kit.yaml'],
+  config: ['lore.yaml'],
   work: ['.work'],
-  logs: ['.kit/runs', '.kit/usage']
+  logs: ['.lore/runs', '.lore/usage']
 };
 const ALWAYS = ['INDEX.md'];
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-reset.mjs --keep <' + Object.keys(GROUPS).join(',') + '|none> [--apply]');
+  console.error('usage: node .kb/.lore/bin/kb-reset.mjs --keep <' + Object.keys(GROUPS).join(',') + '|none> [--apply]');
   process.exit(2);
 }
 

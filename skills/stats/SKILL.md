@@ -1,16 +1,16 @@
 ---
 name: stats
-description: Summarize how many tokens a ticket (or recent work) used in a kit repo, split by phase, model and subagent, and review where tokens were wasted with concrete fixes. Use when the user asks about token usage, cost or why a ticket was expensive; also run at kit:start gate 8.
+description: Summarize how many tokens a ticket (or recent work) used in a lore repo, split by phase, model and subagent, and review where tokens were wasted with concrete fixes. Use when the user asks about token usage, cost or why a ticket was expensive; also run at lore:start gate 8.
 argument-hint: "[ticket id | --branch B | --days N]"
 ---
 
-# kit:stats
+# lore:stats
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
-The kit's Stop hook records token usage after every turn into `.kb/.kit/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
+The lore's Stop hook records token usage after every turn into `.kb/.lore/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
 
-Run `node .kb/.kit/bin/kb-stats.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the kit was enabled, and in repos already inited.
+Run `node .kb/.lore/bin/kb-stats.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the lore was enabled, and in repos already inited.
 
 ## Answer
 
@@ -30,4 +30,4 @@ From the tool's report, pick the one or two things that cost the most and say wh
 - frequent cache rebuilds: model switches or long idle gaps mid-phase;
 - opus doing Phase B on a small ticket.
 
-Label each as a measured fact (from the report) or a judgment. If nothing stands out, say so in one line. A pattern seen across tickets can become a lesson through `kit:kb`, only with the user's approval.
+Label each as a measured fact (from the report) or a judgment. If nothing stands out, say so in one line. A pattern seen across tickets can become a lesson through `lore:kb`, only with the user's approval.

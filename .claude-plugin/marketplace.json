@@ -1,11 +1,13 @@
 {
-  "name": "agent-kit",
-  "owner": { "name": "lap60786" },
+  "name": "lore",
+  "owner": {
+    "name": "lap60786"
+  },
   "plugins": [
     {
-      "name": "kit",
+      "name": "lore",
       "source": "./",
-      "description": "Personal ticket workflow and per-repo knowledge base with git-blob staleness tracking"
+      "description": "Ticket workflow and per-repo knowledge base (lore) with git-blob staleness tracking"
     }
   ]
 }

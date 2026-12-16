@@ -4,7 +4,7 @@ import { findRoot, isInited, git, kbDir, parseEntry, asList, loadUsage } from '.
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-stats.mjs [TICKET] [--branch B] [--days N]');
+  console.error('usage: node .kb/.lore/bin/kb-stats.mjs [TICKET] [--branch B] [--days N]');
   process.exit(2);
 }
 
@@ -23,7 +23,7 @@ const root = findRoot(process.cwd());
 if (!isInited(root)) usage('repo not inited');
 const sessions = loadUsage(root);
 if (!sessions.length) {
-  console.log('no usage recorded yet (the Stop hook writes .kb/.kit/usage/ after each turn)');
+  console.log('no usage recorded yet (the Stop hook writes .kb/.lore/usage/ after each turn)');
   process.exit(0);
 }
 

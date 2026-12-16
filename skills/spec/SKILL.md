@@ -1,12 +1,12 @@
 ---
 name: spec
-description: Write or improve a specification (feature spec, ticket brief, technical design, test scope) that Dev, QC and PO can understand the same way and execute. Use when the user asks for a spec, or from kit:start for feature tickets of size M/L.
+description: Write or improve a specification (feature spec, ticket brief, technical design, test scope) that Dev, QC and PO can understand the same way and execute. Use when the user asks for a spec, or from lore:start for feature tickets of size M/L.
 argument-hint: "<ticket, topic, or path to a draft> [for dev|qc|po|manager]"
 ---
 
-# kit:spec
+# lore:spec
 
-A good spec is not the one with the most information. It is the one that leaves the least ambiguity between the idea and its execution. Write so others understand correctly and build correctly. The kit style (answer-first, facts vs assumptions, form follows content) applies; this skill adds what is specific to specs.
+A good spec is not the one with the most information. It is the one that leaves the least ambiguity between the idea and its execution. Write so others understand correctly and build correctly. The lore style (answer-first, facts vs assumptions, form follows content) applies; this skill adds what is specific to specs.
 
 ## 1. Think before writing
 
@@ -34,7 +34,7 @@ Form by content: prose to explain reasoning and cause/effect; bullets for indepe
 - Acceptance criteria are concrete, testable and quantified when there is a basis for numbers. Give them ids (`AC1`…) and link each to its requirement. Given/When/Then or a table (case | input/condition | expected) both work.
 - Edge cases and errors get explicit expected behavior, not "handle gracefully".
 
-The ids carry into implementation: in kit:start Phase B, each test and each verify row names the `AC` it covers, and the report lists any `AC` not verified.
+The ids carry into implementation: in lore:start Phase B, each test and each verify row names the `AC` it covers, and the report lists any `AC` not verified.
 
 ## 4. Adjust to the reader
 
@@ -61,7 +61,7 @@ Standards: clarity over complexity, substance over verbosity, precision over gen
 
 ## 6. Where it goes
 
-- Inside kit:start: write to `.kb/.work/<ticket>.spec.md`; the brief links to it, and the lock checkpoint covers it.
+- Inside lore:start: write to `.kb/.work/<ticket>.spec.md`; the brief links to it, and the lock checkpoint covers it.
 - Standalone: write to `.kb/.work/<slug>.spec.md` unless the user names a place. Specs are not knowledge entries; don't put them in `.kb/domains/`.
-- If `.kb/kit.yaml` doesn't exist, create nothing under `.kb/`: return the spec in the reply, or write it where the user says.
+- If `.kb/lore.yaml` doesn't exist, create nothing under `.kb/`: return the spec in the reply, or write it where the user says.
 - End by asking the open questions (at most 3, most decision-changing first) and `Còn mở: N câu hỏi`.

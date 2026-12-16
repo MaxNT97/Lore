@@ -1,5 +1,5 @@
 {
-  "description": "kit: sync .kb/.kit, report stale knowledge entries, record token usage",
+  "description": "lore: sync .kb/.lore, report stale knowledge entries, record token usage",
   "hooks": {
     "SessionStart": [
       {

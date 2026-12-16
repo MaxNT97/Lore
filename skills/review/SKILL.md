@@ -1,19 +1,19 @@
 ---
 name: review
-description: Independent review of any change in a kit repo - your own branch, a change made outside kit:start, or a colleague's branch or MR - by a fresh reviewer subagent that tries to prove it wrong, plus QC suggestions. Use when the user asks to review a branch, a diff or an MR.
+description: Independent review of any change in a lore repo - your own branch, a change made outside lore:start, or a colleague's branch or MR - by a fresh reviewer subagent that tries to prove it wrong, plus QC suggestions. Use when the user asks to review a branch, a diff or an MR.
 argument-hint: "[branch | MR link] [vs <base>]"
 ---
 
-# kit:review
+# lore:review
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
-For a ticket being worked with `kit:start`, its Phase C already does this; use this command for everything else.
+For a ticket being worked with `lore:start`, its Phase C already does this; use this command for everything else.
 
 ## 1. Pin down the change
 
-- **Target**: the argument's branch; for an MR link, read the MR (same access order as `kit:start` gate 0a) for its source branch, target branch and description. No argument: the current branch, plus uncommitted changes.
-- **Base**: in this order: `vs <base>` from the argument, the MR's target branch, `base` in a brief whose `branch` is the target, otherwise ask the user with the numbered list from `node .kb/.kit/bin/kb-base.mjs`.
+- **Target**: the argument's branch; for an MR link, read the MR (same access order as `lore:start` gate 0a) for its source branch, target branch and description. No argument: the current branch, plus uncommitted changes.
+- **Base**: in this order: `vs <base>` from the argument, the MR's target branch, `base` in a brief whose `branch` is the target, otherwise ask the user with the numbered list from `node .kb/.lore/bin/kb-base.mjs`.
 - Fetch what is needed (`git fetch origin <branch> <base>`), never check out or change someone else's branch. The diff is `git diff origin/<base>...<target>`.
 - **What it must do**: the brief or spec if one matches, else the MR or ticket description, else the commit messages. Tell the user which one, and that intent inferred from commits is weak.
 
@@ -21,15 +21,15 @@ Show the user one line before starting: target, base, files and lines changed, s
 
 ## 2. Review
 
-Start a fresh `general-purpose` subagent (`model: opus`) with the reviewer brief from `kit:start` 7a, replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
+Start a fresh `general-purpose` subagent (`model: opus`) with the reviewer brief from `lore:start` 7a, replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
 
 ## 3. QC suggestions
 
-If the brief has locked QC test cases, start the QC subagent from `kit:start` 7c. Otherwise, propose test cases from the change (`TC | điều kiện / bước | kết quả mong đợi | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
+If the brief has locked QC test cases, start the QC subagent from `lore:start` 7c. Otherwise, propose test cases from the change (`TC | điều kiện / bước | kết quả mong đợi | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
 
 ## 4. Report
 
 First sentence: whether the change looks ready, and the one or two findings that decide it. Then the findings table `id | mức | file:line | vấn đề | tình huống làm hỏng`, then the TCs. Save to `.kb/.work/review-<target-slug>.md`.
 
 - Own branch: offer to fix each finding; the user decides which.
-- Someone else's branch: change nothing. Offer comment drafts in the colleague tone of `kit:start` (address forms from `people:`); never post them yourself.
+- Someone else's branch: change nothing. Offer comment drafts in the colleague tone of `lore:start` (address forms from `people:`); never post them yourself.

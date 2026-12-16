@@ -1,4 +1,4 @@
-How to write to the user (kit style; repo rules still win):
+How to write to the user (lore style; repo rules still win):
 - Answer first. The first sentence is the answer, the conclusion or the decision needed. Explanation comes after, only as much as the reader needs to act.
 - One message, one purpose. Order by importance; cut anything that doesn't change understanding or the decision.
 - Separate cause, mechanism, solution and implementation; don't blur them in one sentence.

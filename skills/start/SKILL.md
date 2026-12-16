@@ -1,14 +1,14 @@
 ---
 name: start
-description: Gated ticket workflow for a repo set up with kit (.kb/kit.yaml). Phase A clarifies with the user until they lock the final option; Phase B implements and verifies.
+description: Gated ticket workflow for a repo set up with lore (.kb/lore.yaml). Phase A clarifies with the user until they lock the final option; Phase B implements and verifies.
 argument-hint: "<ticket link | ticket id | description>"
 ---
 
-# kit:start
+# lore:start
 
-Guard: if `.kb/kit.yaml` does not exist in the repo root, reply with one line ("Repo chưa init kit, chạy /kit init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/kit.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Say which phase and gate you are at.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Say which phase and gate you are at.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 
@@ -18,11 +18,11 @@ Phase times: whenever the brief is created and whenever its `phase` changes (A, 
 
 The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. When unsure whether something is the user's call, ask. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. If the user pushes back, revise and present the checkpoint again.
 
-Every checkpoint message follows the kit style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.
+Every checkpoint message follows the lore style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.
 
 ## Token rules (all gates)
 
-- Every test, typecheck, lint or build command goes through `node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] -- <command>`. It keeps the full log in `.kb/.kit/runs/<name>.log` and prints only the summary, the failures and a few detail lines. Read the log only by line range, when the summary is not enough. Never pipe raw test output into the conversation.
+- Every test, typecheck, lint or build command goes through `node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] -- <command>`. It keeps the full log in `.kb/.lore/runs/<name>.log` and prints only the summary, the failures and a few detail lines. Read the log only by line range, when the summary is not enough. Never pipe raw test output into the conversation.
 - Wide searches (more than ~3 files to open, or "where is X handled") go to an `Explore` subagent (model per the table below). Ask it for conclusions with file:line references, not file contents. Read only the lines you then need.
 - Grep before reading; read by line range in large files.
 - One ticket per session. When Phase A is locked, suggest the user run `/compact`; the brief carries the decisions forward.
@@ -45,8 +45,8 @@ Subagents: pass `model` explicitly when you start them. The main session's model
 
 If the argument contains a link (Jira, GitLab/GitHub issue, Confluence, or any URL), read it before anything else; the knowledge pick in gate 0 depends on it.
 
-- Access: first look up the link's host under `ticket_sources:` in `.kb/kit.yaml` and use that method directly. If the host isn't there, or its method fails, try in order: a connected MCP tool for that tracker (`mcp:<server>`) → `gh`/`glab` for GitHub/GitLab issues → a browser tool where the user is already signed in (`browser`; read only; if a sign-in page appears, ask the user to sign in, never type credentials) → `WebFetch` for public pages (`webfetch`). If none works, say which were tried and ask the user to paste the ticket. Don't guess the content from the id.
-- When a method works for a host that wasn't recorded, or a recorded method failed and another worked, write it to `kit.yaml` (keep every other key):
+- Access: first look up the link's host under `ticket_sources:` in `.kb/lore.yaml` and use that method directly. If the host isn't there, or its method fails, try in order: a connected MCP tool for that tracker (`mcp:<server>`) → `gh`/`glab` for GitHub/GitLab issues → a browser tool where the user is already signed in (`browser`; read only; if a sign-in page appears, ask the user to sign in, never type credentials) → `WebFetch` for public pages (`webfetch`). If none works, say which were tried and ask the user to paste the ticket. Don't guess the content from the id.
+- When a method works for a host that wasn't recorded, or a recorded method failed and another worked, write it to `lore.yaml` (keep every other key):
 
   ```yaml
   ticket_sources:
@@ -63,9 +63,9 @@ If the argument contains a link (Jira, GitLab/GitHub issue, Confluence, or any U
 
 ## Gate 0: load knowledge
 
-Use the `kit:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
+Use the `lore:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
 
-Then check the repo's AI resources: `node .kb/.kit/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `kit:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
+Then check the repo's AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `lore:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
 
 ## Deviation log
 
@@ -108,25 +108,25 @@ One message, in this order:
    - type `bug` (something works wrong) or `feature` (new or changed behavior); mixed ticket: which is primary;
    - variant (optional): `perf-crash` for a bug, `config-flag` for a feature;
    - size `S` (a few lines, clear scope), `M` (one area), `L` (several modules or high risk), based on the files and modules the quick read actually found.
-3. **Spec?** Whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `kit:spec` skill during gates 2–3b; its `R…` and `AC…` become part of what gets locked.
-4. **People**: for anyone who may receive questions (PO, QC, reporter) and isn't under `people:` in `.kb/kit.yaml`, ask name, role and address form (chị/em, anh/em, bạn/mình…). Vietnamese address forms depend on the relationship, never guess them. If no address preference for the user is in context (CLAUDE.md, memory), ask that too. Store answers, keeping every other key:
+3. **Spec?** Whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b; its `R…` and `AC…` become part of what gets locked.
+4. **People**: for anyone who may receive questions (PO, QC, reporter) and isn't under `people:` in `.kb/lore.yaml`, ask name, role and address form (chị/em, anh/em, bạn/mình…). Vietnamese address forms depend on the relationship, never guess them. If no address preference for the user is in context (CLAUDE.md, memory), ask that too. Store answers, keeping every other key:
 
    ```yaml
    people:
      - {name: Lan, role: PO, address: chị, self: em}
    ```
 
-5. **AI resources** (only if `kb-ai.mjs --changed` found any): one short table `resource | mới/đổi | nó làm gì (đổi gì) | đề xuất`, in the same classes and choices as `kit:init` step 2 (safety items are only listed, as followed). After the user answers, update `ai_resources` in `.kb/kit.yaml` (keep every other key), then `node .kb/.kit/bin/kb-ai.mjs --stamp <paths...>` so they aren't raised again until they change.
+5. **AI resources** (only if `kb-ai.mjs --changed` found any): one short table `resource | mới/đổi | nó làm gì (đổi gì) | đề xuất`, in the same classes and choices as `lore:init` step 2 (safety items are only listed, as followed). After the user answers, update `ai_resources` in `.kb/lore.yaml` (keep every other key), then `node .kb/.lore/bin/kb-ai.mjs --stamp <paths...>` so they aren't raised again until they change.
 
 6. **Branch**: ask, never guess.
-   - Base: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.kit/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "nhánh release đang nhận nhiều MR nhất, ông merge vào 3 lần tháng này"), plus "nhánh khác". Point out the one the ticket itself suggests (fix version, epic) if any. The user picks; never pick for them.
-   - Name: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `zpc-1918-search-contact-accent`). For the prefix: if `branching.prefix` is saved in `.kb/kit.yaml`, propose it; otherwise ask the user for it, and ask whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
+   - Base: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "nhánh release đang nhận nhiều MR nhất, ông merge vào 3 lần tháng này"), plus "nhánh khác". Point out the one the ticket itself suggests (fix version, epic) if any. The user picks; never pick for them.
+   - Name: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `zpc-1918-search-contact-accent`). For the prefix: if `branching.prefix` is saved in `.kb/lore.yaml`, propose it; otherwise ask the user for it, and ask whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
    - After the answer: if the working tree has uncommitted changes, ask what to do (commit, stash, or a separate worktree); never stash or switch on your own. Then `git fetch origin <base>` and `git switch -c <name> origin/<base>`. If any file read in gate 1 differs between the previous HEAD and the new branch (`git diff --stat <previous HEAD> HEAD -- <files>`), re-read it before going on.
    - Record `base` and `branch` in the brief frontmatter.
 
 7. **Every open question** (rules below), and the PO/QC message drafts once their address forms are known.
 
-After the user answers: read the matching references from `.kb/.kit/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant), restate your understanding in two or three lines and ask the user to confirm it. If later evidence suggests a different type or size, ask; don't reclassify on your own.
+After the user answers: read the matching references from `.kb/.lore/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant), restate your understanding in two or three lines and ask the user to confirm it. If later evidence suggests a different type or size, ask; don't reclassify on your own.
 
 ### Type and size
 
@@ -189,7 +189,7 @@ Also question the ticket itself when there is reason to: if the request looks li
    - fit with existing repo patterns (cite one)
    - effort
    - perf / backward compatibility
-   For a feature of size M/L that needs a new module or subsystem, build the options with the `kit:design` skill (six design questions first, exemplars for style only); its options and table replace the ones here, with the criteria above included.
+   For a feature of size M/L that needs a new module or subsystem, build the options with the `lore:design` skill (six design questions first, exemplars for style only); its options and table replace the ones here, with the criteria above included.
    List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Chọn phương án nào?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
@@ -291,13 +291,13 @@ The author (this session) does not judge its own work. Review and QC run in fres
    **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
 
 7c. **QC**: start another fresh `general-purpose` subagent (`model: sonnet`) with this brief:
-   > You are QC for a change you did not write. Execute the locked QC test cases in `.kb/.work/<ticket>.md` exactly as written; do not change or drop any. Run automated ones through `node .kb/.kit/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. For each TC report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
+   > You are QC for a change you did not write. Execute the locked QC test cases in `.kb/.work/<ticket>.md` exactly as written; do not change or drop any. Run automated ones through `node .kb/.lore/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. For each TC report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
    A failed TC goes back to the author as a finding (7b). A TC that looks wrong is a Phase A question for the user, not something to edit.
 
 7d. **Verdict — CHECKPOINT**: one table for the user: findings (fixed / ruled / open) and TCs (pass / fail / manual). First sentence: ready for human review or not, and why. The user decides.
 
-7e. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `kit:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
+7e. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
 
-8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.kit/bin/kb-stats.mjs <ticket>` and show it as in `kit:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `kit:design`); save only on the user's yes. Then set `phase: done` in the brief.
+8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes. Then set `phase: done` in the brief.

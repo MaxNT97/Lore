@@ -6,7 +6,7 @@ const HALF_LIFE_DAYS = 7;
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-base.mjs [--days N] [--max N]');
+  console.error('usage: node .kb/.lore/bin/kb-base.mjs [--days N] [--max N]');
   process.exit(2);
 }
 
@@ -39,7 +39,7 @@ function cand(name) {
 
 let prefixHead = '';
 if (isInited(root)) {
-  const yaml = fs.readFileSync(path.join(kbDir(root), 'kit.yaml'), 'utf8');
+  const yaml = fs.readFileSync(path.join(kbDir(root), 'lore.yaml'), 'utf8');
   const pm = yaml.match(/^branching:.*prefix:\s*['"]?([^,'"}\s]+)/m) || yaml.match(/^\s+prefix:\s*['"]?([^'"\s]+)/m);
   if (pm) prefixHead = pm[1].split('/')[0];
 }

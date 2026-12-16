@@ -26,7 +26,7 @@ export function kbDir(root) {
 }
 
 export function isInited(root) {
-  return !!root && fs.existsSync(path.join(root, '.kb', 'kit.yaml'));
+  return !!root && fs.existsSync(path.join(root, '.kb', 'lore.yaml'));
 }
 
 export function listEntryFiles(kb) {
@@ -201,7 +201,7 @@ export function loadEntries(root) {
 
 export function loadDomains(root) {
   let text = '';
-  try { text = fs.readFileSync(path.join(kbDir(root), 'kit.yaml'), 'utf8'); } catch (e) { return []; }
+  try { text = fs.readFileSync(path.join(kbDir(root), 'lore.yaml'), 'utf8'); } catch (e) { return []; }
   const parsed = parseEntry('---\n' + text.replace(/\s+#\s.*$/gm, '') + '\n---\n');
   return asList(parsed && parsed.meta.domains).map(function (d) {
     if (d && typeof d === 'object') {
@@ -366,7 +366,7 @@ export function writeIndex(root, results) {
   const lines = [
     '# KB index',
     '',
-    'Status checked at ' + sha + '. Refresh: `node .kb/.kit/bin/kb-check.mjs`',
+    'Status checked at ' + sha + '. Refresh: `node .kb/.lore/bin/kb-check.mjs`',
     '',
     'id | topic | summary | status',
     '--- | --- | --- | ---'
@@ -407,17 +407,17 @@ function copyDir(src, dest, filter) {
 }
 
 export function syncKit(root, pluginRoot) {
-  const kit = path.join(kbDir(root), '.kit');
-  let n = copyDir(path.join(pluginRoot, 'tools'), path.join(kit, 'bin'), function (f) { return /^kb-.*\.mjs$/.test(f); });
+  const lore = path.join(kbDir(root), '.lore');
+  let n = copyDir(path.join(pluginRoot, 'tools'), path.join(lore, 'bin'), function (f) { return /^kb-.*\.mjs$/.test(f); });
   try {
-    fs.readdirSync(path.join(kit, 'bin')).forEach(function (f) {
-      if (/^kb-.*\.mjs$/.test(f) && !fs.existsSync(path.join(pluginRoot, 'tools', f))) fs.unlinkSync(path.join(kit, 'bin', f));
+    fs.readdirSync(path.join(lore, 'bin')).forEach(function (f) {
+      if (/^kb-.*\.mjs$/.test(f) && !fs.existsSync(path.join(pluginRoot, 'tools', f))) fs.unlinkSync(path.join(lore, 'bin', f));
     });
   } catch (e) {}
-  n += copyDir(path.join(pluginRoot, 'skills', 'start', 'references'), path.join(kit, 'refs'), function (f) { return /\.md$/.test(f); });
+  n += copyDir(path.join(pluginRoot, 'skills', 'start', 'references'), path.join(lore, 'refs'), function (f) { return /\.md$/.test(f); });
   let version = '';
   try { version = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', 'plugin.json'), 'utf8')).version || ''; } catch (e) {}
-  fs.writeFileSync(path.join(kit, 'VERSION'), version + '\n');
+  fs.writeFileSync(path.join(lore, 'VERSION'), version + '\n');
   return n;
 }
 
@@ -490,7 +490,7 @@ export function scanAiResources(root) {
 
 export function loadAiDecisions(root) {
   let text = '';
-  try { text = fs.readFileSync(path.join(kbDir(root), 'kit.yaml'), 'utf8'); } catch (e) { return []; }
+  try { text = fs.readFileSync(path.join(kbDir(root), 'lore.yaml'), 'utf8'); } catch (e) { return []; }
   const parsed = parseEntry('---\n' + text.replace(/\s+#\s.*$/gm, '') + '\n---\n');
   return asList(parsed && parsed.meta.ai_resources).filter(function (r) { return r && typeof r === 'object' && r.path; })
     .map(function (r) {
@@ -534,7 +534,7 @@ export function aiStatus(root) {
 }
 
 export function stampAiDecisions(root, paths) {
-  const file = path.join(kbDir(root), 'kit.yaml');
+  const file = path.join(kbDir(root), 'lore.yaml');
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   const head = (git(root, ['rev-parse', '--short=12', 'HEAD']) || '').trim();
   let inBlock = false;
@@ -604,7 +604,7 @@ export function summarizeTranscript(file, agent) {
 }
 
 export function recordUsage(root, sessionId, transcriptPath) {
-  const dir = path.join(kbDir(root), '.kit', 'usage');
+  const dir = path.join(kbDir(root), '.lore', 'usage');
   fs.mkdirSync(dir, { recursive: true });
   const main = summarizeTranscript(transcriptPath, 'main');
   const subDir = transcriptPath.replace(/\.jsonl$/, '') + '/subagents';
@@ -628,7 +628,7 @@ export function recordUsage(root, sessionId, transcriptPath) {
 }
 
 export function loadUsage(root) {
-  const dir = path.join(kbDir(root), '.kit', 'usage');
+  const dir = path.join(kbDir(root), '.lore', 'usage');
   let names = [];
   try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { return []; }
   return names.map(function (n) {
@@ -638,7 +638,7 @@ export function loadUsage(root) {
 
 export function logPicks(root, rec) {
   try {
-    const dir = path.join(kbDir(root), '.kit', 'usage');
+    const dir = path.join(kbDir(root), '.lore', 'usage');
     fs.mkdirSync(dir, { recursive: true });
     rec.ts = Math.round(Date.now() / 1000);
     fs.appendFileSync(path.join(dir, 'picks.jsonl'), JSON.stringify(rec) + '\n');
@@ -647,12 +647,12 @@ export function logPicks(root, rec) {
 
 export function loadPicks(root) {
   let text = '';
-  try { text = fs.readFileSync(path.join(kbDir(root), '.kit', 'usage', 'picks.jsonl'), 'utf8'); } catch (e) { return []; }
+  try { text = fs.readFileSync(path.join(kbDir(root), '.lore', 'usage', 'picks.jsonl'), 'utf8'); } catch (e) { return []; }
   return text.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
 }
 
 export function registryPath() {
-  return process.env.KIT_REGISTRY || path.join(os.homedir(), '.claude', 'kit', 'registry.json');
+  return process.env.LORE_REGISTRY || path.join(os.homedir(), '.claude', 'lore', 'registry.json');
 }
 
 export function readRegistry(file) {
@@ -670,8 +670,8 @@ export function repoSummary(root, results) {
   if (!s.inited) return s;
   const kb = kbDir(root);
   let y = '';
-  try { y = fs.readFileSync(path.join(kb, 'kit.yaml'), 'utf8'); } catch (e) {}
-  s.kit_version = yamlScalar(y, /^kit_version:\s*(.+)$/m);
+  try { y = fs.readFileSync(path.join(kb, 'lore.yaml'), 'utf8'); } catch (e) {}
+  s.lore_version = yamlScalar(y, /^lore_version:\s*(.+)$/m);
   s.inited_at = yamlScalar(y, /^\s+inited_at:\s*(.+)$/m);
   s.node = yamlScalar(y, /^\s+node:\s*([^#\n]+)/m);
   s.prefix = yamlScalar(y, /prefix:\s*([^,}\s#]+)/m);
@@ -715,9 +715,26 @@ export function updateRegistry(root, results) {
   fs.writeFileSync(file, JSON.stringify(reg, null, 1));
   if (isInited(root)) {
     try {
-      fs.mkdirSync(path.join(kbDir(root), '.kit'), { recursive: true });
-      fs.writeFileSync(path.join(kbDir(root), '.kit', 'repos.json'), JSON.stringify(reg, null, 1));
+      fs.mkdirSync(path.join(kbDir(root), '.lore'), { recursive: true });
+      fs.writeFileSync(path.join(kbDir(root), '.lore', 'repos.json'), JSON.stringify(reg, null, 1));
     } catch (e) {}
   }
   return reg;
+}
+
+const LORE_SKILL_MARK = 'Entry point for the lore commands';
+
+export function installUserSkill(pluginRoot) {
+  const src = path.join(pluginRoot, 'user-skills', 'lore', 'SKILL.md');
+  const dir = process.env.LORE_USER_SKILLS_DIR || path.join(os.homedir(), '.claude', 'skills');
+  const dest = path.join(dir, 'lore', 'SKILL.md');
+  let want;
+  try { want = fs.readFileSync(src, 'utf8'); } catch (e) { return 'missing-source'; }
+  let have = null;
+  try { have = fs.readFileSync(dest, 'utf8'); } catch (e) {}
+  if (have === want) return 'same';
+  if (have !== null && have.indexOf(LORE_SKILL_MARK) < 0) return 'foreign';
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, want);
+  return have === null ? 'installed' : 'updated';
 }

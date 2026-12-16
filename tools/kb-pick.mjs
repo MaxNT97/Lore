@@ -3,7 +3,7 @@ import { findRoot, isInited, git, loadDomains, runCheck, logPicks } from './kb-l
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-pick.mjs [PATH...] [--changed [BASE]] [--domain NAME]... [--max N]');
+  console.error('usage: node .kb/.lore/bin/kb-pick.mjs [PATH...] [--changed [BASE]] [--domain NAME]... [--max N]');
   process.exit(2);
 }
 

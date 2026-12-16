@@ -4,9 +4,9 @@ description: Draft the merge request (or pull request) title and description for
 argument-hint: "[ticket id]"
 ---
 
-# kit:mr
+# lore:mr
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
 The reader is the human reviewer: they should understand what changed and where to look hardest without opening the ticket.
 
@@ -14,7 +14,7 @@ The reader is the human reviewer: they should understand what changed and where 
 
 - The brief for the current branch (`.kb/.work/<ticket>.md` whose `branch` matches, or the argument), its spec, `.review.md` and `.handoff.md` if they exist. Reuse the handoff's MR part rather than rewriting it.
 - No brief: the ticket (if the user gives one), `git log origin/<base>..HEAD`, and the diff. Say the description is built from commits only.
-- Target branch: the brief's `base`; otherwise ask, with the numbered list from `node .kb/.kit/bin/kb-base.mjs`.
+- Target branch: the brief's `base`; otherwise ask, with the numbered list from `node .kb/.lore/bin/kb-base.mjs`.
 - Diff: `git diff --stat origin/<base>...HEAD`, then the files that matter.
 
 ## 2. Follow the repo's format

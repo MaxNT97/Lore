@@ -1,7 +1,12 @@
 {
-  "name": "kit",
-  "version": "0.1.0",
-  "description": "Personal ticket workflow and per-repo knowledge base with git-blob staleness tracking",
-  "author": { "name": "lap60786" },
-  "keywords": ["workflow", "knowledge-base"]
+  "name": "lore",
+  "version": "0.2.0",
+  "description": "Ticket workflow and per-repo knowledge base (lore) with git-blob staleness tracking",
+  "author": {
+    "name": "lap60786"
+  },
+  "keywords": [
+    "workflow",
+    "knowledge-base"
+  ]
 }

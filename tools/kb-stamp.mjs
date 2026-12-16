@@ -6,7 +6,7 @@ import {
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-stamp.mjs <id|file> [--ticket ID] [--source PATH]... [--drop-source PATH]... [--dep NAME]... [--drop-dep NAME]...');
+  console.error('usage: node .kb/.lore/bin/kb-stamp.mjs <id|file> [--ticket ID] [--source PATH]... [--drop-source PATH]... [--dep NAME]... [--drop-dep NAME]...');
   process.exit(1);
 }
 

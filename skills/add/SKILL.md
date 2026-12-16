@@ -1,12 +1,12 @@
 ---
 name: add
-description: Save something worth remembering about this repo into the kit knowledge base right away, mid-ticket or anytime, tied to the source files so it goes stale when the code changes. Use when the user says to remember a fact, gotcha, decision or lesson about the code.
+description: Save something worth remembering about this repo into the lore knowledge base right away, mid-ticket or anytime, tied to the source files so it goes stale when the code changes. Use when the user says to remember a fact, gotcha, decision or lesson about the code.
 argument-hint: "<what to remember>"
 ---
 
-# kit:add
+# lore:add
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
 The entry will be read later by someone, or a model, with no context from today. It must make sense on its own.
 
@@ -23,8 +23,8 @@ Find the files the fact depends on and check the claim against them. If the code
 
 ## 3. Propose
 
-Pick the form from `kit:kb` (end of ticket): a fact, a `decision-*`, a `lesson-*` (what happened, why it went wrong, the concrete check next time), or a line in a `map-<domain>`. Show: id, topic, summary (the conclusion itself), bullets, sources, deps, domain. Wait for approval and apply the user's edits.
+Pick the form from `lore:kb` (end of ticket): a fact, a `decision-*`, a `lesson-*` (what happened, why it went wrong, the concrete check next time), or a line in a `map-<domain>`. Show: id, topic, summary (the conclusion itself), bullets, sources, deps, domain. Wait for approval and apply the user's edits.
 
 ## 4. Write
 
-Only after approval: write the file in `.kb/conventions/` or `.kb/domains/<domain>/` (add or extend `domains:` in `kit.yaml` if needed), then `node .kb/.kit/bin/kb-stamp.mjs <id>` (add `--ticket <id>` if a ticket is open). Sources must be committed; if not, say the entry will be stamped after the commit. One line back: what was saved and where.
+Only after approval: write the file in `.kb/conventions/` or `.kb/domains/<domain>/` (add or extend `domains:` in `lore.yaml` if needed), then `node .kb/.lore/bin/kb-stamp.mjs <id>` (add `--ticket <id>` if a ticket is open). Sources must be committed; if not, say the entry will be stamped after the commit. One line back: what was saved and where.

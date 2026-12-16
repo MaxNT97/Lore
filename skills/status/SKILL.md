@@ -1,12 +1,12 @@
 ---
 name: status
-description: Show where work stands in a repo set up with kit - the open ticket's phase, branch, open questions and next step, plus stale knowledge and new or changed AI resources. Use when the user comes back to work, opens a new session, or asks what is going on. Read-only.
+description: Show where work stands in a repo set up with lore - the open ticket's phase, branch, open questions and next step, plus stale knowledge and new or changed AI resources. Use when the user comes back to work, opens a new session, or asks what is going on. Read-only.
 argument-hint: "[ticket id]"
 ---
 
-# kit:status
+# lore:status
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
 This command only reads. It changes no file, branch or decision.
 
@@ -14,8 +14,8 @@ This command only reads. It changes no file, branch or decision.
 
 - Tickets: the brief named in the argument, otherwise every `.kb/.work/<ticket>.md` whose `phase` is not `done`. From each, read the frontmatter (`phase`, `branch`, `base`, `locked_at`), the open items under `## Câu hỏi` (count blocking ones), the last line of `## Tiến độ`, and whether `<ticket>.review.md`, `.handoff.md` or `.mr.md` exist.
 - Git: current branch, `git status --short | wc -l`, and whether the current branch is the brief's `branch`.
-- Knowledge: `node .kb/.kit/bin/kb-check.mjs --count`.
-- AI resources: `node .kb/.kit/bin/kb-ai.mjs --changed`.
+- Knowledge: `node .kb/.lore/bin/kb-check.mjs --count`.
+- AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`.
 
 ## Answer
 
@@ -24,6 +24,6 @@ First sentence: what the user should do next, e.g. "ZPC-1918 đang chờ ông ch
 - the current branch differs from the ticket's branch;
 - uncommitted changes;
 - stale knowledge entries;
-- new or changed AI resources (they are raised in the next `kit:start` first round, or now if the user wants).
+- new or changed AI resources (they are raised in the next `lore:start` first round, or now if the user wants).
 
-Say how to continue: `/kit start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/kit start <link>`.
+Say how to continue: `/lore start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore start <link>`.

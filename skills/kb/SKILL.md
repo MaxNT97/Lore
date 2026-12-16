@@ -1,16 +1,16 @@
 ---
 name: kb
-description: Use the repo's kit knowledge base (.kb/) at the start of a ticket (load relevant facts, refresh stale ones only if needed) and at the end (propose 1-3 distilled facts to save). Only for repos that have .kb/kit.yaml.
+description: Use the repo's lore knowledge base (.kb/) at the start of a ticket (load relevant facts, refresh stale ones only if needed) and at the end (propose 1-3 distilled facts to save). Only for repos that have .kb/lore.yaml.
 argument-hint: "[start|end] [paths or domain]"
 ---
 
-# kit:kb
+# lore:kb
 
-Guard: if `.kb/kit.yaml` does not exist in the repo root, stop now and say nothing about the kit.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, stop now and say nothing about the lore.
 
 Run every command from the repo root with repo-relative paths. Repo agent config (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/`) wins over any kb entry; if they conflict, follow the repo and mark the entry for update.
 
-Entry format (`.kb/**/*.md`, except `INDEX.md` and `.kit/`):
+Entry format (`.kb/**/*.md`, except `INDEX.md` and `.lore/`):
 
 ```md
 ---
@@ -26,7 +26,7 @@ deps: [jest@29.7.0]
 - short fact bullets
 ```
 
-Domains are mapped to path prefixes in `.kb/kit.yaml`:
+Domains are mapped to path prefixes in `.kb/lore.yaml`:
 
 ```yaml
 domains:
@@ -36,14 +36,14 @@ domains:
 ## Start of a ticket
 
 1. Pick entries with the tool, not by reading everything:
-   - paths known (from the ticket, a stack trace, or the branch's changes): `node .kb/.kit/bin/kb-pick.mjs <paths...>` or `--changed origin/<base>` (base from the ticket brief; without it, `--changed` falls back to `origin/HEAD`, which may be stale)
-   - only a domain known: `node .kb/.kit/bin/kb-pick.mjs --domain <name>`
+   - paths known (from the ticket, a stack trace, or the branch's changes): `node .kb/.lore/bin/kb-pick.mjs <paths...>` or `--changed origin/<base>` (base from the ticket brief; without it, `--changed` falls back to `origin/HEAD`, which may be stale)
+   - only a domain known: `node .kb/.lore/bin/kb-pick.mjs --domain <name>`
    - nothing known yet: read `.kb/INDEX.md` (one line per entry) and choose by topic/summary.
    kb-pick also refreshes statuses and lists the convention entries.
 2. If a touched domain has a `map-<domain>` entry (kb-pick lists it first), read it before anything else: it tells you which files play which role, so exploration only fills the gaps. Then read only the other picked entries you need now (at most ~5). Conventions: read the one the current gate needs (test, env, commit…), not all.
 3. By status:
    - `fresh`: trust it. Don't re-verify.
-   - `stale(n)` / `broken`, and the ticket needs it: run `git diff <verified_at>..HEAD -- <sources>` (for broken, `git log --oneline -n 5 -- <path>`), fix the facts that changed, drop sources that no longer matter, then `node .kb/.kit/bin/kb-stamp.mjs <id>` (add `--source <path>` / `--drop-source <path>` / `--dep <name>` as needed). If the diff doesn't touch the facts, just re-stamp.
+   - `stale(n)` / `broken`, and the ticket needs it: run `git diff <verified_at>..HEAD -- <sources>` (for broken, `git log --oneline -n 5 -- <path>`), fix the facts that changed, drop sources that no longer matter, then `node .kb/.lore/bin/kb-stamp.mjs <id>` (add `--source <path>` / `--drop-source <path>` / `--dep <name>` as needed). If the diff doesn't touch the facts, just re-stamp.
    - `stale` / `broken`, and the ticket doesn't need it: leave it.
 4. Tell the user in one or two Vietnamese lines which entries you are relying on, and anything an entry changes about the approach (e.g. a rejected option from a decision record).
 
@@ -52,7 +52,7 @@ domains:
 Entries are read later by someone (or a model) with no context from this ticket. Write them that way: `summary` is the conclusion itself, not a title ("Jest cần Node ≥ 22.22", not "Về jest"); each bullet is one fact plus its condition or evidence; no story of how it was found.
 
 1. Propose at most 3 facts, each either `add` (new entry) or `update <id>`. Good facts are non-obvious, reusable and cost time to rediscover: env quirks, gotchas, which file owns a behavior and why, how to run or test something. Not: what grep finds in seconds, things in the diff, the ticket story, or anything already in CLAUDE.md/AGENTS.md/rules.
-2. If the ticket went through a solution choice (kit:start gate 3), also propose one decision record. It doesn't count toward the 3 facts:
+2. If the ticket went through a solution choice (lore:start gate 3), also propose one decision record. It doesn't count toward the 3 facts:
 
    ```md
    ---
@@ -96,7 +96,7 @@ Entries are read later by someone (or a model) with no context from this ticket.
    If nothing was logged, say so in one line and skip the retro.
 6. Only after approval:
    - write the file under `.kb/conventions/` (repo-wide) or `.kb/domains/<domain>/`;
-   - if the domain is new or its paths don't cover the sources, add or extend it under `domains:` in `kit.yaml` (path prefixes, directory-level);
-   - `node .kb/.kit/bin/kb-stamp.mjs <id> --ticket <TICKET>`. Sources must be committed in HEAD; if not, stamp after the commit or drop them.
+   - if the domain is new or its paths don't cover the sources, add or extend it under `domains:` in `lore.yaml` (path prefixes, directory-level);
+   - `node .kb/.lore/bin/kb-stamp.mjs <id> --ticket <TICKET>`. Sources must be committed in HEAD; if not, stamp after the commit or drop them.
 
-If `.kb/.kit/bin/` is missing, tell the user to run `/clear` or reopen the session so the SessionStart hook installs it.
+If `.kb/.lore/bin/` is missing, tell the user to run `/clear` or reopen the session so the SessionStart hook installs it.

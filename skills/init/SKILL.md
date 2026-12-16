@@ -1,16 +1,16 @@
 ---
 name: init
-description: Set up the kit knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run once per repo, or again to refresh conventions.
+description: Set up the lore knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run once per repo, or again to refresh conventions.
 disable-model-invocation: true
 ---
 
-# kit:init
+# lore:init
 
 Run at the root of the target repo (the session's project dir). Talk to the user in Vietnamese, briefly.
 
 Hard rules:
 - Never create, edit, move or copy the repo's own agent config (CLAUDE.md, AGENTS.md, `.agents/`, `.claude/rules`, `.claude/skills`, `.claude/settings.json`, `.cursor*`, `.codex`). Read only. Repo rules win over anything in `.kb/`.
-- Never touch `.gitignore` or commit anything. Kit files stay untracked.
+- Never touch `.gitignore` or commit anything. Lore files stay untracked.
 - Every convention needs evidence (file path, command output or commit sample). No evidence → write `chưa rõ`. Never invent a rule.
 - Run all commands from inside the repo with repo-relative paths. Some repos have guardrail hooks that block paths outside the repo; if a command is blocked, do not work around it: note it and tell the user at the end.
 
@@ -18,16 +18,16 @@ Hard rules:
 
 ```bash
 git rev-parse --show-toplevel --git-dir --git-common-dir
-ls -la .kb 2>/dev/null; cat .kb/kit.yaml 2>/dev/null
+ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 ```
 
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
-- If `.kb/kit.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
-- If `.kb/` exists without `kit.yaml` (after `/kit reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `kit.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
+- If `.kb/lore.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
+- If `.kb/` exists without `lore.yaml` (after `/lore reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `lore.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
 
 ## 2. AI resources: read, classify, let the user decide
 
-Every rule, harness, skill and hook aimed at AI agents in this repo either helps the kit or adds noise. Find all of them, understand what each does, and let the user decide which ones the kit follows.
+Every rule, harness, skill and hook aimed at AI agents in this repo either helps the lore or adds noise. Find all of them, understand what each does, and let the user decide which ones the lore follows.
 
 **Find them.** Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-ai.mjs" --scan` (lists every known AI path with tracked/local and whether Claude Code loads it on its own). If that is blocked, check the same paths by hand: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `AGENTS.local.md`, `GEMINI.md`, nested `CLAUDE.md`/`AGENTS.md`, `.claude/` (settings, rules, skills, agents, commands, hooks), `.mcp.json`, `.agents/`, `.cursor/`, `.cursorrules`, `.codex/`, `.github/copilot-instructions.md`, `.github/instructions/`, `.windsurf/`, `.windsurfrules`, `.clinerules`, `.roo/`, `.continue/`, `.gemini/`, `.aiignore`. Also follow `@imports` inside CLAUDE.md/AGENTS.md.
 
@@ -39,14 +39,14 @@ Every rule, harness, skill and hook aimed at AI agents in this repo either helps
 |---|---|---|
 | `safety` | Guardrails, secret scanning, git safety, protected boundaries | Followed. Never offered for ignoring; if the user wants one off, they change it themselves |
 | `learn` | States a real convention of the repo (commit format, logging, test commands, code style, structure) | Map into `.kb` conventions with that file as a source, so it goes stale when the rule changes |
-| `conflict` | Contradicts the kit or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
+| `conflict` | Contradicts the lore or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
 | `noise` | Unrelated to ticket work (other tools' config, skills for other tasks, local debug files) | Propose ignoring; ask |
 
-**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the kit works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của kit:start hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
+**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the lore works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của lore:start hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
 
-Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the kit can only tell Claude, each session, which parts the user chose to override.
+Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the lore can only tell Claude, each session, which parts the user chose to override.
 
-**Record the answers** in `kit.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.kit/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `kit:start` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
+**Record the answers** in `lore.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.lore/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `lore:start` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
 
 ## 3. Gather evidence
 
@@ -64,10 +64,10 @@ Read only what exists; skip silently what doesn't.
 mkdir -p .kb/conventions .kb/domains .kb/architecture
 ```
 
-### .kb/kit.yaml
+### .kb/lore.yaml
 
 ```yaml
-kit_version: 0.1.0
+lore_version: <"version" in ${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json>
 profile:
   repo: <name>
   remote: <host/path>
@@ -86,9 +86,9 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
-people: []   # {name, role, address, self}, asked by kit:start at start
-branching: {}   # {prefix: ...}, saved by kit:start only when the user chooses to use it for the whole repo
-ticket_sources: {}   # host: method, learned by kit:start (mcp:<server> | gh | glab | browser | webfetch)
+people: []   # {name, role, address, self}, asked by lore:start at start
+branching: {}   # {prefix: ...}, saved by lore:start only when the user chooses to use it for the whole repo
+ticket_sources: {}   # host: method, learned by lore:start (mcp:<server> | gh | glab | browser | webfetch)
 domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
 ```
 
@@ -124,21 +124,21 @@ grep -qxF '/.kb' "$(git rev-parse --git-common-dir)/info/exclude" || echo '/.kb'
 git check-ignore -q .claude/settings.local.json || echo '/.claude/settings.local.json' >> "$(git rev-parse --git-common-dir)/info/exclude"
 ```
 
-Check `.claude/settings.local.json` has `"enabledPlugins": {"kit@agent-kit": true}`. If missing, merge that key in (keep every other key). Never write it to `.claude/settings.json`.
+Check `.claude/settings.local.json` has `"enabledPlugins": {"lore@lore": true}`. If missing, merge that key in (keep every other key). Never write it to `.claude/settings.json`.
 
-## 6. Install the tools into .kb/.kit and stamp
+## 6. Install the tools into .kb/.lore and stamp
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/tools/session-start.mjs" --sync
 ```
 
-If that is blocked (guardrail) or fails, tell the user: "Chạy /clear (hoặc mở lại session), hook SessionStart sẽ chép tools vào .kb/.kit", then finish the steps below with git directly: fill each `blob` from `git rev-parse HEAD:<path>`, `verified_at` from `git rev-parse --short=12 HEAD`, and write `.kb/INDEX.md` by hand in the format below.
+If that is blocked (guardrail) or fails, tell the user: "Chạy /clear (hoặc mở lại session), hook SessionStart sẽ chép tools vào .kb/.lore", then finish the steps below with git directly: fill each `blob` from `git rev-parse HEAD:<path>`, `verified_at` from `git rev-parse --short=12 HEAD`, and write `.kb/INDEX.md` by hand in the format below.
 
 Otherwise stamp each entry and build the index:
 
 ```bash
-node .kb/.kit/bin/kb-stamp.mjs conv-commit
-node .kb/.kit/bin/kb-check.mjs
+node .kb/.lore/bin/kb-stamp.mjs conv-commit
+node .kb/.lore/bin/kb-check.mjs
 ```
 
 INDEX.md format (kb-check rewrites it):
@@ -151,4 +151,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit start <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore start <ticket>`.

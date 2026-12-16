@@ -5,13 +5,13 @@ import { findRoot, isInited, kbDir, git } from './kb-lib.mjs';
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-run.mjs <name> [--baseline <name>] [--max N] -- <command...>');
+  console.error('usage: node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] [--max N] -- <command...>');
   process.exit(2);
 }
 
 const argv = process.argv.slice(2);
 const root = findRoot(process.cwd());
-if (!isInited(root)) usage('kit: .kb/kit.yaml not found');
+if (!isInited(root)) usage('lore: .kb/lore.yaml not found');
 
 const sep = argv.indexOf('--');
 if (sep < 1 || sep === argv.length - 1) usage();
@@ -28,7 +28,7 @@ for (let i = 1; i < head.length; i++) {
 }
 
 function runsDir() {
-  let dir = path.join(kbDir(root), '.kit', 'runs');
+  let dir = path.join(kbDir(root), '.lore', 'runs');
   const gitDir = git(root, ['rev-parse', '--git-dir']);
   const common = git(root, ['rev-parse', '--git-common-dir']);
   if (gitDir && common && path.resolve(root, gitDir) !== path.resolve(root, common)) dir = path.join(dir, path.basename(root));

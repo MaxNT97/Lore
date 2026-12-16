@@ -6,7 +6,7 @@ const argv = process.argv.slice(2);
 let staleDays = 60;
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--stale-days') staleDays = parseInt(argv[++i], 10) || staleDays;
-  else { console.error('usage: node .kb/.kit/bin/kb-prune.mjs [--stale-days N]'); process.exit(2); }
+  else { console.error('usage: node .kb/.lore/bin/kb-prune.mjs [--stale-days N]'); process.exit(2); }
 }
 
 const root = findRoot(process.cwd());
@@ -29,7 +29,7 @@ function section(title, lines) {
   lines.forEach(function (l) { out.push('  ' + l); });
 }
 
-out.push(results.length + ' entries, ' + domains.length + ' domains in kit.yaml, ' + Object.keys(byDomain).length + ' domain folders');
+out.push(results.length + ' entries, ' + domains.length + ' domains in lore.yaml, ' + Object.keys(byDomain).length + ' domain folders');
 
 const domainLines = Object.keys(byDomain).concat(domains.map(function (d) { return d.name; }))
   .filter(function (d, i, a) { return a.indexOf(d) === i; }).sort().map(function (d) {
@@ -37,7 +37,7 @@ const domainLines = Object.keys(byDomain).concat(domains.map(function (d) { retu
     const list = byDomain[d] || [];
     const hasMap = list.some(function (r) { return /^map-/.test(String(r.entry.meta.id)); });
     return d + ' | ' + list.length + ' entries' + (hasMap ? ', map' : ', no map') + ' | paths: ' +
-      (def ? def.paths.join(', ') || '-' : 'NOT IN kit.yaml');
+      (def ? def.paths.join(', ') || '-' : 'NOT IN lore.yaml');
   });
 section('domains', domainLines);
 
