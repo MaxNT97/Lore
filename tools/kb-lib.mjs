@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
+import crypto from 'crypto';
 
 export function git(cwd, args) {
   try {
@@ -412,4 +413,142 @@ export function syncKit(root, pluginRoot) {
   try { version = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', 'plugin.json'), 'utf8')).version || ''; } catch (e) {}
   fs.writeFileSync(path.join(kit, 'VERSION'), version + '\n');
   return n;
+}
+
+const AI_FILES = ['CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', 'AGENTS.local.md', 'GEMINI.md', '.mcp.json', '.aiignore',
+  '.cursorrules', '.windsurfrules', '.clinerules', '.github/copilot-instructions.md',
+  '.claude/settings.json', '.claude/settings.local.json'];
+const AI_CHILD_DIRS = ['.claude/skills', '.claude/agents', '.claude/commands', '.cursor/rules', '.cursor/skills',
+  '.github/instructions', '.windsurf/rules'];
+const AI_DEEP_DIRS = ['.claude/rules'];
+const AI_WHOLE_DIRS = ['.agents', '.codex', '.continue', '.roo', '.gemini', '.claude/hooks'];
+
+function walkFiles(abs, rel, depth, out) {
+  let names = [];
+  try { names = fs.readdirSync(abs); } catch (e) { return; }
+  names.sort().forEach(function (n) {
+    if (n === '.DS_Store') return;
+    const a = path.join(abs, n);
+    const r = rel + '/' + n;
+    let st;
+    try { st = fs.statSync(a); } catch (e) { return; }
+    if (st.isDirectory()) { if (depth > 0) walkFiles(a, r, depth - 1, out); }
+    else out.push(r);
+  });
+}
+
+function aiLoad(p, imported) {
+  if (imported[p]) return 'auto';
+  if (/^\.claude\/(settings(\.local)?\.json|hooks)/.test(p)) return 'hook';
+  if (/(^|\/)CLAUDE(\.local)?\.md$/.test(p) || /^\.claude\/(rules|skills|agents|commands)\//.test(p) || p === '.mcp.json') return 'auto';
+  return 'on-read';
+}
+
+export function scanAiResources(root) {
+  const found = [];
+  function exists(p) { try { return fs.statSync(path.join(root, p)); } catch (e) { return null; } }
+  AI_FILES.forEach(function (p) { const st = exists(p); if (st && st.isFile()) found.push(p); });
+  (git(root, ['ls-files', '--', '*/CLAUDE.md', '*/AGENTS.md']) || '').split('\n').filter(Boolean).forEach(function (p) {
+    const inWhole = AI_WHOLE_DIRS.some(function (d) { return p.indexOf(d + '/') === 0; });
+    if (!inWhole && found.indexOf(p) < 0) found.push(p);
+  });
+  AI_CHILD_DIRS.forEach(function (d) {
+    const st = exists(d);
+    if (!st || !st.isDirectory()) return;
+    fs.readdirSync(path.join(root, d)).sort().forEach(function (n) { if (n !== '.DS_Store') found.push(d + '/' + n); });
+  });
+  AI_DEEP_DIRS.forEach(function (d) { walkFiles(path.join(root, d), d, 4, found); });
+  AI_WHOLE_DIRS.forEach(function (d) { const st = exists(d); if (st && st.isDirectory()) found.push(d + '/'); });
+
+  const imported = {};
+  found.filter(function (p) { return /(^|\/)(CLAUDE|AGENTS)(\.local)?\.md$/.test(p); }).forEach(function (p) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(root, p), 'utf8'); } catch (e) { return; }
+    const re = /(^|\s)@([\w./-]+)/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(p), m[2]));
+      if (exists(target)) imported[target] = true;
+    }
+  });
+
+  const tracked = {};
+  (git(root, ['ls-files', '--'].concat(found.map(function (p) { return p.replace(/\/$/, ''); }))) || '')
+    .split('\n').filter(Boolean).forEach(function (f) { tracked[f] = true; });
+  return found.map(function (p) {
+    const bare = p.replace(/\/$/, '');
+    const isTracked = Object.keys(tracked).some(function (f) { return f === bare || f.indexOf(bare + '/') === 0; });
+    return { path: p, tracked: isTracked, load: aiLoad(bare, imported) };
+  });
+}
+
+export function loadAiDecisions(root) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(kbDir(root), 'kit.yaml'), 'utf8'); } catch (e) { return []; }
+  const parsed = parseEntry('---\n' + text.replace(/\s+#\s.*$/gm, '') + '\n---\n');
+  return asList(parsed && parsed.meta.ai_resources).filter(function (r) { return r && typeof r === 'object' && r.path; })
+    .map(function (r) {
+      return { path: String(r.path), cls: String(r.class || ''), decision: String(r.decision || ''), note: r.note ? String(r.note) : '',
+        hash: r.hash ? String(r.hash) : '', at: r.at ? String(r.at) : '' };
+    });
+}
+
+function samePath(a, b) { return a.replace(/\/$/, '') === b.replace(/\/$/, ''); }
+
+export function aiFingerprint(root, p) {
+  const bare = p.replace(/\/$/, '');
+  let st;
+  try { st = fs.statSync(path.join(root, bare)); } catch (e) { return 'missing'; }
+  const files = [];
+  if (st.isDirectory()) walkFiles(path.join(root, bare), bare, 6, files);
+  else files.push(bare);
+  const list = files.slice(0, 2000);
+  const hashed = {};
+  if (list.length) {
+    let out = '';
+    try {
+      out = execFileSync('git', ['hash-object', '--stdin-paths'], {
+        cwd: root, encoding: 'utf8', input: list.join('\n') + '\n', stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024
+      });
+    } catch (e) { out = ''; }
+    out.split('\n').filter(Boolean).forEach(function (h, i) { hashed[list[i]] = h; });
+  }
+  const lines = list.map(function (f) { return f + ' ' + (hashed[f] || '?'); }).sort();
+  return crypto.createHash('sha1').update(lines.join('\n')).digest('hex').slice(0, 12);
+}
+
+export function aiStatus(root) {
+  const decisions = loadAiDecisions(root);
+  const scanned = scanAiResources(root);
+  const fresh = scanned.filter(function (s) {
+    return !decisions.some(function (d) { return samePath(d.path, s.path); });
+  });
+  const changed = decisions.filter(function (d) { return d.hash && aiFingerprint(root, d.path) !== d.hash; });
+  return { decisions: decisions, scanned: scanned, unrecorded: fresh, changed: changed };
+}
+
+export function stampAiDecisions(root, paths) {
+  const file = path.join(kbDir(root), 'kit.yaml');
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const head = (git(root, ['rev-parse', '--short=12', 'HEAD']) || '').trim();
+  let inBlock = false;
+  const done = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^ai_resources:/.test(lines[i])) { inBlock = true; continue; }
+    if (inBlock && /^\S/.test(lines[i])) inBlock = false;
+    if (!inBlock) continue;
+    const m = /^(\s*-\s*\{)(.*)(\}\s*)$/.exec(lines[i]);
+    if (!m) continue;
+    const pm = /(?:^|,)\s*path:\s*['"]?([^,'"]+?)['"]?\s*(?:,|$)/.exec(m[2]);
+    if (!pm) continue;
+    const p = pm[1].trim();
+    const want = paths.length ? paths.some(function (x) { return samePath(x, p); }) : !/\bhash:/.test(m[2]);
+    if (!want) continue;
+    let body = m[2].replace(/,\s*hash:\s*[^,}]*/, '').replace(/,\s*at:\s*[^,}]*/, '').replace(/\s+$/, '');
+    body += ', hash: ' + aiFingerprint(root, p) + (head ? ', at: ' + head : '');
+    lines[i] = m[1] + body + m[3];
+    done.push(p);
+  }
+  fs.writeFileSync(file, lines.join('\n'));
+  return done;
 }

@@ -24,10 +24,28 @@ ls -la .kb 2>/dev/null; cat .kb/kit.yaml 2>/dev/null
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
 - If `.kb/kit.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff.
 
-## 2. Respect: existing agent config
+## 2. AI resources: read, classify, let the user decide
 
-Check, read-only: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/hooks/`, `.agents/` (ZHarness: `harness.yaml`, guardrails), `.cursor/`, `.cursorrules`, `.codex/`, `.github/copilot-instructions.md`, `.aiignore`.
-Record each that exists under `respect:` with a one-line note on what it governs (e.g. "guardrail hooks block paths outside repo"). Skim CLAUDE.md/AGENTS.md/rules so kit conventions don't contradict them; where they state a convention, cite them as the source instead of restating it.
+Every rule, harness, skill and hook aimed at AI agents in this repo either helps the kit or adds noise. Find all of them, understand what each does, and let the user decide which ones the kit follows.
+
+**Find them.** Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-ai.mjs" --scan` (lists every known AI path with tracked/local and whether Claude Code loads it on its own). If that is blocked, check the same paths by hand: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `AGENTS.local.md`, `GEMINI.md`, nested `CLAUDE.md`/`AGENTS.md`, `.claude/` (settings, rules, skills, agents, commands, hooks), `.mcp.json`, `.agents/`, `.cursor/`, `.cursorrules`, `.codex/`, `.github/copilot-instructions.md`, `.github/instructions/`, `.windsurf/`, `.windsurfrules`, `.clinerules`, `.roo/`, `.continue/`, `.gemini/`, `.aiignore`. Also follow `@imports` inside CLAUDE.md/AGENTS.md.
+
+**Read them.** Read each rule, instruction file and skill description, and what each hook command runs. For a harness, read its own README and config, not its generated or runtime internals, and follow what the repo says about how to treat it.
+
+**Classify each one**, rule by rule when a file mixes several:
+
+| Class | Meaning | Default |
+|---|---|---|
+| `safety` | Guardrails, secret scanning, git safety, protected boundaries | Followed. Never offered for ignoring; if the user wants one off, they change it themselves |
+| `learn` | States a real convention of the repo (commit format, logging, test commands, code style, structure) | Map into `.kb` conventions with that file as a source, so it goes stale when the rule changes |
+| `conflict` | Contradicts the kit or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
+| `noise` | Unrelated to ticket work (other tools' config, skills for other tasks, local debug files) | Propose ignoring; ask |
+
+**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the kit works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của kit:ticket hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
+
+Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the kit can only tell Claude, each session, which parts the user chose to override.
+
+**Record the answers** in `kit.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.kit/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `kit:ticket` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
 
 ## 3. Gather evidence
 
@@ -54,9 +72,10 @@ profile:
   remote: <host/path>
   languages: [..]
   inited_at: <short HEAD sha>
-respect:
-  - {path: CLAUDE.md, note: ..}
-  - {path: .agents/, note: "ZHarness; guardrails block paths outside repo"}
+ai_resources:   # decision: follow | learn | partial | ignore
+  - {path: .claude/rules/always/baseline-git-safety.md, class: safety, decision: follow}
+  - {path: .claude/rules/always/baseline-communication.md, class: conflict, decision: partial, note: "drop: no address forms, one question only; keep: no fabricated facts"}
+  - {path: .codex/, class: noise, decision: ignore}
 runtime:
   node: <version or "chưa rõ"> # evidence: .nvmrc / engines / CI
   package_manager: <npm|yarn|pnpm|chưa rõ>
@@ -131,4 +150,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `respect` list in one line, proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit:ticket <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit:ticket <ticket>`.

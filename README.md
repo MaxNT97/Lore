@@ -122,6 +122,17 @@ Review bằng AI chỉ là lớp lọc trước, không thay reviewer và QC là
 
 Cuối ticket, kit đề xuất ≤3 fact và một mục `decision-*` lấy từ brief. Mục decision gắn với file nguồn nên cũng tự chuyển sang stale khi code đổi, và ticket sau chạm vào vùng đó sẽ được nhắc lại.
 
+## AI resource của repo
+
+Lúc init, Claude đọc mọi thứ trong repo dành cho AI: CLAUDE.md, AGENTS.md, `.claude/` (rules, skills, agents, hooks), harness như `.agents/`, rule của Cursor, Codex, Copilot… Claude hiểu từng thứ làm gì rồi chia làm bốn nhóm:
+
+- **An toàn** (guardrail, scan secret, git safety): luôn được tuân theo, kit không đề nghị bỏ.
+- **Đáng học** (quy ước commit, log, test, code style): được đưa vào `.kb` conventions, có nguồn nên tự stale khi rule đổi.
+- **Xung đột** với kit hay với cách ông muốn làm việc: Claude trích dòng gây xung đột, nói rõ nó sẽ làm kit khác đi thế nào, rồi ông chọn theo, theo một phần, hay bỏ.
+- **Nhiễu** (config của tool khác, skill không dính tới ticket): Claude đề xuất bỏ, ông quyết.
+
+Quyết định được lưu vào `ai_resources` trong `kit.yaml`. Mỗi session, hook nhắc Claude những phần ông đã chọn bỏ. Với file Claude Code tự nạp, kit không chặn được việc nạp, chỉ nhắc được như vậy. Kit lưu dấu vân tay nội dung của từng resource. Khi repo có resource mới, hoặc một resource ông đã duyệt bị đổi nội dung (ví dụ sau khi pull), hook báo ngay đầu session. Ở ticket tiếp theo, Claude đưa chúng vào lượt hỏi đầu: cái gì mới, cái gì đổi và đổi gì, kèm đề xuất. Trong lúc chờ ông quyết, cái đã đổi giữ quyết định cũ, còn cái mới chỉ được theo phần an toàn. `node .kb/.kit/bin/kb-ai.mjs` xem danh sách và quyết định hiện tại, `--scan` để quét lại.
+
 ## Thiết kế kiến trúc (`/kit:design`)
 
 Dùng khi cần thiết kế một module hay hệ thống mới. Ticket feature cỡ M/L tự gọi ở gate 3. Claude không áp sẵn một kiến trúc cố định:
