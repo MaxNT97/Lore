@@ -41,16 +41,16 @@ Never touch the working tree outside `.kb/.work/debug/`, never change `.kb/` ent
 
 ## Trace
 
-After each message of the workflow, add one block that is not part of the real flow:
+After each message of the workflow, add one short block marked `[debug]` that is not part of the real flow. It says, in the chat language and in plain words (no fixed labels, no rule or gate names), three things: why the flow sent this message at this point, what a real run would execute here (the exact command or write, or that nothing runs), and what the real flow now waits for. For example, in Vietnamese:
 
 ```
-[debug] <phase> · <step>
-  luật: <the lore:start rule or gate that produced this message>
-  sẽ chạy: <commands or writes that were simulated, or "không">
-  chờ: <what the real flow waits for here: button, text answer, or nothing>
+[debug] Phase A · Nhánh
+  Tới bước chọn base vì nhánh ticket chưa có.
+  Bản thật sẽ chạy: git switch -c quynt2/cf/search/... origin/release/26.12.20
+  Bản thật dừng ở đây chờ ông bấm chọn base.
 ```
 
-Keep it to these lines. It shows what the real run would do at this point without hiding the real message above it.
+Keep it to these three lines. It shows what the real run would do at this point without hiding the real message above it.
 
 ## End
 
