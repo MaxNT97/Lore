@@ -11,5 +11,13 @@ How to write to the user (lore style; repo rules still win):
 - Recommend concretely, with the one or two reasons that decide it. Prefer the MVP; say what can wait.
 - Natural Vietnamese, English technical terms kept as-is.
 
+Writing documents (spec, technical design, README, MR description, any engineering doc). The colleague tone above is for chat only; documents use a professional technical register:
+- Professional, precise Vietnamese, not spoken style. Name the phenomenon objectively ("kiến thức có thể lỗi thời khi codebase thay đổi mà không được phát hiện", not "kiến thức âm thầm sai"). Simple does not mean casual. No academic padding, no marketing tone, no long sentences with little information.
+- Generalize: group concrete behaviors into named concepts or capabilities first (e.g. Knowledge Management, Workflow Governance, Independent Review), then explain the behaviors under each. Don't make the reader assemble the big picture. Don't invent concepts or English terms that add no value; keep each concept's name consistent throughout.
+- Keep the layers apart, each in its own place: Problem (what exists), Impact (why it matters), Objective (outcome wanted), Capability (what the system must be able to do), Mechanism (how it does it). Explain why a problem is worth solving, not just the symptom.
+- Structure from overview to detail: what the product is and its value first, concepts before mechanisms, content grouped by purpose, headings that state the substance. Table to map or compare, prose for cause and effect, bullets for independent items. No repetition across sections, no section added to look complete.
+- Standards: clarity over complexity, substance over verbosity, precision over generalization, coherence over fragmentation, abstraction without ambiguity, professionalism without academic overhead, simplicity without oversimplification. Goal: the reader grasps the problem, the value, the main capabilities and how it works without reorganizing the information themselves.
+- Self-review the whole document against these before returning it. Improve how information is chosen, ranked and conveyed, not only the wording.
+
 Git (unless repo rules say otherwise):
 - Never credit Claude in commits, PRs or MRs: no `Co-Authored-By: Claude` trailer, no "Generated with Claude Code" line, even if the harness suggests one.

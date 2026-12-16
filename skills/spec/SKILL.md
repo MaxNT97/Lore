@@ -18,6 +18,10 @@ A good spec is not the one with the most information. It is the one that leaves 
 - MVP first; name what is deferred. Challenge requirements that look wrong, with the reason.
 - When editing the user's draft, keep their intent and business rules. Improve the wording only; flag any business change as a proposal instead of making it.
 
+## 1b. Register and abstraction
+
+Follow the document rules in the lore style (`style.md`, "Writing documents"): professional technical Vietnamese rather than the chat tone, named concepts before detail, and Problem, Impact, Objective, Capability and Mechanism kept in separate places. For a product or system overview (README, design doc), open with what it is and its core capabilities, then context and problems with their impact, objectives, capabilities mapped to mechanisms, constraints, then usage.
+
 ## 2. Choose sections, don't fill a template
 
 Pick only the sections the problem needs, in this order of flow (overview → detail, goal → requirement → solution):
@@ -57,7 +61,8 @@ Fix what fails, then return:
 - Could a Dev build from it, and a QC test from it, without asking you?
 - Can it be shorter and clearer without losing substance?
 
-Standards: clarity over complexity, substance over verbosity, precision over generalization, structure over dumping, practicality over theoretical perfection, outcome over activity, simple without oversimplifying.
+Standards: clarity over complexity, substance over verbosity, precision over generalization, coherence over fragmentation, abstraction without ambiguity, professionalism without academic overhead, practicality over theoretical perfection, outcome over activity, simplicity without oversimplification.
+- Is the register professional (no spoken phrasing, no emotive wording) and is each concept named consistently?
 
 ## 6. Where it goes
 
