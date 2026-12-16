@@ -4,6 +4,7 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 
 ## Principles
 
+- Every report follows the document rules of the lore style: professional register, concepts before details, problem, cause, change and result kept apart, behavior and mechanisms in system terms. Code locations only as evidence for a decision, never as the explanation.
 - Status, result and the decision needed come first; explanation after, only what helps act.
 - Only actionable information. No prose that merely narrates progress, no retelling of finished phases.
 - Progress reflects the real state from the brief: count steps, never estimate percentages.

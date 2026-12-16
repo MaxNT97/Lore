@@ -242,13 +242,15 @@ Also question the ticket itself when there is reason to: if the request looks li
    - testability
    - fit with existing repo patterns (cite one)
    - effort
-   - perf / backward compatibility
+   - performance (hot paths, render or startup cost, memory, large inputs) and backward compatibility
+   - security (untrusted input, injection or XSS, secrets or personal data in logs, permissions, process boundaries such as IPC)
    For a feature of size M/L that needs a new module or subsystem, build the options with the `lore:design` skill (six design questions first, exemplars for style only); its options and table replace the ones here, with the criteria above included.
    List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Chọn phương án nào?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
    - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
    - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
+   - **performance and security impact**: what the change could make slower or heavier (hot paths, loops over user data, extra renders, memory, large inputs) and what it could expose (untrusted input reaching rendering or commands, secrets or personal data in logs, permission or process-boundary changes), each with how it will be checked, or one line saying why there is none;
    - what is explicitly out of scope.
    Last line: "Ông duyệt kế hoạch này không?" 
 
@@ -321,7 +323,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 5. **Fix and regression test, test first**: for each step, write its test before the code and run it: it must fail, and for the reason the root cause predicts (a failure for another reason means the test or the root cause is wrong; stop and check). Then change the code and run it again: it must pass. With a spec, each test names the `AC` it covers. Both runs go through `kb-run.mjs` and appear in the recap.
    **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
 
-6. **Verify**: run all targeted tests with `--baseline`. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
+6. **Verify**: run all targeted tests with `--baseline`. Check the performance and security points from the plan: measure when the plan says the change touches a hot path (timing, render count, memory, against the baseline), and confirm no secret or personal data was added to logs and no untrusted input reaches rendering, commands or file paths unchecked; report what was checked and how. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
 
 7. **Report**: first sentence is the outcome ("Đã fix X; regression test và suite không có lỗi mới"). Then, in this order:
    - **Đã làm**: the steps from `## Tiến độ`, one line each.
@@ -335,7 +337,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 The author (this session) does not judge its own work. Review and QC run in fresh subagents that never see this conversation or your reasoning; they get only the locked brief, the spec, the diff since `locked_at` and the repo's rules. Fill in the ticket id and `locked_at` in the subagent briefs below; add nothing else from this conversation. Their findings go to `.kb/.work/<ticket>.review.md`. Set `phase: C` in the brief.
 
 7a. **Review**: start a fresh `general-purpose` subagent (no fork, `model: opus`) with this brief, filled in:
-   > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; conventions of this repo. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
+   > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
    For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
 
 7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. You never close or downgrade a finding yourself.
@@ -370,11 +372,24 @@ The author (this session) does not judge its own work. Review and QC run in fres
 
 8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes.
 
-9. **Tổng kết**: the last message of the ticket, after the write-back is accepted. First the full dashboard (`reporting.md`) with every step's final status, then only what the user needs to close the ticket, each in a line or a small table:
-   - outcome: what was fixed or built, in one sentence, and the root cause in one line;
-   - the change: files and the commit (hash, subject), the MR state (drafted, pushed, opened, or not yet);
-   - verification: regression test, suite against the baseline, QC cases passed / failed / manual still to run;
-   - decisions that shaped it and deviations from the locked brief, one line each;
-   - lessons and knowledge saved in the write-back, and token usage in one line;
-   - what is left for the user (push, open the MR, run manual QC cases, rebase later), as the closing action.
-   No retelling of the process. Then set `phase: done` in the brief.
+9. **Tổng kết**: the last message of the ticket, after the user clicks `Hoàn thành ticket`. First the full dashboard (`reporting.md`) with every step's final status. Then a report that a teammate or lead could read without the ticket or the code. It follows the document rules of the lore style (professional register, concepts before details, Problem, Cause, Change and Result kept apart): describe behavior and mechanisms in product and system terms, with no file paths, line numbers, function names or code. Each part short and specific about behavior, conditions and outcomes, never generic:
+
+   1. **Kết quả**: one sentence: the ticket is done, its type (bug / feature, size), and what now works.
+   2. **Vấn đề**: for a bug, the symptom as the user saw it and the conditions that triggered it; for a feature, what was missing and for whom. Why it mattered, in one line.
+   3. **Nguyên nhân** (bug): the cause, then the mechanism as a short arrow chain in system terms (e.g. "chuỗi dài không có điểm ngắt → bị đẩy xuống dòng thứ ba → giới hạn hai dòng cắt mất phần hiển thị"). For a feature: where it fits in the product and the main constraint.
+   4. **Thay đổi cơ chế**: what changed in how the system behaves, one line per mechanism: the old rule → the new rule, and why the change is made at that level.
+   5. **Trước / Sau**: a table with one row per aspect that changed, and only those:
+
+      | | Trước | Sau |
+      |---|---|---|
+      | Hành vi | <what the user saw> | <what they see now> |
+      | Cơ chế | <old rule> | <new rule> |
+      | Kiểm thử | <coverage before> | <coverage now> |
+
+   6. **Phạm vi ảnh hưởng**: other screens or flows that share the mechanism and how each was checked; what was deliberately left out.
+   7. **Kiểm chứng**: automated tests against the baseline, review and how its findings were settled, QC results and manual cases still to run.
+   8. **Quyết định**: the chosen approach and the main rejected one, with the deciding reason; any deviation from the locked brief.
+   9. **Bàn giao**: commit and MR state, knowledge saved, token usage, each in a line.
+   10. **Việc còn lại**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line.
+
+   Skip a part only when it does not apply. No retelling of the process. Self-review the report against the document rules before sending it. Then set `phase: done` in the brief.

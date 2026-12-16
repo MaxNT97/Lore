@@ -1,6 +1,6 @@
 {
   "name": "lore",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "AI engineering framework for Claude Code: codebase knowledge with git-based staleness tracking, a governed ticket workflow, and token observability",
   "author": {
     "name": "lap60786"

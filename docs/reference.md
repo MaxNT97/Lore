@@ -72,7 +72,7 @@ Reading stops once Lore can state what the system does today and where the chang
 
 - Root cause: conclusion, mechanism, what was verified versus assumed, confidence.
 - Approach: a comparison table on seven criteria, with the recommendation after the table.
-- Plan: files, tests, and what is out of scope. The plan is a sequence of small steps, each with its own check. The plan covers implementation only; QC test cases are written later by the QC role.
+- Plan: files, tests, the expected performance and security impact with how each will be checked, and what is out of scope. The plan is a sequence of small steps, each with its own check. The plan covers implementation only; QC test cases are written later by the QC role.
 
 **Approval.** Phase A ends only when the developer says "chốt" (approve). The brief records the problem, root cause, chosen approach, rejected approaches, plan and tests. After `/compact` or in a new session, Lore reads the brief instead of the conversation. `.kb/.work/` is not part of the knowledge index.
 
@@ -93,14 +93,14 @@ After each step (baseline, each change, verification), Lore recaps in a fixed fo
 The evaluator is never the author, and the criteria are fixed before code is written.
 
 - **QC test cases** are written by the QC role in Phase C, after the review is accepted. The QC subagent derives black-box cases from the expected behavior and acceptance criteria in the brief, before reading the diff or the code, so the cases reflect intended behavior rather than the implementation. They cover the main case, boundaries, error paths and neighboring behavior that must not change, are stored in `.kb/.work/<ticket>.qc.md`, and are approved by the developer before execution.
-- **Review** is performed by a fresh subagent that does not see the conversation. It receives only the brief, the spec, the diff and the repository rules, and its task is to find reasons the code is wrong. Each finding has file:line, severity and a failure scenario. For `L` tickets, Lore asks whether to also run `/code-review` at a higher effort.
+- **Review** is performed by a fresh subagent that does not see the conversation. It receives only the brief, the spec, the diff and the repository rules, and its task is to find reasons the code is wrong, including performance (work added to hot paths, extra renders, memory, large inputs) and security (untrusted input, secrets or personal data in logs, permission and process-boundary changes, new dependencies). Each finding has file:line, severity and a failure scenario. For `L` tickets, Lore asks whether to also run `/code-review` at a higher effort.
 - **Author response.** Each finding is either fixed or rebutted with evidence. The author cannot close a finding; disputes are settled by the developer.
 - **QC** is performed by another fresh subagent that then runs exactly the approved test cases (automated ones through `kb-run`; manual ones are left for a person) and reports pass or fail with evidence.
 - **Conclusion.** A table of findings and test results; the developer decides whether the change is ready for human review.
 - **Commit**: after the verdict, Lore proposes the files and a commit message in the repository's convention and commits only on approval, without bypassing hooks.
 - **Sync with the base**: Lore checks how far the branch is behind its base and whether the new base commits touch the ticket's files, recommends rebase, merge or no action, and re-runs the targeted tests after any update. It never force-pushes without an explicit instruction.
 - **MR**: Lore drafts the MR from the handoff with `/lore mr`; pushing and creating the MR happen only when the developer asks. Before every push, Lore checks again: distance from the base, predicted conflicts, the state of the remote branch, and the outgoing diff. When a rebase, merge or force-push with lease is needed, it recommends one with the conflicting files and their resolution, runs only what the developer approves, and re-runs the targeted tests before pushing.
-- **Summary**: the last message of a ticket shows the final dashboard, the outcome and root cause, the commit and MR state, verification results, the decisions and deviations, the knowledge saved and token usage, and what remains for the developer. The ticket is marked done only after it.
+- **Summary**: the last message of a ticket is a report readable without the ticket or the code, written in the professional document register: the final dashboard; outcome and ticket type; the problem and why it mattered; for a bug, the cause and its mechanism in system terms; the mechanisms that changed (old rule → new rule); a before/after table of behavior, mechanism and test coverage; the scope of impact; verification; decisions; handoff state; and what remains for the developer. It contains no file paths, line numbers or code.
 - **Handoff** (`.kb/.work/<ticket>.handoff.md`): an MR description for the reviewer and test notes for QC, each written for its reader. All findings and QC results are stored in `.kb/.work/<ticket>.review.md`.
 
 ### Progress reporting
