@@ -70,7 +70,25 @@ Entries are read later by someone (or a model) with no context from this ticket.
    ```
 
    Store it in `.kb/domains/<domain>/`. When a later ticket loads a decision entry, mention it before proposing options, especially if an option was rejected before.
-3. For each fact, the decision, the map and each lesson, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
+2b. **Playbooks — reusable techniques**: review what this ticket actually did to investigate and verify, and find the techniques a later ticket would reuse: reading and filtering the app's logs to trace a bug, measuring with a QoS or metrics module, verifying behavior through action tracking (e.g. `logAction`), driving the dev app for layout or DOM measurements, a profiling or crash-report flow, a script that reproduces data. Include techniques the code reading showed the repo relies on (logger, tracking, metrics modules) when this ticket touched them. Skip what an existing playbook already covers; propose an update instead when the one used proved incomplete.
+   Present the candidates as a short report (document register): for each, what it lets a developer do, the evidence from this ticket (what was run or read), and the files it depends on. Then ask through `AskUserQuestion` (multiSelect) which to record, the most useful marked `(Đề xuất)`; the free-text field lets the user add a technique this ticket did not show, and for that one ask one precise question at a time about how it is done, never inventing steps. Write each approved one as `.kb/playbooks/pb-<slug>.md`, add its id to `playbooks:` in `.kb/lore.yaml`, and stamp it. It doesn't count toward the 3 facts. Format:
+
+   ```md
+   ---
+   id: pb-<short-slug>
+   topic: playbook
+   summary: <what the technique achieves and when to use it, with its keywords>
+   tickets: []
+   verified_at:
+   sources:
+     - {path: <the module, script, config or doc the technique depends on>, blob: }
+   deps: []
+   ---
+   - Khi dùng: <situations, e.g. tracing a crash from a user's log>
+   - Cách làm: <the steps, commands, where the data is, how to read it>
+   - Lưu ý: <pitfalls, privacy limits, what not to do>
+   ```
+3. For each fact, the decision, the map, the playbook and each lesson, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
 4. **Domain map**: for each domain this ticket explored, propose creating `map-<domain>` if kb-pick reported "no map yet", or updating the lines that changed if the map is stale or the ticket found a key file it lacked. It doesn't count toward the 3 facts. Format:
 
    ```md

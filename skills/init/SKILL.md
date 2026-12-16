@@ -66,7 +66,7 @@ Read only what exists; skip silently what doesn't.
 ## 4. Write .kb/
 
 ```bash
-mkdir -p .kb/conventions .kb/domains .kb/architecture
+mkdir -p .kb/conventions .kb/domains .kb/architecture .kb/playbooks
 ```
 
 ### .kb/lore.yaml
@@ -91,7 +91,7 @@ conventions:
   code: conventions/code.md
   test: conventions/test.md
   env: conventions/env.md
-addons: []
+playbooks: []   # ids of .kb/playbooks entries, proposed at the end of tickets and approved by the user
 chat_language: <answer of step 1b, e.g. vi | en>
 address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
 people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person

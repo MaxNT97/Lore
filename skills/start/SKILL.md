@@ -105,7 +105,7 @@ When nothing is missing, present a short summary of the completed request and as
 
 ## Gate 0: load knowledge
 
-Use the `lore:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
+Use the `lore:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and any playbook that fits the ticket (kb-pick lists them; e.g. log tracing for a crash report) and say at which step it will be used, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
 
 Then check the repo's AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `lore:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
 

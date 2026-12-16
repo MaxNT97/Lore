@@ -57,11 +57,16 @@ const touchedDirs = touched.map(dirOf);
 
 const results = runCheck(root);
 const conventions = [];
+const playbooks = [];
 const picked = [];
 results.forEach(function (r) {
   const m = r.entry.meta;
   if (/^conventions\//.test(r.entry.rel)) {
     conventions.push(r);
+    return;
+  }
+  if (/^playbooks\//.test(r.entry.rel)) {
+    playbooks.push(r);
     return;
   }
   let score = 0;
@@ -102,6 +107,10 @@ if (noMap.length) out.push('no map yet for domain: ' + noMap.join(', '));
 if (conventions.length) {
   out.push('conventions:');
   conventions.forEach(function (r) { out.push('- ' + line(r)); });
+}
+if (playbooks.length) {
+  out.push('playbooks (reusable techniques, read when the step needs one):');
+  playbooks.forEach(function (r) { out.push('- ' + line(r)); });
 }
 const unmapped = touched.filter(function (t) {
   return !domains.some(function (d) {
