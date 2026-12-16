@@ -30,6 +30,8 @@ Each role's messages cover only that role's work and the step in progress. Don't
 
 The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. When unsure whether something is the user's call, ask. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. Every checkpoint carries your recommendation, so the user can answer in one word: for each choice, mark exactly one option as `Đề xuất` with the one or two reasons that decide it; for each open question, the answer you would assume. The user still decides: a generic go-ahead ("ok", "tạo đi", "làm đi") accepts exactly what you marked as recommended and nothing else. If you marked no recommendation, or the go-ahead could mean more than one thing, ask which one; never take the first option or an unmarked favorite. If the user pushes back, revise and present the checkpoint again.
 
+**Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Tiếp theo sẽ đến phần <tên bước kế tiếp>, hoặc ông cần tôi làm rõ thêm vấn đề gì không?" (with the user's address form, no particles like "nhé", "nha"), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, answer it, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
+
 Every checkpoint message follows the lore style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.
 
 ## Token rules (all gates)
@@ -239,11 +241,11 @@ Also question the ticket itself when there is reason to: if the request looks li
    - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
    - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
    - what is explicitly out of scope.
-   Last line: "Duyệt kế hoạch này chứ?" 
+   Last line: "Ông duyệt kế hoạch này không?" 
 
 ### Lock — CHECKPOINT
 
-Phase A ends only when no open question could change the option or plan, and the user explicitly locks it ("chốt"). Present the brief below and ask "Chốt brief này chứ?". You never end Phase A yourself, and no code edits happen before the lock.
+Phase A ends only when no open question could change the option or plan, and the user explicitly locks it ("chốt"). Present the brief below and ask "Ông chốt brief này không?". You never end Phase A yourself, and no code edits happen before the lock.
 
 On lock, write `.kb/.work/<ticket>.md`:
 
@@ -293,7 +295,7 @@ After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when
 | Hành vi | <what the user/test saw before> | <what it does now> |
 | Code | <file:line — old logic, one line> | <new logic, one line> |
 | Test | <baseline: pass/fail counts or the failing test> | <now> |
-Tiếp theo: <next step>
+Tiếp theo sẽ đến phần <next step>, hoặc ông cần tôi làm rõ thêm vấn đề gì không?
 ```
 
 Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append the same line ("<gate>: <Đã làm> — <Trước> → <Sau>") to a `## Tiến độ` section of `.kb/.work/<ticket>.md`, so the history survives `/compact`.
