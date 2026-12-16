@@ -144,9 +144,19 @@ Ask, never guess. One choice per message, in this order; skip a part that needs 
 
 - **4a Base**: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "nhánh release đang nhận nhiều MR nhất, ông merge vào 3 lần tháng này"), plus "nhánh khác". Mark one as `Đề xuất`: the one the ticket itself suggests (fix version, epic) if any, otherwise the top-ranked, with the reason. The user picks or accepts the recommendation; never create the branch before that answer.
 - **4b Name**: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `proj-123-search-contact-accent`). If `branching.prefix` is saved in `.kb/lore.yaml`, propose the full name for confirmation; otherwise ask for the prefix, and whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
-- **4c Working tree**: only if it has uncommitted changes: list them and ask what to do (commit, stash, discard, or a separate worktree), with a recommendation based on what the changes are; never stash, discard or switch on your own.
+- **4c Before switching — CHECKPOINT**: check the current state with `git status --short`, `git submodule status` and, if the current branch has an upstream, `git log --oneline @{u}..`. If it is all clean, say so in one line and go on. Otherwise warn before anything moves, grouped by kind, each group with what happens to it on a switch and a recommended handling:
 
-Then `git fetch origin <base>` and `git switch -c <name> origin/<base>`. If any file read in gate 1 differs between the previous HEAD and the new branch (`git diff --stat <previous HEAD> HEAD -- <files>`), re-read it before going on. Record `base` and `branch` in the brief frontmatter.
+  | Kind | How to recognize it | Recommended handling |
+  |---|---|---|
+  | Work of another ticket | the current branch has a brief in `.kb/.work/`, or the changes touch code unrelated to this ticket | commit it as WIP on its own branch (in the repo's commit format), or a separate worktree for the new ticket if the user is still working there |
+  | Generated or tool noise | lockfiles changed without a `package.json` change, build output, formatter-only diffs | discard, after showing the diff summary |
+  | Submodule pointer drift | `git submodule status` shows `+` or `-` | leave it, and after the switch run `git submodule update --init <path>` with the user's go-ahead |
+  | Untracked files | `??` entries | they follow the switch; say which ones, and whether they belong to another ticket |
+  | Unpushed commits | `@{u}..` is not empty | they stay on the current branch; mention it so the user can push later |
+
+  Say plainly what is at risk: a switch carries uncommitted changes onto the new branch, a conflicting change blocks it, a stash is easy to forget. Mark one handling per group as `Đề xuất`. Run only what the user approved: never commit, stash, discard or switch on your own, and confirm each discard by naming the files. After the handling, show `git status --short` again; switch only when nothing unintended would come along.
+
+Then `git fetch origin <base>` and `git switch -c <name> origin/<base>` (or `git worktree add -b <name> <path> origin/<base>` if the user chose a separate worktree, and continue the ticket there). After the switch, check `git status --short` and the submodules once more and report the result in one line. If any file read in gate 1 differs between the previous HEAD and the new branch (`git diff --stat <previous HEAD> HEAD -- <files>`), re-read it before going on. Record `base` and `branch` in the brief frontmatter.
 
 ### Type and size
 
