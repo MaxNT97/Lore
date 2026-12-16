@@ -59,7 +59,7 @@ Strong model where a wrong judgment is expensive, cheap model where the work fol
 | Phase A in the main session (root cause, options, plan) | opus |
 | Exploration subagent (`Explore`) | haiku; sonnet for subtle flows (async, state, many layers) |
 | Phase B in the main session | sonnet for size S/M, opus for L |
-| 7a review subagent | opus (at least as strong as the author) |
+| 3c plan review and 7a review subagents | opus (at least as strong as the author) |
 | 7c QC subagent, 7g handoff | sonnet |
 
 Subagents: pass `model` explicitly when you start them. The main session's model is the user's call (`/model`): never assume it changed; propose a switch only at the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway and the brief carries the decisions.
@@ -108,7 +108,7 @@ Do everything you can on your own first (gates 0a, 0 and 1), then settle the ope
 ```
 0a read ticket → 0 load kb → 1 quick code read
 → step 1 understanding → step 2 classification → step 3 AI resources (only if any) → step 4 branch
-→ 2 root cause → 3 options → 3b plan → lock
+→ 2 root cause → 3 options → 3b plan → 3c plan review (if needed) → lock
 ```
 
 Each step's message follows the step report or approval-gate form of `reporting.md` and ends with the question for that step only.
@@ -231,6 +231,8 @@ Also question the ticket itself when there is reason to: if the request looks li
    - **Kết luận**: one sentence, "<symptom> xảy ra vì <cause>". Keep cause (what is wrong) separate from mechanism (how it produces the symptom).
    - **Cơ chế**: a short arrow chain, each step with file:line, e.g. `click → onSelect (block.ts:42) → selectable=false bỏ qua → caret về đầu dòng`.
    - **Đã kiểm / Giả định**: two short lists; say how each verified item was checked.
+   - **Đơn vị của cơ chế**: the level where the fault really lives, stated in terms of the mechanism, not of how the code happens to represent the data (e.g. "một đoạn ký tự liền không có điểm ngắt", not "một token highlight"). Check that the conclusion and the fix target that unit.
+   - **Biến thể**: the other inputs and situations that reach the same mechanism besides the ticket's repro (other queries, data shapes, sizes, locales, call sites), found by tracing the whole path, including later transformations (merges, splits, normalization). Each one says whether it was checked and how. These carry into the plan's tests.
    - **Độ chắc**: high/medium/low, the hypotheses ruled out (one line each, with why), and what would confirm it if not high.
    - Last line: "Root cause này đúng chưa?"
    For a feature, the conclusion is where it plugs in and the main constraint. Once the files are known, run `kb-pick.mjs <paths>` for entries not loaded yet.
@@ -249,10 +251,14 @@ Also question the ticket itself when there is reason to: if the request looks li
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
    - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
-   - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
+   - the regression tests: what each asserts and why it fails without the fix (or why no test is feasible, and the manual check instead). They cover the ticket's repro and every variant from the root cause, not the repro alone;
    - **performance and security impact**: what the change could make slower or heavier (hot paths, loops over user data, extra renders, memory, large inputs) and what it could expose (untrusted input reaching rendering or commands, secrets or personal data in logs, permission or process-boundary changes), each with how it will be checked, or one line saying why there is none;
    - what is explicitly out of scope.
    Last line: "Ông duyệt kế hoạch này không?" 
+
+3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model: opus`) with this brief, filled in:
+   > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` (and the spec if listed), the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
+   Save the findings under `## Review plan` in `.kb/.work/<ticket>.review.md`. Present them as an approval gate: for each finding, the dev's proposed handling (change the plan, or dispute with evidence); the user decides each. Update the root cause, plan and tests accordingly; a change of root cause or option goes back to that gate.
 
 ### Lock — CHECKPOINT
 
@@ -276,7 +282,9 @@ phase_log:
 ---
 - Vấn đề: <one line>
 - Hành vi mong đợi: <what the user should see after the change; with a spec, its AC ids> (the QC role tests against this)
-- Root cause: <one line, with file:line>
+- Root cause: <one line, with file:line>; đơn vị: <the unit of the mechanism>
+- Biến thể: <other inputs reaching the same mechanism, each with its test or manual check>
+- Review plan: <findings and how each was settled, or skipped and why>
 - Phương án chốt: <option> — vì <deciding criteria>
 - Đã loại: <option> — <why> (one line each)
 - Kế hoạch: <files and changes>
@@ -313,7 +321,8 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 
 ### Working rules
 
-- Follow the locked steps in order. After each step: run its check, then `lint --fix` (the repo's own lint command) on the files changed in that step, then the recap. Report only lint errors that weren't auto-fixed.
+- Follow the locked steps in order. After each step: run its check, then `lint --fix` (the repo's own lint command) and the repo's formatter (e.g. `prettier --write`, per `.kb/conventions/code.md`) on the files changed in that step, then the recap. Report only errors that weren't auto-fixed.
+- **No logic outside the plan.** A condition, branch, threshold or behavior that the locked plan doesn't contain is a plan change, even when it looks small or is meant to keep a test passing: stop, present it as an approval gate (what, why, which variant it affects), and code it only after the user approves. This also holds while handling review findings.
 - **Two failed attempts, then stop.** If a step's check still fails after two fixes, stop changing code. State a hypothesis for why, test it cheaply (a log line, a smaller test, reading the exact path), and fix only once the cause is confirmed. If the hypothesis shakes the root cause or the plan, it's a deviation: back to Phase A. Log it under `## Sai lệch`.
 - Edit with targeted replacements, never rewrite whole files; don't re-read a file you just edited; read `kb-run` logs by line range, not whole.
 - Slow commands (full suite, full typecheck) run in the background (`run_in_background`) through `kb-run`, so you keep working while they run; read their summary when they finish.
@@ -324,6 +333,8 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
    **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
 
 6. **Verify**: run all targeted tests with `--baseline`. Check the performance and security points from the plan: measure when the plan says the change touches a hot path (timing, render count, memory, against the baseline), and confirm no secret or personal data was added to logs and no untrusted input reaches rendering, commands or file paths unchecked; report what was checked and how. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
+
+6b. **Dev self-check** before the report, in one short table `điểm kiểm | kết quả | bằng chứng`: the diff matches the locked plan and adds no logic beyond it; every variant from the root cause has a passing test or a stated manual check; lint and formatter pass on all changed files (`--check` mode); the performance and security points of the plan were checked; no temporary file, debug output or `.kb/` file is in the change. Any failed point is fixed first, or raised as a deviation.
 
 7. **Report**: first sentence is the outcome ("Đã fix X; regression test và suite không có lỗi mới"). Then, in this order:
    - **Đã làm**: the steps from `## Tiến độ`, one line each.
@@ -340,7 +351,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
    > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
    For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
 
-7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. You never close or downgrade a finding yourself.
+7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. A fix that needs logic beyond the plan follows the "No logic outside the plan" rule: approval first, then code. After the fixes, run the dev self-check (6b) again. You never close or downgrade a finding yourself.
    **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
    **Review result — CHECKPOINT**: in its own message, the review outcome only: findings and how each was settled (fixed, disputed and ruled, open). Start QC only after the user accepts it.
 

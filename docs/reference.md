@@ -33,7 +33,8 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
   1   quick code reading, guided by the ticket type
   A   one step per message, each approved before the next:
       understanding → classification → AI resources (if changed) → branch
-      → root cause (deep reading) → options → plan   (new questions are asked at the step they affect)
+      → root cause (deep reading) → options → plan → plan review (M/L, or S with uncertain cause)
+      (new questions are asked at the step they affect)
       → developer approves → brief .kb/.work/<ticket>.md
   ── /compact ──
   B   baseline → fix + regression test → verify → report
@@ -72,13 +73,15 @@ Reading stops once Lore can state what the system does today and where the chang
 
 - Root cause: conclusion, mechanism, what was verified versus assumed, confidence.
 - Approach: a comparison table on seven criteria, with the recommendation after the table.
-- Plan: files, tests, the expected performance and security impact with how each will be checked, and what is out of scope. The plan is a sequence of small steps, each with its own check. The plan covers implementation only; QC test cases are written later by the QC role.
+- Plan: files, tests, the expected performance and security impact with how each will be checked, and what is out of scope.
+- Root cause depth: the root cause names the unit of the real mechanism, not the way the code represents the data, and lists the other inputs that reach the same mechanism. The plan's regression tests cover all of them, not only the ticket's reproduction.
+- **Plan review**: for tickets of size M or L, and for size S when the root cause is not certain, a fresh reviewer subagent challenges the root cause and plan before any code is written: whether the cause is at the right level, which inputs are not covered, whether the option fixes the cause, and which performance, security or scope risks are missing. The developer settles each finding before the brief is locked. Review thus happens at two levels, scaled by risk: design before code where it pays off, and code review for every ticket. The plan is a sequence of small steps, each with its own check. The plan covers implementation only; QC test cases are written later by the QC role.
 
 **Approval.** Phase A ends only when the developer says "chốt" (approve). The brief records the problem, root cause, chosen approach, rejected approaches, plan and tests. After `/compact` or in a new session, Lore reads the brief instead of the conversation. `.kb/.work/` is not part of the knowledge index.
 
 ### Phase B: implementation
 
-Lore separates three roles that act one after another: the developer (the main session, Phases A and B), the reviewer and QC (fresh subagents, Phase C). Each role does only its own work and its messages cover only the step in progress. Implementation messages cover the code change and its regression test; QC test cases, review and handoff are not raised until their own role starts.
+Lore separates three roles that act one after another: the developer (the main session, Phases A and B), the reviewer and QC (fresh subagents, Phase C). Each role does only its own work and its messages cover only the step in progress. Implementation messages cover the code change and its regression test; QC test cases, review and handoff are not raised until their own role starts. The developer adds no logic beyond the locked plan without approval, including while fixing review findings, and runs the repository's formatter with the linter. Before reporting, a self-check confirms that the diff matches the plan, that every listed input variant is tested, that lint and formatting pass, that the performance and security points were checked, and that no temporary files are included.
 
 - Tests come first: a new test must fail for the reason the root cause predicts, and only then is the code changed to make it pass.
 - After each step, the related tests run, followed by `lint --fix` on the changed files.
