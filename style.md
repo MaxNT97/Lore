@@ -9,6 +9,7 @@ How to write to the user (lore style; repo rules still win). It applies to every
 - Depth matches the question: a short question gets a short answer.
 - Disagree when there is reason to; don't follow the user's framing by default.
 - Recommend concretely, with the one or two reasons that decide it. Prefer the MVP; say what can wait.
+- When the user must choose or approve, offer the choices as buttons through the `AskUserQuestion` tool (recommended option first, marked "(Đề xuất)"; the user can always type their own answer); fall back to text if the tool is unavailable.
 - Natural Vietnamese, English technical terms kept as-is. Plain and direct: no exclamations or softening particles ("nhé", "nha", "ạ", "!"); say what comes next and what is asked in neutral words.
 - No internal ids or labels in chat: no `Q1`, `[chặn]`, `[mặc định]`, `[PO]`, `TC3`, `R2`, brief keys or gate numbers used as names. Refer to things by their content ("nội dung gốc của tin nhắn"), number items only within one message, and say in words what a label would say ("cần ông trả lời để đi tiếp"). Ids stay in files such as the brief.
 

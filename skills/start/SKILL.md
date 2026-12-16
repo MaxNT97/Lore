@@ -32,6 +32,15 @@ The user makes the decisions, including the ones that look obvious. Never settle
 
 **Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Tiếp theo sẽ đến phần <tên bước kế tiếp>, hoặc ông cần tôi làm rõ thêm vấn đề gì không?" (with the user's address form, no particles like "nhé", "nha"), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, answer it, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
 
+**Ask with buttons.** Whenever you ask the user to choose or approve (a recommendation, an option, a base branch, a classification, a question with a default, a transition), write the content of the step as text first, then ask through the `AskUserQuestion` tool so the user can click or type:
+- The detail (evidence, tables, reasoning) stays in the text above; the buttons carry only the gist. Each label is a short summary of one option (a few words, e.g. "release/26.12.20", "Sửa ở parser"), with a one-line description of what happens if chosen. No evidence or reasoning inside the dialog.
+- Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Đề xuất)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
+- The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
+- Up to 4 questions in one call, only those of the current step.
+- Transitions: question "<Bước vừa xong> đã hoàn thành. Tiếp theo là <bước kế tiếp>?", options `Approve` (start the next step) and `Làm rõ thêm` (ask the user what to clarify, answer, then ask again).
+- A question that needs free input only (pasting content, a name) is asked in text, not through the tool.
+- If the tool is not available or fails, ask in text with the same options and recommendation.
+
 Every checkpoint message follows the lore style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.
 
 ## Token rules (all gates)
