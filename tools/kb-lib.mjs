@@ -552,3 +552,95 @@ export function stampAiDecisions(root, paths) {
   fs.writeFileSync(file, lines.join('\n'));
   return done;
 }
+
+function toolKey(name, input) {
+  input = input || {};
+  const v = input.file_path || input.path || input.notebook_path || input.command || input.pattern || input.url || input.query || input.description || '';
+  return String(v).replace(/\s+/g, ' ').slice(0, 100);
+}
+
+function resultChars(c) {
+  if (typeof c === 'string') return c.length;
+  if (Array.isArray(c)) return c.reduce(function (n, b) { return n + (b && typeof b.text === 'string' ? b.text.length : (b && b.type === 'image' ? 6000 : 0)); }, 0);
+  return 0;
+}
+
+export function summarizeTranscript(file, agent) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { requests: [], tools: [] }; }
+  const reqs = {};
+  const order = [];
+  const uses = {};
+  const tools = [];
+  text.split('\n').forEach(function (line) {
+    if (!line) return;
+    let o;
+    try { o = JSON.parse(line); } catch (e) { return; }
+    const ts = o.timestamp ? Math.round(Date.parse(o.timestamp) / 1000) : 0;
+    if (o.type === 'assistant' && o.message) {
+      const content = Array.isArray(o.message.content) ? o.message.content : [];
+      content.forEach(function (c) { if (c && c.type === 'tool_use') uses[c.id] = { name: c.name, key: toolKey(c.name, c.input) }; });
+      const u = o.message.usage;
+      const id = o.requestId || o.message.id;
+      if (!u || !id) return;
+      if (!reqs[id]) order.push(id);
+      reqs[id] = [ts, o.gitBranch || '', o.message.model || '', agent,
+        u.input_tokens || 0, u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0, u.output_tokens || 0];
+    } else if (o.type === 'user' && o.message && Array.isArray(o.message.content)) {
+      o.message.content.forEach(function (c) {
+        if (!c || c.type !== 'tool_result') return;
+        const u = uses[c.tool_use_id] || { name: '?', key: '' };
+        tools.push([ts, o.gitBranch || '', agent, u.name, u.key, resultChars(c.content)]);
+      });
+    }
+  });
+  return { requests: order.map(function (id) { return reqs[id]; }).filter(function (r) { return r[2] !== '<synthetic>'; }), tools: tools };
+}
+
+export function recordUsage(root, sessionId, transcriptPath) {
+  const dir = path.join(kbDir(root), '.kit', 'usage');
+  fs.mkdirSync(dir, { recursive: true });
+  const main = summarizeTranscript(transcriptPath, 'main');
+  const subDir = transcriptPath.replace(/\.jsonl$/, '') + '/subagents';
+  let names = [];
+  try { names = fs.readdirSync(subDir).filter(function (n) { return /^agent-.*\.jsonl$/.test(n); }); } catch (e) {}
+  names.forEach(function (n) {
+    let label = 'subagent';
+    try {
+      const meta = JSON.parse(fs.readFileSync(path.join(subDir, n.replace(/\.jsonl$/, '.meta.json')), 'utf8'));
+      label = 'sub:' + (meta.agentType || 'agent') + (meta.description ? ' (' + String(meta.description).slice(0, 40) + ')' : '');
+    } catch (e) {}
+    const s = summarizeTranscript(path.join(subDir, n), label);
+    main.requests = main.requests.concat(s.requests);
+    main.tools = main.tools.concat(s.tools);
+  });
+  const out = { session: sessionId, updated: Math.round(Date.now() / 1000), cols: {
+    requests: ['ts', 'branch', 'model', 'agent', 'input', 'cache_write', 'cache_read', 'output'],
+    tools: ['ts', 'branch', 'agent', 'tool', 'key', 'chars'] }, requests: main.requests, tools: main.tools };
+  fs.writeFileSync(path.join(dir, String(sessionId).replace(/[^\w.-]/g, '_') + '.json'), JSON.stringify(out));
+  return out.requests.length;
+}
+
+export function loadUsage(root) {
+  const dir = path.join(kbDir(root), '.kit', 'usage');
+  let names = [];
+  try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { return []; }
+  return names.map(function (n) {
+    try { return JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { return null; }
+  }).filter(Boolean);
+}
+
+export function logPicks(root, rec) {
+  try {
+    const dir = path.join(kbDir(root), '.kit', 'usage');
+    fs.mkdirSync(dir, { recursive: true });
+    rec.ts = Math.round(Date.now() / 1000);
+    fs.appendFileSync(path.join(dir, 'picks.jsonl'), JSON.stringify(rec) + '\n');
+  } catch (e) {}
+}
+
+export function loadPicks(root) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(kbDir(root), '.kit', 'usage', 'picks.jsonl'), 'utf8'); } catch (e) { return []; }
+  return text.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+}

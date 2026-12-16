@@ -1,0 +1,33 @@
+---
+name: usage
+description: Summarize how many tokens a ticket (or recent work) used in a kit repo, split by phase, model and subagent, and review where tokens were wasted with concrete fixes. Use when the user asks about token usage, cost or why a ticket was expensive; also run at kit:ticket gate 8.
+argument-hint: "[ticket id | --branch B | --days N]"
+---
+
+# kit:usage
+
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+
+The kit's Stop hook records token usage after every turn into `.kb/.kit/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
+
+Run `node .kb/.kit/bin/kb-usage.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the kit was enabled, and in repos already inited.
+
+## Answer
+
+First sentence: the total and where most of it went, e.g. "ZPC-1918 dùng khoảng 4,1M token, 70% ở Phase A, gần hết là opus đọc lại context lớn."
+
+Then a small table: phase (if `phase_log` exists), model, and main session vs subagents, each with its share.
+
+Explain the numbers in plain words: cache read is context being re-sent and is much cheaper than new input, cache write is context being rebuilt, output is what Claude wrote. Don't convert to money; the user can type `/cost` for the current session. Never state a price from memory.
+
+## Review
+
+From the tool's report, pick the one or two things that cost the most and say what to do differently, concretely:
+
+- a very large tool result: which file or command, and the cheaper way (read by line range, `kb-run`, a subagent);
+- the same file read many times: read once and note what matters, or use the domain map;
+- many calls with very large context: compact earlier, at the lock or after Phase C;
+- frequent cache rebuilds: model switches or long idle gaps mid-phase;
+- opus doing Phase B on a small ticket.
+
+Label each as a measured fact (from the report) or a judgment. If nothing stands out, say so in one line. A pattern seen across tickets can become a lesson through `kit:kb`, only with the user's approval.

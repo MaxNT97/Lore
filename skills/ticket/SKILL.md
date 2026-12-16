@@ -8,9 +8,11 @@ argument-hint: "<ticket link | ticket id | description>"
 
 Guard: if `.kb/kit.yaml` does not exist in the repo root, reply with one line ("Repo chưa init kit, chạy /kit:init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ. Talk to the user in Vietnamese, briefly. Say which phase and gate you are at.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/kit.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Say which phase and gate you are at.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
+
+Phase times: whenever the brief is created and whenever its `phase` changes (A, B, C, done, or back to A), append `  - {phase: <X>, at: "<UTC time>"}` under `phase_log:` in its frontmatter, using `date -u +%Y-%m-%dT%H:%M:%SZ`. The first entry is phase A at the time the ticket was started, even if the brief is created later. `kb-usage` uses these times to split token usage by phase.
 
 ## Checkpoints
 
@@ -213,6 +215,9 @@ phase: B
 base: <base branch>
 branch: <branch name>
 locked_at: <short sha>
+phase_log:
+  - {phase: A, at: "2026-12-16T02:10:00Z"}
+  - {phase: B, at: "2026-12-16T03:40:00Z"}
 ---
 - Vấn đề: <one line>
 - Root cause: <one line, with file:line>
@@ -295,4 +300,4 @@ The author (this session) does not judge its own work. Review and QC run in fres
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
 
-8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `kit:design`); save only on the user's yes. Then set `phase: done` in the brief.
+8. **Write back**: use the `kit:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.kit/bin/kb-usage.mjs <ticket>` and show it as in `kit:usage`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `kit:design`); save only on the user's yes. Then set `phase: done` in the brief.

@@ -1,5 +1,5 @@
 {
-  "description": "kit: sync .kb/.kit and report stale knowledge entries",
+  "description": "kit: sync .kb/.kit, report stale knowledge entries, record token usage",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,17 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/tools/session-start.mjs\" || true",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/tools/usage-hook.mjs\" || true",
             "timeout": 20
           }
         ]

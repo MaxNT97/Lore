@@ -28,6 +28,13 @@ Lệnh này ghi `"kit@agent-kit": true` vào `.claude/settings.local.json` (file
 - `/kit:ticket <ticket>`: chạy các gate: hiểu ticket → root cause → ≥2 phương án → env + baseline → fix + regression test → so với baseline, typecheck, lint → báo cáo → ghi lại vào kb.
 - `/kit:design <feature>`: thiết kế kiến trúc từ chính bài toán, dùng exemplar của repo để lấy style (xem mục Thiết kế kiến trúc).
 - `/kit:spec [đối tượng đọc]`: viết hoặc chỉnh spec (xem mục Spec bên dưới).
+- `/kit:status [ticket]`: cho biết ticket đang dở ở đâu, trên nhánh nào, còn mấy câu hỏi và bước tiếp theo, kèm số mục kiến thức cũ và AI resource vừa đổi. Chỉ đọc, không sửa gì.
+- `/kit:review [nhánh | link MR] [vs <base>]`: review độc lập một thay đổi không làm qua `/kit:ticket`, kể cả nhánh hay MR của đồng nghiệp. Với nhánh của người khác, Claude không sửa gì, chỉ soạn sẵn comment để ông tự gửi.
+- `/kit:mr [ticket]`: soạn title và mô tả MR theo template của repo và quy ước commit, lấy nội dung từ brief và diff. Chỉ push hay tạo MR khi ông bảo.
+- `/kit:remember <điều cần nhớ>`: lưu ngay một fact, quyết định hay bài học vào `.kb`, gắn với file nguồn. Không cần chờ hết ticket.
+- `/kit:usage [ticket]`: tổng kết token của một ticket theo phase, model và subagent, rồi chỉ ra một hai chỗ tốn nhất và cách làm rẻ hơn. Cuối mỗi ticket, gate 8 tự chạy phần này.
+- `/kit:learn <domain | path>`: chủ động học hoặc làm mới một vùng code: kiểm lại kiến thức đã cũ, đọc code bằng subagent, rồi đề xuất bản đồ domain và vài fact. Ông duyệt rồi Claude mới ghi.
+- `/kit:tidy`: dọn bộ nhớ: gộp domain hay đi cùng nhau, gộp fact trùng, sửa hoặc bỏ entry hỏng, bỏ entry không ai dùng. Mọi đề xuất dựa trên số liệu của `kb-tidy.mjs` và chỉ áp dụng khi ông duyệt. `kb-pick` ghi lại entry nào được nạp, để sau vài tuần biết entry nào thừa.
 - `/kit:kb`: nạp kiến thức khi bắt đầu ticket, đề xuất 1–3 fact khi kết thúc. Fact chỉ được ghi sau khi bạn duyệt.
 
 Hook SessionStart chỉ chạy ở repo đã có `.kb/kit.yaml`. Nó chép lại `.kb/.kit/` nếu plugin thay đổi, chạy kb-check, và báo "N mục kiến thức lỗi thời" khi N > 0.
@@ -132,6 +139,12 @@ Lúc init, Claude đọc mọi thứ trong repo dành cho AI: CLAUDE.md, AGENTS.
 - **Nhiễu** (config của tool khác, skill không dính tới ticket): Claude đề xuất bỏ, ông quyết.
 
 Quyết định được lưu vào `ai_resources` trong `kit.yaml`. Mỗi session, hook nhắc Claude những phần ông đã chọn bỏ. Với file Claude Code tự nạp, kit không chặn được việc nạp, chỉ nhắc được như vậy. Kit lưu dấu vân tay nội dung của từng resource. Khi repo có resource mới, hoặc một resource ông đã duyệt bị đổi nội dung (ví dụ sau khi pull), hook báo ngay đầu session. Ở ticket tiếp theo, Claude đưa chúng vào lượt hỏi đầu: cái gì mới, cái gì đổi và đổi gì, kèm đề xuất. Trong lúc chờ ông quyết, cái đã đổi giữ quyết định cũ, còn cái mới chỉ được theo phần an toàn. `node .kb/.kit/bin/kb-ai.mjs` xem danh sách và quyết định hiện tại, `--scan` để quét lại.
+
+## Đo token
+
+Sau mỗi lượt trả lời, hook `Stop` của kit đọc transcript của Claude Code, gồm cả subagent, rồi ghi tóm tắt token vào `.kb/.kit/usage/<session>.json`. Hook chạy được cả khi guardrail chặn Claude đọc file ngoài repo, vì guardrail không áp dụng cho hook. Token được gắn về ticket qua nhánh git ghi trong brief, và chia theo phase nhờ `phase_log` (thời điểm chuyển phase, Claude ghi vào brief).
+
+`/kit:usage` cho biết ticket tốn bao nhiêu, tốn ở phase nào, model nào, session chính hay subagent. Nó cũng chỉ ra chỗ lãng phí: output tool quá lớn, đọc lại cùng một file nhiều lần, context quá lớn mà chưa compact, dùng opus cho Phase B của ticket nhỏ. Số liệu chỉ tính bằng token, không quy ra tiền; muốn xem tiền của session hiện tại thì gõ `/cost`. Format transcript không phải API chính thức nên có thể đổi theo version Claude Code.
 
 ## Thiết kế kiến trúc (`/kit:design`)
 

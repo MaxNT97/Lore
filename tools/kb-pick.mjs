@@ -1,5 +1,5 @@
 import path from 'path';
-import { findRoot, isInited, git, loadDomains, runCheck } from './kb-lib.mjs';
+import { findRoot, isInited, git, loadDomains, runCheck, logPicks } from './kb-lib.mjs';
 
 function usage(msg) {
   if (msg) console.error(msg);
@@ -110,3 +110,8 @@ const unmapped = touched.filter(function (t) {
 });
 if (touched.length && unmapped.length === touched.length && domains.length) out.push('note: no touched path is under a mapped domain');
 console.log(out.join('\n'));
+logPicks(root, {
+  ids: picked.slice(0, max).map(function (p) { return String(p.r.entry.meta.id); }),
+  domains: Object.keys(hitDomains),
+  branch: (git(root, ['branch', '--show-current']) || '').trim()
+});
