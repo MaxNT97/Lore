@@ -1,18 +1,18 @@
 ---
-name: tidy
+name: prune
 description: Optimize a kit repo's knowledge base - merge domains that belong together, merge duplicate entries, fix or drop broken and long-stale ones, prune unused entries and over-long lessons - based on measured signals, with the user approving every change. Use when the user asks to clean up, reorganize or optimize the kit's memory.
 argument-hint: "[--stale-days N]"
 ---
 
-# kit:tidy
+# kit:prune
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
 
 A smaller, better-grouped knowledge base makes `kb-pick` choose better and every ticket load fewer tokens. Every change here is a proposal; nothing moves without the user's approval.
 
 ## 1. Measure
 
-Run `node .kb/.kit/bin/kb-tidy.mjs`. It reports: domains with their entry counts and paths, path overlaps, domains used together (same tickets, or picked together), thin domains, possible duplicate facts, broken and long-stale entries, entries never picked (only once there are 14 days of pick history), most-picked entries, an over-long `lessons.md`, and long entries.
+Run `node .kb/.kit/bin/kb-prune.mjs`. It reports: domains with their entry counts and paths, path overlaps, domains used together (same tickets, or picked together), thin domains, possible duplicate facts, broken and long-stale entries, entries never picked (only once there are 14 days of pick history), most-picked entries, an over-long `lessons.md`, and long entries.
 
 ## 2. Judge
 
@@ -28,7 +28,7 @@ The signals point at candidates; decide with the content, reading the entries in
 
 ## 3. Propose
 
-First sentence: the size now and after (entries, domains), and the one change that matters most. Then one table: `thay đổi | mục | lý do (số liệu từ kb-tidy) | ảnh hưởng`. Merges show the resulting name, paths and the combined map (at most ~10 key files). The user approves all, some, or edits.
+First sentence: the size now and after (entries, domains), and the one change that matters most. Then one table: `thay đổi | mục | lý do (số liệu từ kb-prune) | ảnh hưởng`. Merges show the resulting name, paths and the combined map (at most ~10 key files). The user approves all, some, or edits.
 
 ## 4. Apply
 

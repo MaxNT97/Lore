@@ -6,7 +6,7 @@ const argv = process.argv.slice(2);
 let staleDays = 60;
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--stale-days') staleDays = parseInt(argv[++i], 10) || staleDays;
-  else { console.error('usage: node .kb/.kit/bin/kb-tidy.mjs [--stale-days N]'); process.exit(2); }
+  else { console.error('usage: node .kb/.kit/bin/kb-prune.mjs [--stale-days N]'); process.exit(2); }
 }
 
 const root = findRoot(process.cwd());

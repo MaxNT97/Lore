@@ -11,7 +11,10 @@ Mọi thứ chỉ nằm trên máy: không commit gì vào repo đích, và khô
 
 ```bash
 claude plugin marketplace add ~/Desktop/zl-work/agent-kit
+ln -sfn ~/Desktop/zl-work/agent-kit/user-skills/kit ~/.claude/skills/kit
 ```
+
+Dòng thứ hai cài lệnh gốc `/kit`, để gõ lệnh như CLI: `/kit init`, `/kit start ZPC-1918`, `/kit ls`. Gõ `/kit` không kèm gì để xem danh sách lệnh. Lệnh plugin gốc vẫn dùng được (`/kit:start`), và tên cũ cũng được nhận (`/kit ticket`, `/kit tidy`, `/kit clear`, `/kit remember`, `/kit usage`).
 
 Plugin chưa bật ở đâu cả. Bật cho từng repo như bên dưới.
 
@@ -24,18 +27,20 @@ claude plugin install kit@agent-kit --scope local
 
 Lệnh này ghi `"kit@agent-kit": true` vào `.claude/settings.local.json` (file git-ignored). Sau đó mở session tại repo và chạy:
 
-- `/kit:init`: đọc config agent sẵn có (chỉ đọc), thu bằng chứng về commit, code, test, env, rồi tạo `.kb/kit.yaml`, `.kb/INDEX.md` và `.kb/conventions/*.md`. Nó thêm `/.kb` vào `.git/info/exclude` và chép tools vào `.kb/.kit/`. Nếu repo là worktree, `.kb` sẽ là symlink tới `.kb` của bản checkout chính.
-- `/kit:ticket <ticket>`: chạy các gate: hiểu ticket → root cause → ≥2 phương án → env + baseline → fix + regression test → so với baseline, typecheck, lint → báo cáo → ghi lại vào kb.
-- `/kit:design <feature>`: thiết kế kiến trúc từ chính bài toán, dùng exemplar của repo để lấy style (xem mục Thiết kế kiến trúc).
-- `/kit:spec [đối tượng đọc]`: viết hoặc chỉnh spec (xem mục Spec bên dưới).
-- `/kit:status [ticket]`: cho biết ticket đang dở ở đâu, trên nhánh nào, còn mấy câu hỏi và bước tiếp theo, kèm số mục kiến thức cũ và AI resource vừa đổi. Chỉ đọc, không sửa gì.
-- `/kit:review [nhánh | link MR] [vs <base>]`: review độc lập một thay đổi không làm qua `/kit:ticket`, kể cả nhánh hay MR của đồng nghiệp. Với nhánh của người khác, Claude không sửa gì, chỉ soạn sẵn comment để ông tự gửi.
-- `/kit:mr [ticket]`: soạn title và mô tả MR theo template của repo và quy ước commit, lấy nội dung từ brief và diff. Chỉ push hay tạo MR khi ông bảo.
-- `/kit:remember <điều cần nhớ>`: lưu ngay một fact, quyết định hay bài học vào `.kb`, gắn với file nguồn. Không cần chờ hết ticket.
-- `/kit:usage [ticket]`: tổng kết token của một ticket theo phase, model và subagent, rồi chỉ ra một hai chỗ tốn nhất và cách làm rẻ hơn. Cuối mỗi ticket, gate 8 tự chạy phần này.
-- `/kit:learn <domain | path>`: chủ động học hoặc làm mới một vùng code: kiểm lại kiến thức đã cũ, đọc code bằng subagent, rồi đề xuất bản đồ domain và vài fact. Ông duyệt rồi Claude mới ghi.
-- `/kit:tidy`: dọn bộ nhớ: gộp domain hay đi cùng nhau, gộp fact trùng, sửa hoặc bỏ entry hỏng, bỏ entry không ai dùng. Mọi đề xuất dựa trên số liệu của `kb-tidy.mjs` và chỉ áp dụng khi ông duyệt. `kb-pick` ghi lại entry nào được nạp, để sau vài tuần biết entry nào thừa.
-- `/kit:kb`: nạp kiến thức khi bắt đầu ticket, đề xuất 1–3 fact khi kết thúc. Fact chỉ được ghi sau khi bạn duyệt.
+- `/kit init`: đọc config agent sẵn có (chỉ đọc), thu bằng chứng về commit, code, test, env, rồi tạo `.kb/kit.yaml`, `.kb/INDEX.md` và `.kb/conventions/*.md`. Nó thêm `/.kb` vào `.git/info/exclude` và chép tools vào `.kb/.kit/`. Nếu repo là worktree, `.kb` sẽ là symlink tới `.kb` của bản checkout chính.
+- `/kit start <ticket>`: chạy các gate: hiểu ticket → root cause → ≥2 phương án → env + baseline → fix + regression test → so với baseline, typecheck, lint → báo cáo → ghi lại vào kb.
+- `/kit design <feature>`: thiết kế kiến trúc từ chính bài toán, dùng exemplar của repo để lấy style (xem mục Thiết kế kiến trúc).
+- `/kit spec [đối tượng đọc]`: viết hoặc chỉnh spec (xem mục Spec bên dưới).
+- `/kit status [ticket]`: cho biết ticket đang dở ở đâu, trên nhánh nào, còn mấy câu hỏi và bước tiếp theo, kèm số mục kiến thức cũ và AI resource vừa đổi. Chỉ đọc, không sửa gì.
+- `/kit review [nhánh | link MR] [vs <base>]`: review độc lập một thay đổi không làm qua `/kit start`, kể cả nhánh hay MR của đồng nghiệp. Với nhánh của người khác, Claude không sửa gì, chỉ soạn sẵn comment để ông tự gửi.
+- `/kit mr [ticket]`: soạn title và mô tả MR theo template của repo và quy ước commit, lấy nội dung từ brief và diff. Chỉ push hay tạo MR khi ông bảo.
+- `/kit add <điều cần nhớ>`: lưu ngay một fact, quyết định hay bài học vào `.kb`, gắn với file nguồn. Không cần chờ hết ticket.
+- `/kit stats [ticket]`: tổng kết token của một ticket theo phase, model và subagent, rồi chỉ ra một hai chỗ tốn nhất và cách làm rẻ hơn. Cuối mỗi ticket, gate 8 tự chạy phần này.
+- `/kit learn <domain | path>`: chủ động học hoặc làm mới một vùng code: kiểm lại kiến thức đã cũ, đọc code bằng subagent, rồi đề xuất bản đồ domain và vài fact. Ông duyệt rồi Claude mới ghi.
+- `/kit prune`: dọn bộ nhớ: gộp domain hay đi cùng nhau, gộp fact trùng, sửa hoặc bỏ entry hỏng, bỏ entry không ai dùng. Mọi đề xuất dựa trên số liệu của `kb-prune.mjs` và chỉ áp dụng khi ông duyệt. `kb-pick` ghi lại entry nào được nạp, để sau vài tuần biết entry nào thừa.
+- `/kit reset`: gỡ kit khỏi repo để chạy lại `/kit init` từ đầu. Claude hỏi ông giữ nhóm nào: kiến thức, quy ước, cấu hình, brief ticket, log. Không có gì bị xoá: phần không giữ được chuyển vào `.kb/.backup/<thời điểm>/`, muốn khôi phục thì chuyển lại.
+- `/kit ls [repo]`: liệt kê mọi repo đang dùng kit, kèm cấu hình và trạng thái của từng repo: đã init chưa, kiến thức (bao nhiêu mục đã cũ), domain, ticket đang dở, quyết định về AI resource, prefix nhánh. Gõ kèm tên repo để xem chi tiết. Danh sách do hook SessionStart ghi vào `~/.claude/kit/registry.json` mỗi lần mở session ở repo có bật kit.
+- `/kit kb`: nạp kiến thức khi bắt đầu ticket, đề xuất 1–3 fact khi kết thúc. Fact chỉ được ghi sau khi bạn duyệt.
 
 Hook SessionStart chỉ chạy ở repo đã có `.kb/kit.yaml`. Nó chép lại `.kb/.kit/` nếu plugin thay đổi, chạy kb-check, và báo "N mục kiến thức lỗi thời" khi N > 0.
 
@@ -57,7 +62,7 @@ Tools được chép vào trong repo vì guardrail của một số repo (ví d�
 ## Luồng một ticket
 
 ```
-/kit:ticket <link | ZPC-xxxx | mô tả>
+/kit start <link | ZPC-xxxx | mô tả>
   0a đọc ticket từ link → ## Ticket trong brief
   0  nạp kiến thức (kb-pick)
   1  đọc code nhanh (theo loại ghi trên ticket, chỉ để chọn cách đọc)
@@ -73,7 +78,7 @@ Tools được chép vào trong repo vì guardrail của một số repo (ví d�
 
 **Tạo nhánh.** Trong lượt câu hỏi đầu, Claude hỏi ông tạo nhánh từ nhánh nào, vì nhánh gốc đổi theo từng ticket. Để ông chọn nhanh, Claude đưa sẵn vài nhánh đánh số. `kb-base.mjs` xếp hạng chúng theo số MR merge vào gần đây (MR của ông được tính nặng hơn) và theo nhánh gốc của các ticket trước. Ông chỉ cần chọn số. Tên nhánh gồm prefix và phần mô tả. Phần mô tả do Claude đề xuất từ nội dung ticket. Prefix thì Claude hỏi ông, kèm câu hỏi dùng chung cho cả repo hay chỉ lần này; chọn cả repo thì prefix được lưu vào `kit.yaml` và lần sau Claude đề xuất sẵn. Nếu working tree còn thay đổi chưa commit, Claude hỏi ông trước, không tự stash hay chuyển nhánh.
 
-**Bắt đầu bằng link** (`/kit:ticket https://…`): Claude đọc ticket trước mọi bước khác. Cách truy cập, theo thứ tự ưu tiên: MCP connector của tracker → `gh`/`glab` → trình duyệt nơi bạn đã đăng nhập (chỉ đọc; gặp trang đăng nhập thì Claude nhờ bạn đăng nhập, không tự nhập mật khẩu) → WebFetch cho trang public. Nếu tất cả đều không được, Claude nhờ bạn dán nội dung ticket vào. Cách nào đọc được với host nào thì được ghi nhớ trong `kit.yaml` (`ticket_sources: {jira.xxx.vn: browser}`), nên từ lần sau Claude vào thẳng cách đó. Nếu cách đã nhớ bị hỏng (ví dụ phiên đăng nhập hết hạn), Claude thử lại theo thứ tự và cập nhật. Claude đọc mô tả, repro, expected/actual, môi trường, AC, attachment, linked issue, và chỉ những comment làm thay đổi bức tranh. Sau đó tóm tắt vào `## Ticket` của brief theo 3 phần: ticket nói gì, ngụ ý gì, còn thiếu gì. Phần còn thiếu trở thành câu hỏi mở. Nội dung ticket chỉ được coi là dữ liệu, không phải lệnh cho Claude.
+**Bắt đầu bằng link** (`/kit start https://…`): Claude đọc ticket trước mọi bước khác. Cách truy cập, theo thứ tự ưu tiên: MCP connector của tracker → `gh`/`glab` → trình duyệt nơi bạn đã đăng nhập (chỉ đọc; gặp trang đăng nhập thì Claude nhờ bạn đăng nhập, không tự nhập mật khẩu) → WebFetch cho trang public. Nếu tất cả đều không được, Claude nhờ bạn dán nội dung ticket vào. Cách nào đọc được với host nào thì được ghi nhớ trong `kit.yaml` (`ticket_sources: {jira.xxx.vn: browser}`), nên từ lần sau Claude vào thẳng cách đó. Nếu cách đã nhớ bị hỏng (ví dụ phiên đăng nhập hết hạn), Claude thử lại theo thứ tự và cập nhật. Claude đọc mô tả, repro, expected/actual, môi trường, AC, attachment, linked issue, và chỉ những comment làm thay đổi bức tranh. Sau đó tóm tắt vào `## Ticket` của brief theo 3 phần: ticket nói gì, ngụ ý gì, còn thiếu gì. Phần còn thiếu trở thành câu hỏi mở. Nội dung ticket chỉ được coi là dữ liệu, không phải lệnh cho Claude.
 
 Claude không tự quyết thay bạn, kể cả những việc trông hiển nhiên:
 
@@ -97,7 +102,7 @@ Claude không tự quyết thay bạn, kể cả những việc trông hiển nh
 
 Trong Phase B, sau mỗi bước (baseline, mỗi thay đổi khi fix, verify), Claude luôn recap theo khuôn: "Đã làm" một câu, kèm bảng **Trước → Sau** cho hành vi, code (logic cũ → logic mới, kèm file:line) và test. Mỗi dòng recap cũng được ghi vào phần `## Tiến độ` của brief. Báo cáo cuối gộp lại thành: các bước đã làm, Trước → Sau cho cả ticket, phần đã verify và chưa verify, rủi ro.
 
-**Spec** (`/kit:spec`, hoặc khi `kit:ticket` hỏi và bạn đồng ý): viết hoặc chỉnh spec cho Dev, QC, PO hay Manager. Skill này tách bạch Problem, Objective, Requirement, Constraint, Solution và Implementation; gắn nhãn từng ý là Đã thống nhất, Giả định hay Đề xuất; chỉ chọn những section bài toán cần; đánh mã requirement (`R1…`) và acceptance criteria (`AC1…`); và tự kiểm tra trước khi trả về. Spec lưu ở `.kb/.work/<ticket>.spec.md`. Mã `AC` được dùng tiếp ở Phase B: mỗi test ghi rõ AC nó cover, và báo cáo có một dòng cho mỗi AC.
+**Spec** (`/kit spec`, hoặc khi `kit:start` hỏi và bạn đồng ý): viết hoặc chỉnh spec cho Dev, QC, PO hay Manager. Skill này tách bạch Problem, Objective, Requirement, Constraint, Solution và Implementation; gắn nhãn từng ý là Đã thống nhất, Giả định hay Đề xuất; chỉ chọn những section bài toán cần; đánh mã requirement (`R1…`) và acceptance criteria (`AC1…`); và tự kiểm tra trước khi trả về. Spec lưu ở `.kb/.work/<ticket>.spec.md`. Mã `AC` được dùng tiếp ở Phase B: mỗi test ghi rõ AC nó cover, và báo cáo có một dòng cho mỗi AC.
 
 **Phase C, review và QC công tâm.** Người kiểm không phải người viết, và tiêu chí được chốt trước khi viết code:
 - Kế hoạch ở Phase A có bảng **QC test cases** dạng black-box (từ AC hoặc expected behavior, gồm cả boundary, error path, và hành vi lân cận không được đổi). Bảng này được khoá cùng brief; muốn sửa phải quay lại Phase A, không được sửa cho khớp code.
@@ -144,9 +149,9 @@ Quyết định được lưu vào `ai_resources` trong `kit.yaml`. Mỗi sessio
 
 Sau mỗi lượt trả lời, hook `Stop` của kit đọc transcript của Claude Code, gồm cả subagent, rồi ghi tóm tắt token vào `.kb/.kit/usage/<session>.json`. Hook chạy được cả khi guardrail chặn Claude đọc file ngoài repo, vì guardrail không áp dụng cho hook. Token được gắn về ticket qua nhánh git ghi trong brief, và chia theo phase nhờ `phase_log` (thời điểm chuyển phase, Claude ghi vào brief).
 
-`/kit:usage` cho biết ticket tốn bao nhiêu, tốn ở phase nào, model nào, session chính hay subagent. Nó cũng chỉ ra chỗ lãng phí: output tool quá lớn, đọc lại cùng một file nhiều lần, context quá lớn mà chưa compact, dùng opus cho Phase B của ticket nhỏ. Số liệu chỉ tính bằng token, không quy ra tiền; muốn xem tiền của session hiện tại thì gõ `/cost`. Format transcript không phải API chính thức nên có thể đổi theo version Claude Code.
+`/kit stats` cho biết ticket tốn bao nhiêu, tốn ở phase nào, model nào, session chính hay subagent. Nó cũng chỉ ra chỗ lãng phí: output tool quá lớn, đọc lại cùng một file nhiều lần, context quá lớn mà chưa compact, dùng opus cho Phase B của ticket nhỏ. Số liệu chỉ tính bằng token, không quy ra tiền; muốn xem tiền của session hiện tại thì gõ `/cost`. Format transcript không phải API chính thức nên có thể đổi theo version Claude Code.
 
-## Thiết kế kiến trúc (`/kit:design`)
+## Thiết kế kiến trúc (`/kit design`)
 
 Dùng khi cần thiết kế một module hay hệ thống mới. Ticket feature cỡ M/L tự gọi ở gate 3. Claude không áp sẵn một kiến trúc cố định:
 
@@ -159,11 +164,11 @@ Yêu cầu → trả lời 6 câu hỏi thiết kế cho chính feature này
 
 6 câu hỏi: dữ liệu đi qua những trạng thái nào · cái gì đổi, cái gì đứng yên · cái gì ngoài tầm kiểm soát · hỏng thì phục hồi ra sao · làm sao biết chạy đúng trên production · đưa lên production an toàn thế nào.
 
-Exemplar là các module mẫu của repo, lưu ở `.kb/architecture/arch-<name>.md`, có sources nên tự stale khi module đổi. Exemplar chỉ được thêm khi bạn duyệt: lúc `/kit:init` (bạn chỉ định module nào là mẫu) hoặc cuối một ticket feature.
+Exemplar là các module mẫu của repo, lưu ở `.kb/architecture/arch-<name>.md`, có sources nên tự stale khi module đổi. Exemplar chỉ được thêm khi bạn duyệt: lúc `/kit init` (bạn chỉ định module nào là mẫu) hoặc cuối một ticket feature.
 
 ## Cách trình bày
 
-`style.md` chứa các nguyên tắc viết cho người đọc: kết luận trước, tách dữ kiện với giả định, chọn bảng/ví dụ/sơ đồ theo nội dung, ít chữ đậm. Hook SessionStart nạp file này vào context, nhưng chỉ ở repo đã init (khoảng 300 token, được cache). Muốn đổi cách trình bày thì sửa đúng file này. File này còn có quy tắc git: commit, PR và MR không ghi Claude là author hay co-author. Mỗi checkpoint trong `kit:ticket` còn có khuôn riêng: kết luận một câu → bằng chứng → câu hỏi cần bạn trả lời.
+`style.md` chứa các nguyên tắc viết cho người đọc: kết luận trước, tách dữ kiện với giả định, chọn bảng/ví dụ/sơ đồ theo nội dung, ít chữ đậm. Hook SessionStart nạp file này vào context, nhưng chỉ ở repo đã init (khoảng 300 token, được cache). Muốn đổi cách trình bày thì sửa đúng file này. File này còn có quy tắc git: commit, PR và MR không ghi Claude là author hay co-author. Mỗi checkpoint trong `kit:start` còn có khuôn riêng: kết luận một câu → bằng chứng → câu hỏi cần bạn trả lời.
 
 ## Giảm token
 
@@ -212,7 +217,7 @@ claude plugin uninstall kit@agent-kit --scope local
 rm -rf .kb
 ```
 
-Sau đó xoá dòng `/.kb` trong `.git/info/exclude`. Nếu muốn giữ kiến thức thì chỉ cần gỡ plugin và để nguyên `.kb/`.
+Sau đó xoá dòng `/.kb` trong `.git/info/exclude`. Nếu muốn giữ kiến thức thì chỉ cần gỡ plugin và để nguyên `.kb/`. Nếu chỉ muốn làm lại kit chứ không gỡ hẳn, dùng `/kit reset`.
 
 ## Sửa kit
 

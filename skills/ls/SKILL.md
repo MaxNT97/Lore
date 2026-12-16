@@ -1,0 +1,29 @@
+---
+name: ls
+description: List every repo where the kit is enabled, with each repo's kit configuration and state (init, knowledge, domains, open tickets, AI resource decisions, branch prefix); with a repo name, show that repo's configuration in detail. Use when the user asks which repos use the kit or how a repo is configured.
+argument-hint: "[repo name | path]"
+---
+
+# kit:ls
+
+The kit's SessionStart hook records every repo where the plugin is enabled into a registry (`~/.claude/kit/registry.json`), refreshed each time a session opens there, and copies it into `.kb/.kit/repos.json` of inited repos. Other repos' data is as of their last session; the current repo is read live.
+
+Run `node .kb/.kit/bin/kb-ls.mjs [repo]`. If this repo isn't inited (no `.kb/.kit/bin`), run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-ls.mjs" [repo]`; if a guardrail blocks that, say the list shows up once this repo is inited, or from a session in another kit repo.
+
+## No argument: all repos
+
+First sentence: how many repos use the kit, and the one thing that needs attention if any (a repo with stale knowledge, new or changed AI resources, an unfinished ticket, or a folder that no longer exists). Then a table, most recently used first:
+
+`repo | kit | kiến thức | domain | ticket dở | AI resource | lần cuối`
+
+- kit: the version, or "chưa init";
+- kiến thức: entries and how many are not fresh;
+- AI resource: counts per decision, plus new or changed ones still to review.
+
+Mark the current repo. Say a repo's data is from its last session when it is more than a few days old.
+
+## With a repo: its configuration
+
+Show, in short sections: path and remote, kit version and init time, runtime, domains (name, paths, entry count), branch prefix, people count and ticket sources, AI resource decisions with every `ignore`/`partial` and its note, open tickets with phase and branch. End with the next useful command for that repo if something needs attention (`/kit init` to review new AI resources, `/kit learn` or `/kit prune` for stale knowledge, `/kit start <id>` to resume).
+
+This command only reads. It changes no repo, registry entry or setting. A repo whose folder is gone stays listed and marked; say so, without removing it.

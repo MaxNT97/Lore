@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design the architecture for a new feature or subsystem by reasoning from the problem itself, using the owner's design mindset and their exemplar modules for style, not a fixed architecture. Use when the user asks to design a system or module, or from kit:ticket gate 3 for feature tickets of size M/L.
+description: Design the architecture for a new feature or subsystem by reasoning from the problem itself, using the owner's design mindset and their exemplar modules for style, not a fixed architecture. Use when the user asks to design a system or module, or from kit:start gate 3 for feature tickets of size M/L.
 argument-hint: "<feature, ticket, or brief>"
 ---
 
@@ -47,7 +47,7 @@ Exemplars are the repo's own reference modules, saved as entries under `.kb/arch
 
 - List `.kb/architecture/`, read only the entries whose style is relevant (usually 1–2), and cite them as "style theo <exemplar>".
 - No exemplars yet, or repo not inited: design from the six questions only, and say there was no exemplar to follow.
-- Exemplars are only added with the user's approval: at `kit:init`, or after a feature is done (offered at `kit:ticket` gate 8, using the format above).
+- Exemplars are only added with the user's approval: at `kit:init`, or after a feature is done (offered at `kit:start` gate 8, using the format above).
 
 ## 5. Present
 
@@ -56,7 +56,7 @@ One message, in this order:
 1. **One sentence**: the recommended shape and the one or two answers that decide it.
 2. **The six answers**, a table `# | trả lời | nguồn/giả định`, short.
 3. **Options**: 2–3 when shapes compete, otherwise one. For each: a short arrow diagram of components and data flow, then a table `quyết định | vì câu hỏi | style theo`.
-4. **Comparison table** for options: the kit:ticket gate 3 criteria plus "độ phức tạp so với kích thước bài toán".
+4. **Comparison table** for options: the kit:start gate 3 criteria plus "độ phức tạp so với kích thước bài toán".
 5. **What can wait**: layers or capabilities deliberately left out of the MVP and when they would be needed.
 6. Last line: "Chọn phương án nào?"
 

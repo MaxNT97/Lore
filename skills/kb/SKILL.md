@@ -52,7 +52,7 @@ domains:
 Entries are read later by someone (or a model) with no context from this ticket. Write them that way: `summary` is the conclusion itself, not a title ("Jest cần Node ≥ 22.22", not "Về jest"); each bullet is one fact plus its condition or evidence; no story of how it was found.
 
 1. Propose at most 3 facts, each either `add` (new entry) or `update <id>`. Good facts are non-obvious, reusable and cost time to rediscover: env quirks, gotchas, which file owns a behavior and why, how to run or test something. Not: what grep finds in seconds, things in the diff, the ticket story, or anything already in CLAUDE.md/AGENTS.md/rules.
-2. If the ticket went through a solution choice (kit:ticket gate 3), also propose one decision record. It doesn't count toward the 3 facts:
+2. If the ticket went through a solution choice (kit:start gate 3), also propose one decision record. It doesn't count toward the 3 facts:
 
    ```md
    ---

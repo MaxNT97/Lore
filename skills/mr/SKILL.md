@@ -6,7 +6,7 @@ argument-hint: "[ticket id]"
 
 # kit:mr
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
 
 The reader is the human reviewer: they should understand what changed and where to look hardest without opening the ticket.
 

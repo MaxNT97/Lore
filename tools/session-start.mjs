@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -13,7 +13,11 @@ if (!syncOnly) {
 
 const start = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const root = findRoot(start);
-if (!isInited(root)) process.exit(0);
+if (!root) process.exit(0);
+if (!isInited(root)) {
+  if (!syncOnly) { try { updateRegistry(root, null); } catch (e) {} }
+  process.exit(0);
+}
 
 try {
   const copied = syncKit(root, pluginRoot);
@@ -23,6 +27,7 @@ try {
   }
   const results = runCheck(root);
   const bad = results.filter(function (r) { return r.status !== 'fresh'; }).length;
+  try { updateRegistry(root, results); } catch (e) {}
   let style = '';
   try { style = fs.readFileSync(path.join(pluginRoot, 'style.md'), 'utf8').trim().slice(0, 4000); } catch (e) {}
   let ai = '';
@@ -40,14 +45,14 @@ try {
     if (aiNew) {
       ai += '\n\nAI resources new or changed since the user last decided on them: ' +
         st.unrecorded.map(function (r) { return r.path + ' (new)'; }).concat(st.changed.map(function (d) { return d.path + ' (changed)'; })).join(', ') +
-        '. Bring them to the user in the first round of the next kit:ticket (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
+        '. Bring them to the user in the first round of the next kit:start (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
     }
   } catch (e) {}
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
       additionalContext: 'kit: this repo has a knowledge base at .kb/ (' + results.length + ' entries, ' + bad +
-        ' not fresh; list in .kb/INDEX.md). Use the kit:kb skill at ticket start and end; kit:ticket for the ticket workflow.' +
+        ' not fresh; list in .kb/INDEX.md). Use the kit:kb skill at ticket start and end; kit:start for the ticket workflow.' +
         ai + (style ? '\n\n' + style : '')
     }
   };

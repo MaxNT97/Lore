@@ -6,7 +6,7 @@ argument-hint: "[ticket id]"
 
 # kit:status
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
 
 This command only reads. It changes no file, branch or decision.
 
@@ -24,6 +24,6 @@ First sentence: what the user should do next, e.g. "ZPC-1918 đang chờ ông ch
 - the current branch differs from the ticket's branch;
 - uncommitted changes;
 - stale knowledge entries;
-- new or changed AI resources (they are raised in the next `kit:ticket` first round, or now if the user wants).
+- new or changed AI resources (they are raised in the next `kit:start` first round, or now if the user wants).
 
-Say how to continue: `/kit:ticket <id>` resumes from the brief. No open ticket: say so in one line and suggest `/kit:ticket <link>`.
+Say how to continue: `/kit start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/kit start <link>`.

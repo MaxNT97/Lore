@@ -1,12 +1,12 @@
 ---
-name: remember
+name: add
 description: Save something worth remembering about this repo into the kit knowledge base right away, mid-ticket or anytime, tied to the source files so it goes stale when the code changes. Use when the user says to remember a fact, gotcha, decision or lesson about the code.
 argument-hint: "<what to remember>"
 ---
 
-# kit:remember
+# kit:add
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
 
 The entry will be read later by someone, or a model, with no context from today. It must make sense on its own.
 

@@ -1,16 +1,16 @@
 ---
-name: usage
-description: Summarize how many tokens a ticket (or recent work) used in a kit repo, split by phase, model and subagent, and review where tokens were wasted with concrete fixes. Use when the user asks about token usage, cost or why a ticket was expensive; also run at kit:ticket gate 8.
+name: stats
+description: Summarize how many tokens a ticket (or recent work) used in a kit repo, split by phase, model and subagent, and review where tokens were wasted with concrete fixes. Use when the user asks about token usage, cost or why a ticket was expensive; also run at kit:start gate 8.
 argument-hint: "[ticket id | --branch B | --days N]"
 ---
 
-# kit:usage
+# kit:stats
 
-Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit:init" and stop.
+Guard: if `.kb/kit.yaml` does not exist, reply "Repo chưa init kit, chạy /kit init" and stop.
 
 The kit's Stop hook records token usage after every turn into `.kb/.kit/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
 
-Run `node .kb/.kit/bin/kb-usage.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the kit was enabled, and in repos already inited.
+Run `node .kb/.kit/bin/kb-stats.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the kit was enabled, and in repos already inited.
 
 ## Answer
 

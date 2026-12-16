@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
+import os from 'os';
 
 export function git(cwd, args) {
   try {
@@ -408,7 +409,12 @@ function copyDir(src, dest, filter) {
 export function syncKit(root, pluginRoot) {
   const kit = path.join(kbDir(root), '.kit');
   let n = copyDir(path.join(pluginRoot, 'tools'), path.join(kit, 'bin'), function (f) { return /^kb-.*\.mjs$/.test(f); });
-  n += copyDir(path.join(pluginRoot, 'skills', 'ticket', 'references'), path.join(kit, 'refs'), function (f) { return /\.md$/.test(f); });
+  try {
+    fs.readdirSync(path.join(kit, 'bin')).forEach(function (f) {
+      if (/^kb-.*\.mjs$/.test(f) && !fs.existsSync(path.join(pluginRoot, 'tools', f))) fs.unlinkSync(path.join(kit, 'bin', f));
+    });
+  } catch (e) {}
+  n += copyDir(path.join(pluginRoot, 'skills', 'start', 'references'), path.join(kit, 'refs'), function (f) { return /\.md$/.test(f); });
   let version = '';
   try { version = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', 'plugin.json'), 'utf8')).version || ''; } catch (e) {}
   fs.writeFileSync(path.join(kit, 'VERSION'), version + '\n');
@@ -643,4 +649,75 @@ export function loadPicks(root) {
   let text = '';
   try { text = fs.readFileSync(path.join(kbDir(root), '.kit', 'usage', 'picks.jsonl'), 'utf8'); } catch (e) { return []; }
   return text.split('\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+}
+
+export function registryPath() {
+  return process.env.KIT_REGISTRY || path.join(os.homedir(), '.claude', 'kit', 'registry.json');
+}
+
+export function readRegistry(file) {
+  try { return JSON.parse(fs.readFileSync(file || registryPath(), 'utf8')); } catch (e) { return { repos: {} }; }
+}
+
+function yamlScalar(text, re) {
+  const m = text.match(re);
+  return m ? m[1].trim().replace(/^['"]|['"]$/g, '') : '';
+}
+
+export function repoSummary(root, results) {
+  const s = { path: root, name: path.basename(root), inited: isInited(root), seen: Math.round(Date.now() / 1000) };
+  s.remote = (git(root, ['remote', 'get-url', 'origin']) || '').trim().replace(/^[a-z]+:\/\/[^@]*@/, '').replace(/^git@/, '');
+  if (!s.inited) return s;
+  const kb = kbDir(root);
+  let y = '';
+  try { y = fs.readFileSync(path.join(kb, 'kit.yaml'), 'utf8'); } catch (e) {}
+  s.kit_version = yamlScalar(y, /^kit_version:\s*(.+)$/m);
+  s.inited_at = yamlScalar(y, /^\s+inited_at:\s*(.+)$/m);
+  s.node = yamlScalar(y, /^\s+node:\s*([^#\n]+)/m);
+  s.prefix = yamlScalar(y, /prefix:\s*([^,}\s#]+)/m);
+  const people = y.match(/^people:[\s\S]*?(?=^\S|$(?![\s\S]))/m);
+  s.people = people ? (people[0].match(/\{\s*name:/g) || []).length : 0;
+  s.ticket_sources = (y.match(/^ticket_sources:[\s\S]*?(?=^\S|$(?![\s\S]))/m) || [''])[0].split('\n').slice(1)
+    .map(function (l) { return l.trim(); }).filter(function (l) { return l && l[0] !== '#'; }).join(', ');
+  s.domains = loadDomains(root).map(function (d) {
+    const n = (results || []).filter(function (r) { return r.entry.rel.indexOf('domains/' + d.name + '/') === 0; }).length;
+    return { name: d.name, paths: d.paths, entries: n };
+  });
+  s.entries = results ? results.length : 0;
+  s.not_fresh = results ? results.filter(function (r) { return r.status !== 'fresh'; }).length : 0;
+  try {
+    const st = aiStatus(root);
+    const count = {};
+    st.decisions.forEach(function (d) { count[d.decision] = (count[d.decision] || 0) + 1; });
+    s.ai = { decisions: count, new_or_changed: st.unrecorded.length + st.changed.length,
+      overrides: st.decisions.filter(function (d) { return d.decision === 'ignore' || d.decision === 'partial'; })
+        .map(function (d) { return d.path + ': ' + d.decision + (d.note ? ' (' + d.note + ')' : ''); }) };
+  } catch (e) {}
+  s.tickets = [];
+  const work = path.join(kb, '.work');
+  try {
+    fs.readdirSync(work).filter(function (f) { return /^[^.]+\.md$/.test(f); }).forEach(function (f) {
+      const p = parseEntry(fs.readFileSync(path.join(work, f), 'utf8'));
+      const m = p && p.meta;
+      if (m && String(m.phase || '') !== 'done') s.tickets.push({ id: String(m.ticket || f.replace(/\.md$/, '')), phase: String(m.phase || '?'), branch: String(m.branch || '') });
+    });
+  } catch (e) {}
+  return s;
+}
+
+export function updateRegistry(root, results) {
+  const file = registryPath();
+  const reg = readRegistry(file);
+  reg.repos = reg.repos || {};
+  reg.repos[root] = repoSummary(root, results);
+  Object.keys(reg.repos).forEach(function (k) { if (!fs.existsSync(k)) reg.repos[k].missing = true; else delete reg.repos[k].missing; });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(reg, null, 1));
+  if (isInited(root)) {
+    try {
+      fs.mkdirSync(path.join(kbDir(root), '.kit'), { recursive: true });
+      fs.writeFileSync(path.join(kbDir(root), '.kit', 'repos.json'), JSON.stringify(reg, null, 1));
+    } catch (e) {}
+  }
+  return reg;
 }

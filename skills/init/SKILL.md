@@ -22,7 +22,8 @@ ls -la .kb 2>/dev/null; cat .kb/kit.yaml 2>/dev/null
 ```
 
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
-- If `.kb/kit.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff.
+- If `.kb/kit.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
+- If `.kb/` exists without `kit.yaml` (after `/kit reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `kit.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
 
 ## 2. AI resources: read, classify, let the user decide
 
@@ -41,11 +42,11 @@ Every rule, harness, skill and hook aimed at AI agents in this repo either helps
 | `conflict` | Contradicts the kit or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
 | `noise` | Unrelated to ticket work (other tools' config, skills for other tasks, local debug files) | Propose ignoring; ask |
 
-**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the kit works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của kit:ticket hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
+**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the kit works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của kit:start hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
 
 Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the kit can only tell Claude, each session, which parts the user chose to override.
 
-**Record the answers** in `kit.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.kit/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `kit:ticket` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
+**Record the answers** in `kit.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.kit/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `kit:start` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
 
 ## 3. Gather evidence
 
@@ -85,9 +86,9 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
-people: []   # {name, role, address, self}, asked by kit:ticket at start
-branching: {}   # {prefix: ...}, saved by kit:ticket only when the user chooses to use it for the whole repo
-ticket_sources: {}   # host: method, learned by kit:ticket (mcp:<server> | gh | glab | browser | webfetch)
+people: []   # {name, role, address, self}, asked by kit:start at start
+branching: {}   # {prefix: ...}, saved by kit:start only when the user chooses to use it for the whole repo
+ticket_sources: {}   # host: method, learned by kit:start (mcp:<server> | gh | glab | browser | webfetch)
 domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
 ```
 
@@ -150,4 +151,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit:ticket <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `kit:design` format, written only after the user approves), and the next step: `/kit start <ticket>`.

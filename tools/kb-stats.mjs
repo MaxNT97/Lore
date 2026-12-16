@@ -4,7 +4,7 @@ import { findRoot, isInited, git, kbDir, parseEntry, asList, loadUsage } from '.
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('usage: node .kb/.kit/bin/kb-usage.mjs [TICKET] [--branch B] [--days N]');
+  console.error('usage: node .kb/.kit/bin/kb-stats.mjs [TICKET] [--branch B] [--days N]');
   process.exit(2);
 }
 
