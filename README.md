@@ -77,10 +77,10 @@ Phase C  Evaluation      independent review → independent QC → developer con
 
 Requirements: Claude Code, git and Node.js 12 or later. Without Node.js, Lore still works, but it cannot check knowledge status or measure tokens.
 
-Add the marketplace from GitHub, once per machine. `QuyNT97/Lore` is the GitHub shorthand for https://github.com/QuyNT97/Lore:
+Add the marketplace from GitHub, once per machine. `MaxNT97/Lore` is the GitHub shorthand for https://github.com/MaxNT97/Lore:
 
 ```bash
-claude plugin marketplace add QuyNT97/Lore
+claude plugin marketplace add MaxNT97/Lore
 ```
 
 Enable Lore for each repository where it is needed:
@@ -157,7 +157,7 @@ The plugin's namespaced form (`/lore:start`) still works, and the former names (
 To develop Lore, add the marketplace from a local clone. Claude Code reads that directory directly, so changes take effect from the next session:
 
 ```bash
-git clone git@github.com:QuyNT97/Lore.git
+git clone git@github.com:MaxNT97/Lore.git
 claude plugin marketplace add <path to clone>
 ```
 
