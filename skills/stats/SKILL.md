@@ -6,6 +6,8 @@ argument-hint: "[ticket id | --branch B | --days N]"
 
 # lore:stats
 
+If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
+
 Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
 
 The lore's Stop hook records token usage after every turn into `.kb/.lore/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.

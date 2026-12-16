@@ -56,7 +56,7 @@ Phase C  Evaluation      independent review → independent QC → developer con
 | Capability | Mechanism |
 |---|---|
 | Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. Open points are settled one step per message (understanding, classification, branch), each question asked in plain language with its evidence, stating whether it blocks the step or which default applies. Ticket classification, root cause, approach and plan all require the developer's confirmation. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
-| Independent review | Review and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. QC test cases are locked in Phase A, so they cannot be adjusted to fit the code. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
+| Independent review | Review and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. Dev, reviewer and QC act as separate roles: QC writes its test cases only in Phase C, from the expected behavior and before reading the code, so the cases are not shaped by the implementation. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
 | AI configuration control | During initialization, Lore reads all AI configuration in the repository and classifies it into four groups: safety, worth learning, conflicting, and noise. The developer decides how each item is treated. Safety guardrails are always kept. When a configuration changes or a new one appears, Lore asks for a review at the next ticket. |
 
 ### Token Observability
@@ -135,7 +135,7 @@ The plugin's namespaced form (`/lore:start`) still works, and the former names (
 
 ## Scope and limitations
 
-- **Version 0.2.2, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.2.3, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.

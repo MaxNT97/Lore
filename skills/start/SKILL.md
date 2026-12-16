@@ -14,6 +14,18 @@ If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`)
 
 Phase times: whenever the brief is created and whenever its `phase` changes (A, B, C, done, or back to A), append `  - {phase: <X>, at: "<UTC time>"}` under `phase_log:` in its frontmatter, using `date -u +%Y-%m-%dT%H:%M:%SZ`. The first entry is phase A at the time the ticket was started, even if the brief is created later. `kb-stats` uses these times to split token usage by phase.
 
+## Three separate roles
+
+Work as if three different people handle the ticket, one after another, each doing only their own job:
+
+| Role | Who | When | Does | Never |
+|---|---|---|---|---|
+| Dev | this session | Phase A and B | clarifies, plans, implements with its own regression tests | writes QC test cases or judges its own change |
+| Reviewer | fresh subagent | Phase C, first | reviews the diff against the brief | fixes code or writes test cases |
+| QC | fresh subagent | Phase C, after the review is accepted | writes the test cases, then executes them | reads the dev's reasoning or edits product code |
+
+Each role's messages cover only that role's work and the step in progress. Don't mention, propose or prepare a later role's work before that role starts: no QC test cases in Phase A or B, no review talk during implementation. One activity per message.
+
 ## Checkpoints
 
 The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. When unsure whether something is the user's call, ask. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. Every checkpoint carries your recommendation, so the user can answer in one word: for each choice, mark exactly one option as `Đề xuất` with the one or two reasons that decide it; for each open question, the answer you would assume. The user still decides: a generic go-ahead ("ok", "tạo đi", "làm đi") accepts exactly what you marked as recommended and nothing else. If you marked no recommendation, or the go-ahead could mean more than one thing, ask which one; never take the first option or an unmarked favorite. If the user pushes back, revise and present the checkpoint again.
@@ -226,9 +238,8 @@ Also question the ticket itself when there is reason to: if the request looks li
 3b. **Plan — CHECKPOINT**: for the chosen option:
    - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
    - the regression test: what it asserts and why it fails without the fix (or why no test is feasible, and the manual check instead);
-   - what is explicitly out of scope;
-   - **QC test cases**, black-box, derived from the expected behavior (bug) or the `AC`s (feature), never from the code you are about to write: the main case, boundaries, error paths and neighboring behavior that must not change. Table: `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`.
-   Last line: "Duyệt kế hoạch này chứ?" The QC test cases are locked with the brief; later they change only through Phase A, never to fit the code.
+   - what is explicitly out of scope.
+   Last line: "Duyệt kế hoạch này chứ?" 
 
 ### Lock — CHECKPOINT
 
@@ -251,6 +262,7 @@ phase_log:
   - {phase: B, at: "2026-12-16T03:40:00Z"}
 ---
 - Vấn đề: <one line>
+- Hành vi mong đợi: <what the user should see after the change; with a spec, its AC ids> (the QC role tests against this)
 - Root cause: <one line, with file:line>
 - Phương án chốt: <option> — vì <deciding criteria>
 - Đã loại: <option> — <why> (one line each)
@@ -264,9 +276,6 @@ phase_log:
 - Q1 [chặn|mặc định] [PO|QC|bạn] <question> — bằng chứng: <...> — ảnh hưởng: <decision> — giả định: <...> — trả lời: <answer | mở>
 
 ## Sai lệch
-
-## QC test cases
-| TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual |
 ```
 
 Then suggest `/compact`, and the model for Phase B per the table ("Ticket M: nên đổi sang Sonnet bằng `/model sonnet` sau khi compact"). The user decides.
@@ -320,15 +329,20 @@ The author (this session) does not judge its own work. Review and QC run in fres
 
 7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. You never close or downgrade a finding yourself.
    **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
+   **Review result — CHECKPOINT**: in its own message, the review outcome only: findings and how each was settled (fixed, disputed and ruled, open). Start QC only after the user accepts it.
 
-7c. **QC**: start another fresh `general-purpose` subagent (`model: sonnet`) with this brief:
-   > You are QC for a change you did not write. Execute the locked QC test cases in `.kb/.work/<ticket>.md` exactly as written; do not change or drop any. Run automated ones through `node .kb/.lore/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. For each TC report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
-   A failed TC goes back to the author as a finding (7b). A TC that looks wrong is a Phase A question for the user, not something to edit.
+7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model: sonnet`) with this brief:
+   > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Hành vi mong đợi` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`, and return the table.
+   Show the cases to the user in their own message, named by what they check, and ask "Các case kiểm thử này đủ chưa?". The user may add, drop or change cases.
 
-7d. **Verdict — CHECKPOINT**: one table for the user: findings (fixed / ruled / open) and TCs (pass / fail / manual). First sentence: ready for human review or not, and why. The user decides.
+7c'. **QC executes**: after the user approves the cases, continue the same QC subagent (SendMessage), or start a fresh one pointed at `.kb/.work/<ticket>.qc.md`:
+   > Execute the approved test cases in `.kb/.work/<ticket>.qc.md` exactly as written; do not change or drop any. Now you may read the diff and the code to run them. Run automated ones through `node .kb/.lore/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. Never edit product code. For each case report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
+   Present the results in their own message. A failed case goes back to the dev as a finding (7b). A case that looks wrong is a question for the user, not something to edit.
+
+7d. **Verdict — CHECKPOINT**: one table for the user: findings (fixed / ruled / open) and test cases named by what they check (pass / fail / manual), no TC ids. First sentence: ready for human review or not, and why. The user decides.
 
 7e. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
-   - **QC note**: how to set up and test, the TC table with AI results, manual cases still to run, risk areas, what was not verified.
+   - **QC note**: how to set up and test, the test cases from `.kb/.work/<ticket>.qc.md` with AI results, manual cases still to run, risk areas, what was not verified.
 
 8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes. Then set `phase: done` in the brief.

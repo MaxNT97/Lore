@@ -25,7 +25,7 @@ Start a fresh `general-purpose` subagent (`model: opus`) with the reviewer brief
 
 ## 3. QC suggestions
 
-If the brief has locked QC test cases, start the QC subagent from `lore:start` 7c. Otherwise, propose test cases from the change (`TC | điều kiện / bước | kết quả mong đợi | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
+For a lore ticket, QC is its own role: run `lore:start` 7c after this review is accepted, not here. For any other change, propose test cases from the change (`TC | điều kiện / bước | kết quả mong đợi | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
 
 ## 4. Report
 

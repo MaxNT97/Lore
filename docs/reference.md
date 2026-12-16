@@ -37,7 +37,8 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
   ── /compact ──
   B   baseline → fix + regression test → verify → report
       (a new blocker returns to Phase A)
-  C   independent review → author response → independent QC → developer concludes → handoff
+  C   reviewer: review → author response → review accepted
+      QC: write test cases → approved → execute → developer concludes → handoff
   →   write back to the knowledge base
 ```
 
@@ -69,11 +70,13 @@ Reading stops once Lore can state what the system does today and where the chang
 
 - Root cause: conclusion, mechanism, what was verified versus assumed, confidence.
 - Approach: a comparison table on seven criteria, with the recommendation after the table.
-- Plan: files, tests, and what is out of scope. The plan is a sequence of small steps, each with its own check, and includes a black-box table of QC test cases.
+- Plan: files, tests, and what is out of scope. The plan is a sequence of small steps, each with its own check. The plan covers implementation only; QC test cases are written later by the QC role.
 
 **Approval.** Phase A ends only when the developer says "chốt" (approve). The brief records the problem, root cause, chosen approach, rejected approaches, plan and tests. After `/compact` or in a new session, Lore reads the brief instead of the conversation. `.kb/.work/` is not part of the knowledge index.
 
 ### Phase B: implementation
+
+Lore separates three roles that act one after another: the developer (the main session, Phases A and B), the reviewer and QC (fresh subagents, Phase C). Each role does only its own work and its messages cover only the step in progress. Implementation messages cover the code change and its regression test; QC test cases, review and handoff are not raised until their own role starts.
 
 - Tests come first: a new test must fail for the reason the root cause predicts, and only then is the code changed to make it pass.
 - After each step, the related tests run, followed by `lint --fix` on the changed files.
@@ -87,10 +90,10 @@ After each step (baseline, each change, verification), Lore recaps in a fixed fo
 
 The evaluator is never the author, and the criteria are fixed before code is written.
 
-- **QC test cases** are written in Phase A as black-box cases derived from the acceptance criteria or expected behavior, including boundaries, error paths and neighboring behavior that must not change. They are locked with the brief; changing them requires returning to Phase A, never adjusting them to fit the code.
+- **QC test cases** are written by the QC role in Phase C, after the review is accepted. The QC subagent derives black-box cases from the expected behavior and acceptance criteria in the brief, before reading the diff or the code, so the cases reflect intended behavior rather than the implementation. They cover the main case, boundaries, error paths and neighboring behavior that must not change, are stored in `.kb/.work/<ticket>.qc.md`, and are approved by the developer before execution.
 - **Review** is performed by a fresh subagent that does not see the conversation. It receives only the brief, the spec, the diff and the repository rules, and its task is to find reasons the code is wrong. Each finding has file:line, severity and a failure scenario. For `L` tickets, Lore asks whether to also run `/code-review` at a higher effort.
 - **Author response.** Each finding is either fixed or rebutted with evidence. The author cannot close a finding; disputes are settled by the developer.
-- **QC** is performed by another fresh subagent that runs exactly the locked test cases (automated ones through `kb-run`; manual ones are left for a person) and reports pass or fail with evidence.
+- **QC** is performed by another fresh subagent that then runs exactly the approved test cases (automated ones through `kb-run`; manual ones are left for a person) and reports pass or fail with evidence.
 - **Conclusion.** A table of findings and test results; the developer decides whether the change is ready for human review.
 - **Handoff** (`.kb/.work/<ticket>.handoff.md`): an MR description for the reviewer and test notes for QC, each written for its reader. All findings and QC results are stored in `.kb/.work/<ticket>.review.md`.
 

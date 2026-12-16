@@ -27,10 +27,10 @@ The reader is the human reviewer: they should understand what changed and where 
 
 ## 3. Content
 
-Fill the template with: the problem and root cause (one line each), the chosen solution and the rejected ones with why, the change by file or area, where to look hardest (risky spots, shared components), how it was tested (regression test, QC TCs with results, what is still manual), potential impact, and AI review findings with how each was resolved. With a spec, reference the `AC` ids.
+Fill the template with: the problem and root cause (one line each), the chosen solution and the rejected ones with why, the change by file or area, where to look hardest (risky spots, shared components), how it was tested (regression test, QC test cases from `.kb/.work/<ticket>.qc.md` with results, what is still manual), potential impact, and AI review findings with how each was resolved. With a spec, reference the `AC` ids.
 
 ## 4. Deliver
 
-Show the title and the full description in one copyable block, and save them to `.kb/.work/<ticket>.mr.md`. Then list what is left before opening the MR: uncommitted changes, unpushed commits, open review findings, failing or not-run TCs.
+Show the title and the full description in one copyable block, and save them to `.kb/.work/<ticket>.mr.md`. Then list what is left before opening the MR: uncommitted changes, unpushed commits, open review findings, failing or not-run QC test cases.
 
 Pushing and creating the MR are outward-facing: do them only if the user asks, and confirm the remote branch and target first. If they ask, use `glab mr create` / `gh pr create` when available, otherwise give the push command and the MR URL to open.

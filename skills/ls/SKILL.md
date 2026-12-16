@@ -6,6 +6,8 @@ argument-hint: "[repo name | path]"
 
 # lore:ls
 
+If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
+
 The lore's SessionStart hook records every repo where the plugin is enabled into a registry (`~/.claude/lore/registry.json`), refreshed each time a session opens there, and copies it into `.kb/.lore/repos.json` of inited repos. Other repos' data is as of their last session; the current repo is read live.
 
 Run `node .kb/.lore/bin/kb-ls.mjs [repo]`. If this repo isn't inited (no `.kb/.lore/bin`), run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-ls.mjs" [repo]`; if a guardrail blocks that, say the list shows up once this repo is inited, or from a session in another lore repo.

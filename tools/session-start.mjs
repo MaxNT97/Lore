@@ -41,7 +41,7 @@ try {
   const bad = results.filter(function (r) { return r.status !== 'fresh'; }).length;
   try { updateRegistry(root, results); } catch (e) {}
   let style = '';
-  try { style = fs.readFileSync(path.join(pluginRoot, 'style.md'), 'utf8').trim().slice(0, 4000); } catch (e) {}
+  try { style = fs.readFileSync(path.join(pluginRoot, 'style.md'), 'utf8').trim().slice(0, 8000); } catch (e) {}
   let ai = '';
   let aiNew = 0;
   try {
@@ -57,7 +57,7 @@ try {
     if (aiNew) {
       ai += '\n\nAI resources new or changed since the user last decided on them: ' +
         st.unrecorded.map(function (r) { return r.path + ' (new)'; }).concat(st.changed.map(function (d) { return d.path + ' (changed)'; })).join(', ') +
-        '. Bring them to the user in the first round of the next lore:start (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
+        '. Bring them to the user in the AI resources step of the next lore:start (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
     }
   } catch (e) {}
   const out = {

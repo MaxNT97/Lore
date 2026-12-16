@@ -6,6 +6,7 @@ description: Set up the lore knowledge base (.kb/) for the current repo by learn
 # lore:init
 
 Run at the root of the target repo (the session's project dir). Talk to the user in Vietnamese, briefly.
+If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
 
 Hard rules:
 - Never create, edit, move or copy the repo's own agent config (CLAUDE.md, AGENTS.md, `.agents/`, `.claude/rules`, `.claude/skills`, `.claude/settings.json`, `.cursor*`, `.codex`). Read only. Repo rules win over anything in `.kb/`.
