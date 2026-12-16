@@ -33,4 +33,4 @@ Fill the template with: the problem and root cause (one line each), the chosen s
 
 Show the title and the full description in one copyable block, and save them to `.kb/.work/<ticket>.mr.md`. Then list what is left before opening the MR: uncommitted changes, unpushed commits, open review findings, failing or not-run QC test cases.
 
-Pushing and creating the MR are outward-facing: do them only if the user asks, and confirm the remote branch and target first. If they ask, use `glab mr create` / `gh pr create` when available, otherwise give the push command and the MR URL to open.
+Pushing and creating the MR are outward-facing: do them only if the user asks, and confirm the remote branch and target first. Before pushing, run the pre-push check described in `lore:start` step 7h (base distance, predicted conflicts, remote branch state, outgoing diff) and recommend a rebase or merge when needed. If they ask, use `glab mr create` / `gh pr create` when available, otherwise give the push command and the MR URL to open.

@@ -37,7 +37,7 @@ The user makes the decisions, including the ones that look obvious. Never settle
 - Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Đề xuất)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
 - The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
 - Up to 4 questions in one call, only those of the current step.
-- Transitions: question "<Bước vừa xong> đã hoàn thành. Tiếp theo là <bước kế tiếp>?", options `Approve` (start the next step) and `Làm rõ thêm` (ask the user what to clarify, answer, then ask again).
+- Transitions: question "<Bước vừa xong> đã hoàn thành. Tiếp theo là <bước kế tiếp>?", options `Approve` (start the next step) and `Làm rõ thêm` (ask the user what to clarify, answer, then ask again). Before the last step (Tổng kết), the first option is `Hoàn thành ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
 - A question that needs free input only (pasting content, a name) is asked in text, not through the tool.
 - If the tool is not available or fails, ask in text with the same options and recommendation.
 
@@ -60,7 +60,7 @@ Strong model where a wrong judgment is expensive, cheap model where the work fol
 | Exploration subagent (`Explore`) | haiku; sonnet for subtle flows (async, state, many layers) |
 | Phase B in the main session | sonnet for size S/M, opus for L |
 | 7a review subagent | opus (at least as strong as the author) |
-| 7c QC subagent, 7e handoff | sonnet |
+| 7c QC subagent, 7g handoff | sonnet |
 
 Subagents: pass `model` explicitly when you start them. The main session's model is the user's call (`/model`): never assume it changed; propose a switch only at the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway and the brief carries the decisions.
 
@@ -352,8 +352,29 @@ The author (this session) does not judge its own work. Review and QC run in fres
 
 7d. **Verdict — CHECKPOINT**: one table for the user: findings (fixed / ruled / open) and test cases named by what they check (pass / fail / manual), no TC ids. First sentence: ready for human review or not, and why. The user decides.
 
-7e. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
+7e. **Commit — CHECKPOINT**: only after the verdict is accepted. Show the files to commit (`git status --short`; only files of this ticket, never `.kb/`) and a commit message in the repo's convention (`.kb/conventions/commit.md`, or the commit skill the user chose to follow in `ai_resources`): subject, plus a body with cause and fix when the convention allows one. No Claude attribution. Commit only on approval; if the repo's hook rejects it, fix the message, never bypass the hook. Then re-stamp the kb entries whose sources this commit changed.
+
+7f. **Sync with the base — CHECKPOINT** (only if needed): `git fetch origin <base>`, then `git rev-list --left-right --count origin/<base>...HEAD`. If the branch is behind, check whether the new base commits touch the files of this ticket (`git diff --stat HEAD...origin/<base> -- <files>`) and say so. Recommend: rebase when they touch the same files or the repo prefers linear history, merge when the repo's convention says so, or leave it when they don't overlap and the target branch accepts it. Run only what the user approves; after a rebase or merge, re-run the targeted tests through `kb-run` and report them. Never force-push without the user's explicit instruction.
+
+7g. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the test cases from `.kb/.work/<ticket>.qc.md` with AI results, manual cases still to run, risk areas, what was not verified.
 
-8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes. Then set `phase: done` in the brief.
+7h. **MR — CHECKPOINT**: draft the MR with the `lore:mr` skill (it reuses the handoff's MR part), show it, and list what is left before opening it. Pushing and creating the MR are outward-facing: offer them as the next action and do them only when the user says so, after confirming the remote branch and the target.
+   **Pre-push check — CHECKPOINT**: when the user asks to push, check first, even if 7f ran earlier, because the base may have moved:
+   - `git fetch origin`, then how far the branch is behind and ahead of `origin/<base>`, and whether the new base commits touch the ticket's files;
+   - conflicts before they happen: `git merge-tree --write-tree origin/<base> HEAD` (or a dry-run merge on a temporary branch when git is too old), listing conflicting files;
+   - the remote branch: whether it exists, and whether it has commits the local branch lacks (someone else pushed, or an earlier push before a rebase, which would need a force-push);
+   - the outgoing diff once more: only this ticket's files, no debug leftovers, temporary tests, `.kb/` files or secrets.
+   If everything is clean, say so in one line and push on the user's go-ahead. Otherwise show what was found and recommend a fix, with `Đề xuất` marked: rebase onto the new base (with the conflicting files and how each would be resolved), merge the base when the repo's convention prefers it, or `--force-with-lease` only after a rebase of a branch nobody else uses. Run only what the user approves; after a rebase or merge, re-run the targeted tests through `kb-run` before pushing. Never use a plain `--force`.
+
+8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes.
+
+9. **Tổng kết**: the last message of the ticket, after the write-back is accepted. First the full dashboard (`reporting.md`) with every step's final status, then only what the user needs to close the ticket, each in a line or a small table:
+   - outcome: what was fixed or built, in one sentence, and the root cause in one line;
+   - the change: files and the commit (hash, subject), the MR state (drafted, pushed, opened, or not yet);
+   - verification: regression test, suite against the baseline, QC cases passed / failed / manual still to run;
+   - decisions that shaped it and deviations from the locked brief, one line each;
+   - lessons and knowledge saved in the write-back, and token usage in one line;
+   - what is left for the user (push, open the MR, run manual QC cases, rebase later), as the closing action.
+   No retelling of the process. Then set `phase: done` in the brief.

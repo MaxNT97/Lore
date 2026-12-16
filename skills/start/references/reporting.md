@@ -28,17 +28,17 @@ Use these names, in this order. Count only steps that apply to the ticket; a ski
 
 - Phase A · Phân tích: Đọc ticket, Hiểu ticket, Phân loại, AI resource, Nhánh, Root cause, Phương án, Kế hoạch, Chốt brief
 - Phase B · Implement: Môi trường & baseline, one line per plan step, Verify, Báo cáo
-- Phase C · Review & QC: Review, Xử lý review, QC viết case, QC chạy, Kết luận, Handoff, Ghi kiến thức
+- Phase C · Review & QC: Review, Xử lý review, QC viết case, QC chạy, Kết luận, Commit, Đồng bộ base, Handoff, MR, Ghi kiến thức, Tổng kết
 
 Loading the kb and the quick code read are internal and not shown as steps. Keep the current position in the brief (`phase`, `step`) and append each finished step to `## Tiến độ`, so the dashboard can be rebuilt after `/compact` or in a new session.
 
 ## Full dashboard
 
-Show it only at start, resume, `lore:status`, and when a phase changes. Inside a fenced block so alignment holds; the current phase is expanded, the others are one line each:
+Show it only at start, resume, `lore:status`, when a phase changes, and in the final summary. Inside a fenced block so alignment holds; the current phase is expanded, the others are one line each:
 
 ```
 PROJ-123 · Search preview snippet trên PC
-Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 4/19
+Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 4/23
 
 Phase A  Phân tích
   ✓ Đọc ticket
