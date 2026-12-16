@@ -36,7 +36,7 @@ domains:
 ## Start of a ticket
 
 1. Pick entries with the tool, not by reading everything:
-   - paths known (from the ticket, a stack trace, or the branch's changes): `node .kb/.kit/bin/kb-pick.mjs <paths...>` or `--changed`
+   - paths known (from the ticket, a stack trace, or the branch's changes): `node .kb/.kit/bin/kb-pick.mjs <paths...>` or `--changed origin/<base>` (base from the ticket brief; without it, `--changed` falls back to `origin/HEAD`, which may be stale)
    - only a domain known: `node .kb/.kit/bin/kb-pick.mjs --domain <name>`
    - nothing known yet: read `.kb/INDEX.md` (one line per entry) and choose by topic/summary.
    kb-pick also refreshes statuses and lists the convention entries.

@@ -34,7 +34,6 @@ Record each that exists under `respect:` with a one-line note on what it governs
 Read only what exists; skip silently what doesn't.
 
 - Commit: `.git/hooks/commit-msg`, `.githooks/`, `.husky/`, `core.hooksPath` (`git config core.hooksPath`), commitlint config (`commitlint.config.*`, `.commitlintrc*`, `package.json` → `commitlint`), `git log --no-merges -n 50 --format=%s`, `git log --merges -n 10 --format=%s`.
-- Branches: `git branch -r --format='%(refname:short)' | head -100`, the default branch (`git symbolic-ref refs/remotes/origin/HEAD`). Infer name patterns (e.g. `feature/ZPC-1234-...`) only if most branches follow them.
 - Code style: `.editorconfig`, `.prettierrc*`, `eslint.config.*`/`.eslintrc*`, `stylelint.config.*`, `tsconfig.json` (strict, paths), `.gitattributes`.
 - Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, `.npmrc`, lockfile type, CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses.
 - Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init. Record the exact commands (one file, the whole suite, typecheck, lint) so later tickets can pass them to `kb-run.mjs` without rediscovering them.
@@ -53,7 +52,6 @@ kit_version: 0.1.0
 profile:
   repo: <name>
   remote: <host/path>
-  default_branch: <branch>
   languages: [..]
   inited_at: <short HEAD sha>
 respect:
@@ -69,6 +67,7 @@ conventions:
   env: conventions/env.md
 addons: []
 people: []   # {name, role, address, self}, asked by kit:ticket at start
+branching: {}   # {prefix: ...}, saved by kit:ticket only when the user chooses to use it for the whole repo
 ticket_sources: {}   # host: method, learned by kit:ticket (mcp:<server> | gh | glab | browser | webfetch)
 domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
 ```
