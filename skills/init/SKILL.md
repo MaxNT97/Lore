@@ -1,7 +1,6 @@
 ---
 name: init
-description: Set up the lore knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run once per repo, or again to refresh conventions.
-disable-model-invocation: true
+description: Set up the lore knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run only when the user explicitly asks for it (/lore init or /lore:init), once per repo or again to refresh conventions.
 ---
 
 # lore:init
@@ -42,7 +41,7 @@ Every rule, harness, skill and hook aimed at AI agents in this repo either helps
 | `conflict` | Contradicts the lore or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
 | `noise` | Unrelated to ticket work (other tools' config, skills for other tasks, local debug files) | Propose ignoring; ask |
 
-**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the lore works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lượt đầu của lore:start hỏi hết mọi thắc mắc"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
+**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the lore works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lore:start cần hỏi đủ câu hỏi ở mỗi bước"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
 
 Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the lore can only tell Claude, each session, which parts the user chose to override.
 
@@ -54,9 +53,10 @@ Read only what exists; skip silently what doesn't.
 
 - Commit: `.git/hooks/commit-msg`, `.githooks/`, `.husky/`, `core.hooksPath` (`git config core.hooksPath`), commitlint config (`commitlint.config.*`, `.commitlintrc*`, `package.json` → `commitlint`), `git log --no-merges -n 50 --format=%s`, `git log --merges -n 10 --format=%s`.
 - Code style: `.editorconfig`, `.prettierrc*`, `eslint.config.*`/`.eslintrc*`, `stylelint.config.*`, `tsconfig.json` (strict, paths), `.gitattributes`.
-- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, `.npmrc`, lockfile type, CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses.
+- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, `.npmrc`, lockfile type, CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses. Then compare with this machine: `node -v` in the session's shell. If it doesn't satisfy the required version, look for an installed one (`~/.nvm/versions/node/`, `fnm list`, `volta list`, `n ls`) and record the exact command that makes the matching version first in PATH for one shell call, e.g. `export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`. Prefer the absolute bin path over `nvm use`, since each shell call starts fresh. If no matching version is installed, record "chưa cài" and tell the user in the report.
 - Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init. Record the exact commands (one file, the whole suite, typecheck, lint) so later tickets can pass them to `kb-run.mjs` without rediscovering them.
 - Profile: repo name, remote URL host/path (`git remote get-url origin`), main languages (by top-level dirs and config), monorepo/submodules (`.gitmodules`).
+- Address: if the user's CLAUDE.md or memory states how Claude addresses the user, record it under `address:`; don't ask during init.
 
 ## 4. Write .kb/
 
@@ -79,6 +79,7 @@ ai_resources:   # decision: follow | learn | partial | ignore
   - {path: .codex/, class: noise, decision: ignore}
 runtime:
   node: <version or "chưa rõ"> # evidence: .nvmrc / engines / CI
+  switch: <command that puts the matching node first in PATH, or "" if the default already matches, or "chưa cài">
   package_manager: <npm|yarn|pnpm|chưa rõ>
 conventions:
   commit: conventions/commit.md
@@ -86,7 +87,8 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
-people: []   # {name, role, address, self}, asked by lore:start at start
+address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
+people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person
 branching: {}   # {prefix: ...}, saved by lore:start only when the user chooses to use it for the whole repo
 ticket_sources: {}   # host: method, learned by lore:start (mcp:<server> | gh | glab | browser | webfetch)
 domains: []   # filled per ticket: - {name: checkout, paths: [src/checkout/]}

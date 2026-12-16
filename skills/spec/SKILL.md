@@ -69,4 +69,4 @@ Standards: clarity over complexity, substance over verbosity, precision over gen
 - Inside lore:start: write to `.kb/.work/<ticket>.spec.md`; the brief links to it, and the lock checkpoint covers it.
 - Standalone: write to `.kb/.work/<slug>.spec.md` unless the user names a place. Specs are not knowledge entries; don't put them in `.kb/domains/`.
 - If `.kb/lore.yaml` doesn't exist, create nothing under `.kb/`: return the spec in the reply, or write it where the user says.
-- End by asking the open questions (at most 3, most decision-changing first) and `Còn mở: N câu hỏi`.
+- End by asking the open questions (at most 3, most decision-changing first) and one plain line saying how many remain open.

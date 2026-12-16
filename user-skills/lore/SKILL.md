@@ -25,7 +25,7 @@ Read the first word of the arguments as the subcommand; the rest are its argumen
 | `reset` | `lore:reset` | `clear` |
 | `kb` | `lore:kb` | |
 
-- Known subcommand: invoke that skill with the Skill tool, passing the remaining arguments, and follow it. Say nothing before it.
+- Known subcommand: invoke that skill with the Skill tool, passing the remaining arguments, and follow it. Say nothing before it. If the Skill tool can't run it (not found or not allowed), don't diagnose or suggest reinstalling: reply in one line that the user should type `/lore:<subcommand> <args>` directly.
 - The skill isn't available (the lore plugin isn't enabled in this repo): say so in one line and give the command to enable it, run in a terminal at the repo root: `claude plugin install lore@lore --scope local` (in the desktop app, the `claude` binary is under `~/Library/Application Support/Claude/claude-code/`). Then a new session is needed.
 - No subcommand, or `help`: reply in Vietnamese with this list, one line each, grouped:
   - Bắt đầu: `/lore init` học repo lần đầu · `/lore ls` các repo đang dùng lore và cấu hình

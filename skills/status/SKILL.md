@@ -24,6 +24,6 @@ First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông ch
 - the current branch differs from the ticket's branch;
 - uncommitted changes;
 - stale knowledge entries;
-- new or changed AI resources (they are raised in the next `lore:start` first round, or now if the user wants).
+- new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants).
 
 Say how to continue: `/lore start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore start <link>`.
