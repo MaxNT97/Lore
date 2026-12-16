@@ -122,6 +122,7 @@ While a ticket is in progress, the developer responds in plain language, for exa
 | | `/lore reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
 | Tickets | `/lore start <ID \| link \| description>` | Handle a ticket through the three phases |
 | | `/lore status [ticket]` | Current phase, open questions, next step |
+| | `/lore debug [ticket \| sample] [--auto]` | Simulate a ticket through the workflow without side effects, with a trace of each step |
 | | `/lore review [branch \| MR]` | Independently review any change. On someone else's branch, Lore only drafts comments and never changes code |
 | | `/lore mr [ticket]` | Draft a merge request following the repository's template |
 | Design | `/lore design <feature>` | Design an architecture from the problem itself, in the style of the repository's reference modules |
@@ -135,7 +136,7 @@ The plugin's namespaced form (`/lore:start`) still works, and the former names (
 
 ## Scope and limitations
 
-- **Version 0.2.6, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.2.7, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.

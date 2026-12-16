@@ -8,7 +8,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese). Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 

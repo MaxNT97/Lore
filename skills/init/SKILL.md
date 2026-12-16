@@ -5,7 +5,7 @@ description: Set up the lore knowledge base (.kb/) for the current repo by learn
 
 # lore:init
 
-Run at the root of the target repo (the session's project dir). Talk to the user in Vietnamese, briefly.
+Run at the root of the target repo (the session's project dir). Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese); before it is set, in the language of the user's CLAUDE.md or memory.
 If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
 
 Hard rules:
@@ -24,6 +24,10 @@ ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
 - If `.kb/lore.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
 - If `.kb/` exists without `lore.yaml` (after `/lore reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `lore.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
+
+## 1b. Chat language — CHECKPOINT
+
+Unless `chat_language` is already set in `.kb/lore.yaml` (re-init), ask first which language lore uses to talk with the user in this repo, through `AskUserQuestion`: recommended option first, taken from the user's CLAUDE.md or memory (e.g. "Tiếng Việt (Đề xuất)", "English"). Save the answer as `chat_language:` in `lore.yaml` (step 4) and use it for every later message of init. Documents follow the same language unless the user says otherwise.
 
 ## 2. AI resources: read, classify, let the user decide
 
@@ -88,6 +92,7 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 addons: []
+chat_language: <answer of step 1b, e.g. vi | en>
 address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
 people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person
 branching: {}   # {prefix: ...}, saved by lore:start only when the user chooses to use it for the whole repo

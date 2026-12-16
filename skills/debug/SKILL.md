@@ -1,0 +1,64 @@
+---
+name: debug
+description: Simulate a ticket through the lore:start workflow without side effects, to see how the flow actually runs - every message, dashboard, question and button, plus a trace of the rules applied and the actions that would run. Use when the user wants to test or preview the lore workflow, e.g. /lore debug PROJ-123 or /lore debug "mô tả ticket" --auto.
+argument-hint: "[ticket link | id | description | sample] [--auto]"
+---
+
+# lore:debug
+
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
+
+Run the `lore:start` workflow exactly as that skill describes, on the given ticket, inside a sandbox. The point is to show the real flow, so follow `lore:start` and `.kb/.lore/refs/reporting.md` as written; never shorten or improve the flow for the simulation. Talk in the repo's chat language (`chat_language` in `.kb/lore.yaml`, default Vietnamese).
+
+## Input
+
+- A link, id or description: read it as gate 0a does. A link is read for real (reading is allowed), but `ticket_sources` is not updated.
+- `sample` or no argument: invent a small, neutral bug ticket from this repo's code: pick a real component found by a quick look, describe a plausible symptom, and say clearly that the ticket is invented.
+- `--auto`: run without waiting (see Modes).
+
+## Sandbox
+
+Everything the workflow would change is simulated, not done:
+
+| Action in lore:start | In debug |
+|---|---|
+| Read code, git history, kb, the ticket | done for real |
+| Explore or review subagents | run for real, read-only |
+| Write the brief, `## Tiến độ`, `## Sai lệch` | written to `.kb/.work/debug/<ticket>.md` only |
+| `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions) | shown as the change that would be made, not written |
+| `git fetch` | done (it changes no branch or file) |
+| `git switch`, `git worktree`, stash, discard, commit, push | not run; shown as the exact command |
+| Code edits and new tests in Phase B | not made; show the planned change per step (file, old logic → new logic, the test that would be written and why it would fail first) |
+| Running tests or builds | not run; show the `kb-run` command that would run |
+| QC execution, MR drafting, kb write-back | QC cases are written for real by the QC subagent; execution, the MR and kb writes are shown as what would happen |
+
+Never touch the working tree outside `.kb/.work/debug/`, never change `.kb/` entries or `lore.yaml`, and never send anything outside the machine.
+
+## Modes
+
+- **Interactive** (default): the user plays the developer. Every checkpoint, transition and question works as in `lore:start`, with the same buttons, and waits for the answer.
+- **Auto** (`--auto`): play the developer yourself by accepting the marked recommendation at every checkpoint and transition, and the stated default for every question. A question that only the developer can answer (content to paste, a fact not in the repo) gets a clearly labeled invented answer. Still print every message the user would see, in order, so the whole flow can be read end to end. Stop early only if the flow is blocked in a way no recommendation covers, and say why.
+
+## Trace
+
+After each message of the workflow, add one block that is not part of the real flow:
+
+```
+[debug] <phase> · <step>
+  luật: <the lore:start rule or gate that produced this message>
+  sẽ chạy: <commands or writes that were simulated, or "không">
+  chờ: <what the real flow waits for here: button, text answer, or nothing>
+```
+
+Keep it to these lines. It shows what the real run would do at this point without hiding the real message above it.
+
+## End
+
+When the flow ends (handoff and write-back simulated) or the user stops it, give a short summary:
+
+- the path taken: steps in order with their final status symbols, as in the full dashboard;
+- how many times the flow waited for the user, and at which steps;
+- the simulated actions that a real run would perform, grouped by kind (git, code, tests, kb);
+- any place where the flow did not follow `lore:start` or `reporting.md` (two steps in one message, a choice without a recommendation, an internal id shown in chat, a transition without asking). This is the main output of a debug run: list each with the step and what was expected.
+
+Offer to delete `.kb/.work/debug/<ticket>.md`; delete only on the user's yes.

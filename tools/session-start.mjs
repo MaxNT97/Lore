@@ -60,6 +60,9 @@ try {
         '. Bring them to the user in the AI resources step of the next lore:start (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
     }
   } catch (e) {}
+  let lang = '';
+  try { const m = fs.readFileSync(path.join(root, '.kb', 'lore.yaml'), 'utf8').match(/^chat_language:\s*([^#\n]+)/m); lang = m ? m[1].trim() : ''; } catch (e) {}
+  if (lang) style = 'Chat language for this repo (chosen by the user at init): ' + lang + '. Use it in every message.\n\n' + style;
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
