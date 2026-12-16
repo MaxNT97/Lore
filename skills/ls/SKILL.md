@@ -26,6 +26,6 @@ Mark the current repo. Say a repo's data is from its last session when it is mor
 
 ## With a repo: its configuration
 
-Show, in short sections: path and remote, lore version and init time, runtime, domains (name, paths, entry count), branch prefix, people count and ticket sources, AI resource decisions with every `ignore`/`partial` and its note, open tickets with phase and branch. End with the next useful command for that repo if something needs attention (`/lore init` to review new AI resources, `/lore learn` or `/lore prune` for stale knowledge, `/lore start <id>` to resume).
+Show, in short sections: path and remote, lore version and init time, runtime, domains (name, paths, entry count), branch prefix, people count and ticket sources, AI resource decisions with every `ignore`/`partial` and its note, open tickets with phase and branch. End with the next useful command for that repo if something needs attention (`/lore:init` to review new AI resources, `/lore:learn` or `/lore:prune` for stale knowledge, `/lore:start <id>` to resume).
 
 This command only reads. It changes no repo, registry entry or setting. A repo whose folder is gone stays listed and marked; say so, without removing it.

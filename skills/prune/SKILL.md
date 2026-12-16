@@ -6,7 +6,7 @@ argument-hint: "[--stale-days N]"
 
 # lore:prune
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 A smaller, better-grouped knowledge base makes `kb-pick` choose better and every ticket load fewer tokens. Every change here is a proposal; nothing moves without the user's approval.
 

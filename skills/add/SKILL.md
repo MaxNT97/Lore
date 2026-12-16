@@ -6,7 +6,7 @@ argument-hint: "<what to remember>"
 
 # lore:add
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 The entry will be read later by someone, or a model, with no context from today. It must make sense on its own.
 

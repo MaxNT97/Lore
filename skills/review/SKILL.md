@@ -6,7 +6,7 @@ argument-hint: "[branch | MR link] [vs <base>]"
 
 # lore:review
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 For a ticket being worked with `lore:start`, its Phase C already does this; use this command for everything else.
 

@@ -6,7 +6,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 # lore:start
 
-Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
 
 Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese). Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket.
 
@@ -38,7 +38,7 @@ The user makes the decisions, including the ones that look obvious. Never settle
 - The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
 - Up to 4 questions in one call, only those of the current step.
 - Transitions: question "<Bước vừa xong> đã hoàn thành. Tiếp theo là <bước kế tiếp>?", options `Approve` (start the next step) and `Làm rõ thêm` (ask the user what to clarify, answer, then ask again). Before the last step (Tổng kết), the first option is `Hoàn thành ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
-- A question that needs free input only (pasting content, a name) is asked in text, not through the tool.
+- **Every decision point has a select with a recommendation, without exception.** This includes each checkpoint's closing question (the "Last line" questions below are the dialog's question text), every intake question, and questions whose real answer is free content. For those, offer options such as the recommended assumption or default marked `(Đề xuất)` and practical alternatives ("Tạo ticket sau", "Bỏ qua, dùng giả định đã nêu", "Tôi sẽ gửi sau"); the user types the actual content (a ticket id, a pasted message) in the free-text field. Never end a decision point with a text-only question.
 - If the tool is not available or fails, ask in text with the same options and recommendation.
 
 Every checkpoint message follows the lore style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.

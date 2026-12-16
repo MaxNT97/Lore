@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, installUserSkill } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -16,9 +16,7 @@ const root = findRoot(start);
 let skillMsg = '';
 if (!syncOnly) {
   try {
-    const r = installUserSkill(pluginRoot);
-    if (r === 'installed') skillMsg = 'lore: đã cài lệnh /lore vào ~/.claude/skills/lore, mở session mới để dùng';
-    else if (r === 'updated') skillMsg = 'lore: đã cập nhật lệnh /lore';
+    if (removeUserSkill() === 'removed') skillMsg = 'lore: đã gỡ lệnh /lore cũ trong ~/.claude/skills; các lệnh giờ dùng dạng /lore:<lệnh>, ví dụ /lore:start';
   } catch (e) {}
 }
 if (!root) {

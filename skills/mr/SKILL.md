@@ -6,7 +6,7 @@ argument-hint: "[ticket id]"
 
 # lore:mr
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 The reader is the human reviewer: they should understand what changed and where to look hardest without opening the ticket.
 

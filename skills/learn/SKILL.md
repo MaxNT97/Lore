@@ -6,7 +6,7 @@ argument-hint: "<domain name | path...>"
 
 # lore:learn
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 The goal is a short, correct picture of the area that the next ticket can load in seconds, not a dump of the code.
 

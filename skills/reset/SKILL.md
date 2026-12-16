@@ -1,6 +1,6 @@
 ---
 name: reset
-description: Clear the lore from this repo so /lore init can run again from scratch, asking the user which parts of the lore's memory to keep. Nothing is deleted - removed parts are moved to .kb/.backup/. Use when the user wants to clear, reset or re-run the lore in a repo.
+description: Clear the lore from this repo so /lore:init can run again from scratch, asking the user which parts of the lore's memory to keep. Nothing is deleted - removed parts are moved to .kb/.backup/. Use when the user wants to clear, reset or re-run the lore in a repo.
 argument-hint: ""
 ---
 
@@ -10,13 +10,13 @@ This touches only `.kb/` (git-excluded). It never touches the repo's code, branc
 
 ## 1. Show what there is
 
-Run `node .kb/.lore/bin/kb-reset.mjs` (no arguments: it only lists). If `.kb/.lore/bin` is missing but `.kb/` exists, run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-reset.mjs"` instead. No `.kb/`: say there is nothing to reset and suggest `/lore init`.
+Run `node .kb/.lore/bin/kb-reset.mjs` (no arguments: it only lists). If `.kb/.lore/bin` is missing but `.kb/` exists, run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-reset.mjs"` instead. No `.kb/`: say there is nothing to reset and suggest `/lore:init`.
 
 Also check `.kb/.work/*.md` for briefs whose `phase` is not `done`.
 
 ## 2. Ask what to keep
 
-One message. First sentence: what clearing does ("Các phần ông không giữ sẽ được chuyển vào `.kb/.backup/<thời điểm>/`, không xoá; sau đó chạy lại /lore init"). Then one table, one row per group, with what it holds in plain words, how much there is, and the suggested default:
+One message. First sentence: what clearing does ("Các phần ông không giữ sẽ được chuyển vào `.kb/.backup/<thời điểm>/`, không xoá; sau đó chạy lại /lore:init"). Then one table, one row per group, with what it holds in plain words, how much there is, and the suggested default:
 
 | Nhóm | Gồm | Đề xuất |
 |---|---|---|
@@ -34,4 +34,4 @@ Show the dry run (`kb-reset.mjs --keep <groups|none>`), then run it with `--appl
 
 ## 4. Re-init
 
-Ask whether to run `/lore init` now. If yes, follow `lore:init`; kept knowledge and config are reused there.
+Ask whether to run `/lore:init` now. If yes, follow `lore:init`; kept knowledge and config are reused there.

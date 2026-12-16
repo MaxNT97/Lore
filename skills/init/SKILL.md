@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up the lore knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run only when the user explicitly asks for it (/lore init or /lore:init), once per repo or again to refresh conventions.
+description: Set up the lore knowledge base (.kb/) for the current repo by learning its conventions from evidence. Run only when the user explicitly asks for it (/lore:init or /lore:init), once per repo or again to refresh conventions.
 ---
 
 # lore:init
@@ -23,7 +23,7 @@ ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
 - If `.kb/lore.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
-- If `.kb/` exists without `lore.yaml` (after `/lore reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `lore.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
+- If `.kb/` exists without `lore.yaml` (after `/lore:reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `lore.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
 
 ## 1b. Chat language — CHECKPOINT
 
@@ -159,4 +159,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore start <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.

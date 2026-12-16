@@ -6,7 +6,7 @@ argument-hint: "[ticket id]"
 
 # lore:status
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
 
 This command only reads. It changes no file, branch or decision.
 
@@ -26,4 +26,4 @@ First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông du
 - stale knowledge entries;
 - new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants).
 
-Say how to continue: `/lore start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore start <link>`.
+Say how to continue: `/lore:start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore:start <link>`.

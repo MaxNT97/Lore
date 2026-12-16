@@ -724,17 +724,14 @@ export function updateRegistry(root, results) {
 
 const LORE_SKILL_MARK = 'Entry point for the lore commands';
 
-export function installUserSkill(pluginRoot) {
-  const src = path.join(pluginRoot, 'user-skills', 'lore', 'SKILL.md');
+export function removeUserSkill() {
   const dir = process.env.LORE_USER_SKILLS_DIR || path.join(os.homedir(), '.claude', 'skills');
-  const dest = path.join(dir, 'lore', 'SKILL.md');
-  let want;
-  try { want = fs.readFileSync(src, 'utf8'); } catch (e) { return 'missing-source'; }
+  const skillDir = path.join(dir, 'lore');
+  const file = path.join(skillDir, 'SKILL.md');
   let have = null;
-  try { have = fs.readFileSync(dest, 'utf8'); } catch (e) {}
-  if (have === want) return 'same';
-  if (have !== null && have.indexOf(LORE_SKILL_MARK) < 0) return 'foreign';
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, want);
-  return have === null ? 'installed' : 'updated';
+  try { have = fs.readFileSync(file, 'utf8'); } catch (e) { return 'none'; }
+  if (have.indexOf(LORE_SKILL_MARK) < 0) return 'foreign';
+  fs.unlinkSync(file);
+  try { fs.rmdirSync(skillDir); } catch (e) {}
+  return 'removed';
 }

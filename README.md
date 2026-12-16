@@ -38,32 +38,33 @@ Each repository has its own knowledge base in `.kb/`. Every knowledge entry reco
 
 | Capability | Mechanism |
 |---|---|
-| Storage and retrieval | Knowledge consists of domain maps, facts, design decisions, conventions and lessons. At the start of a ticket, `kb-pick` selects relevant entries by file path, in order of priority: matching source file, then same directory, then same domain. By default it selects at most 6 entries, so the whole knowledge base is never read. |
+| Storage and retrieval | Knowledge consists of domain maps, facts, design decisions, conventions, lessons and playbooks (reusable techniques such as log tracing or measurement, proposed at the end of tickets). At the start of a ticket, `kb-pick` selects relevant entries by file path, in order of priority: matching source file, then same directory, then same domain. By default it selects at most 6 entries, so the whole knowledge base is never read. |
 | Knowledge lifecycle | Each entry is `fresh`, `stale(n)` or `broken`, computed by comparing the blob SHAs of its sources and the versions of its dependencies with HEAD. A `stale` entry is refreshed by reading the `git diff` of its sources, without re-exploring from scratch. Renamed files are followed automatically. A hook checks the status at the start of every session. |
-| Learning loop | Deviations are recorded as they happen: a rejected root cause, a return to the analysis phase, a serious review finding, a failed QC test. At the end of the ticket, Lore proposes lessons and new facts. They are stored only after the developer approves them. |
-| Maintenance | `/lore learn` proactively learns or refreshes an area of code. `/lore prune` merges domains, merges duplicate facts, and removes broken or unused entries, based on actual usage data. |
+| Learning loop | Deviations are recorded as they happen: a rejected root cause, a return to the analysis phase, a serious review finding, a failed QC test. At the end of the ticket, Lore proposes lessons, new facts and playbooks for the techniques the ticket used. They are stored only after the developer approves them. |
+| Maintenance | `/lore:learn` proactively learns or refreshes an area of code. `/lore:prune` merges domains, merges duplicate facts, and removes broken or unused entries, based on actual usage data. |
 
 ### Workflow Governance
 
 A ticket goes through three phases. Each phase must be approved by the developer before the next one starts. This places the highest-risk decisions (understanding the requirement, the root cause, the approach) before any code is written.
 
 ```
-Phase A  Analysis        read ticket and code → step-by-step approval → root cause → options → plan → developer approves
-Phase B  Implementation  baseline → test first → change in small steps → verify
-Phase C  Evaluation      independent review → independent QC → developer concludes → draft MR
+Phase A  Analysis        intake → read code → step-by-step approval → root cause → options → plan → plan review → developer approves
+Phase B  Implementation  baseline → test first → change in small steps → verify → self-check
+Phase C  Evaluation      independent review → independent QC → developer concludes → commit → MR → write-back → summary
 ```
 
 | Capability | Mechanism |
 |---|---|
-| Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. Open points are settled one step per message (understanding, classification, branch), each question asked in plain language with its evidence, stating whether it blocks the step or which default applies. Ticket classification, root cause, approach and plan all require the developer's confirmation. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
-| Independent review | Review and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. Dev, reviewer and QC act as separate roles: QC writes its test cases only in Phase C, from the expected behavior and before reading the code, so the cases are not shaped by the implementation. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
+| Intake | Before reading code, the agent reports what kind of request the source appears to be and asks the developer to confirm it, then asks for missing information one question at a time. Sources without a tracker ticket, such as a Mantis issue, get a temporary key. |
+| Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. Open points are settled one step per message (understanding, classification, branch), each question asked in plain language with its evidence, stating whether it blocks the step or which default applies. Ticket classification, root cause, approach and plan all require the developer's confirmation, with choices offered as buttons and a marked recommendation; the agent never moves to the next step on its own, and asks whenever something is uncertain. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
+| Independent review | Review happens at three levels: the developer's self-check, a plan review before coding for larger or uncertain tickets, and a code review. Reviews and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. Dev, reviewer and QC act as separate roles: QC writes its test cases only in Phase C, from the expected behavior and before reading the code, so the cases are not shaped by the implementation. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
 | AI configuration control | During initialization, Lore reads all AI configuration in the repository and classifies it into four groups: safety, worth learning, conflicting, and noise. The developer decides how each item is treated. Safety guardrails are always kept. When a configuration changes or a new one appears, Lore asks for a review at the next ticket. |
 
 ### Token Observability
 
 | Capability | Mechanism |
 |---|---|
-| Measurement | After each turn, the `Stop` hook reads the Claude Code transcript, including subagents. Tokens are attributed to a ticket through its branch, and to a phase through timestamps recorded in the brief. `/lore stats` reports tokens by ticket, phase, model and subagent. It also flags signs of waste: large outputs, repeated reads of the same file, oversized context without compaction, and models that do not match the task. |
+| Measurement | After each turn, the `Stop` hook reads the Claude Code transcript, including subagents. Tokens are attributed to a ticket through its branch, and to a phase through timestamps recorded in the brief. `/lore:stats` reports tokens by ticket, phase, model and subagent. It also flags signs of waste: large outputs, repeated reads of the same file, oversized context without compaction, and models that do not match the task. |
 | Optimization | Test, lint and typecheck commands run through `kb-run`. The full log is written to a file; the context receives only a summary and the errors that are new compared with the baseline. Broad code exploration is delegated to a subagent on a low-cost model. Models are assigned by phase and ticket size. |
 
 ## Design principles
@@ -89,7 +90,7 @@ Enable Lore for each repository where it is needed:
 cd <repository> && claude plugin install lore@lore --scope local
 ```
 
-In the first session, Lore installs the `/lore` command into `~/.claude/skills/lore`. The command is available from the next session.
+Commands are the plugin's own commands, in the form `/lore:<command>`, and are available as soon as the plugin is enabled.
 
 Update to a new version:
 
@@ -108,40 +109,38 @@ If you use the Claude desktop app and the terminal has no `claude` command, call
 Initialize Lore for the repository, then start a ticket:
 
 ```
-/lore init            survey the repository: conventions, tests, AI configuration, domains
-/lore start PROJ-123  take a ticket by ID or link; run again to resume an open ticket
-/lore status          current state and next step
+/lore:init            survey the repository: conventions, tests, AI configuration, domains
+/lore:start PROJ-123  take a ticket by ID or link; run again to resume an open ticket
+/lore:status          current state and next step
 ```
 
-While a ticket is in progress, the developer responds in plain language, for example `1: a, 2: ok`, "chọn 2" (option 2), "chốt" (approve), "commit". Type `/lore` to list all commands.
+While a ticket is in progress, the developer responds in plain language, for example `1: a, 2: ok`, "chọn 2" (option 2), "chốt" (approve), "commit". Type `/lore:` to see the command list.
 
 | Group | Command | Purpose |
 |---|---|---|
-| Setup | `/lore init` | Survey the repository and create the knowledge base |
-| | `/lore ls [repo]` | List repositories using Lore, with each one's configuration |
-| | `/lore reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
-| Tickets | `/lore start <ID \| link \| description>` | Handle a ticket through the three phases |
-| | `/lore status [ticket]` | Current phase, open questions, next step |
-| | `/lore debug [ticket \| sample] [--auto]` | Simulate a ticket through the workflow without side effects, with a trace of each step |
-| | `/lore review [branch \| MR]` | Independently review any change. On someone else's branch, Lore only drafts comments and never changes code |
-| | `/lore mr [ticket]` | Draft a merge request following the repository's template |
-| Design | `/lore design <feature>` | Design an architecture from the problem itself, in the style of the repository's reference modules |
-| | `/lore spec <ticket> [qc \| po]` | Write or refine a spec for a given audience |
-| Knowledge | `/lore add "<content>"` | Record a fact, decision or lesson |
-| | `/lore learn <domain \| directory>` | Learn or refresh knowledge about an area of code |
-| | `/lore prune` | Optimize the structure of the knowledge base |
-| | `/lore stats [ticket]` | Report token consumption |
-
-The plugin's namespaced form (`/lore:start`) still works, and the former names (`ticket`, `tidy`, `clear`, `remember`, `usage`) are still accepted.
+| Setup | `/lore:init` | Survey the repository and create the knowledge base |
+| | `/lore:ls [repo]` | List repositories using Lore, with each one's configuration |
+| | `/lore:reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
+| Tickets | `/lore:start <ID \| link \| description>` | Handle a ticket through the three phases |
+| | `/lore:status [ticket]` | Current phase, open questions, next step |
+| | `/lore:debug [ticket \| sample] [--auto]` | Simulate a ticket through the workflow without side effects, with a trace of each step |
+| | `/lore:review [branch \| MR]` | Independently review any change. On someone else's branch, Lore only drafts comments and never changes code |
+| | `/lore:mr [ticket]` | Draft a merge request following the repository's template |
+| Design | `/lore:design <feature>` | Design an architecture from the problem itself, in the style of the repository's reference modules |
+| | `/lore:spec <ticket> [qc \| po]` | Write or refine a spec for a given audience |
+| Knowledge | `/lore:add "<content>"` | Record a fact, decision or lesson |
+| | `/lore:learn <domain \| directory>` | Learn or refresh knowledge about an area of code |
+| | `/lore:prune` | Optimize the structure of the knowledge base |
+| | `/lore:stats [ticket]` | Report token consumption |
 
 ## Scope and limitations
 
-- **Version 0.3.2, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.4.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
 - **Role of automated review:** Lore's review and QC are a first-pass filter. They do not replace human reviewers and QC.
-- **Language:** Lore converses with the developer and writes its working documents in Vietnamese.
+- **Language:** Lore converses in the chat language chosen per repository at `/lore:init` (Vietnamese by default); its reports follow a professional document register.
 
 ## Further documentation
 

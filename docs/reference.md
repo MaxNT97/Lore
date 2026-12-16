@@ -8,26 +8,26 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
 
 | Command | Behavior |
 |---|---|
-| `/lore init` | First asks which language Lore uses to talk with the developer in this repository and stores it as `chat_language` in `lore.yaml`; the SessionStart hook applies it to every later session. Reads the existing agent configuration (read-only) and collects evidence about commits, code, tests and environment. It then creates `.kb/lore.yaml`, `.kb/INDEX.md` and `.kb/conventions/*.md`, adds `/.kb` to `.git/info/exclude`, and copies the tools into `.kb/.lore/`. In a git worktree, `.kb` is a symlink to the main checkout's `.kb`. |
-| `/lore start <ticket>` | Runs the ticket workflow described below. Running it again with the same ticket resumes from the brief. |
-| `/lore status [ticket]` | Reports where an open ticket stands: phase, branch, open questions and next step, plus the number of outdated knowledge entries and changed AI resources. Read-only. |
-| `/lore debug [ticket \| sample] [--auto]` | Simulates a ticket through the `/lore start` workflow in a sandbox, to show how the flow runs in practice. Reading the ticket, the code and the knowledge base, and read-only subagents, run for real; branch changes, code edits, test runs, configuration changes and knowledge writes are shown as the actions that would run. Each message is followed by a short trace (the rule applied, the simulated actions, what the flow waits for). Interactive by default; `--auto` accepts every recommendation and runs to the end. The run ends with the path taken and every place where the flow departed from the workflow rules. The simulated brief is kept in `.kb/.work/debug/`. |
-| `/lore review [branch \| MR link] [vs <base>]` | Independently reviews a change made outside `/lore start`, including a colleague's branch or MR. On someone else's branch, Lore changes nothing and only drafts comments for the developer to post. |
-| `/lore mr [ticket]` | Drafts the MR title and description from the brief and the diff, following the repository's MR template and commit convention. It pushes or creates the MR only when asked. |
-| `/lore design <feature>` | Designs an architecture from the problem itself (see [Architecture design](#architecture-design)). |
-| `/lore spec [audience]` | Writes or refines a spec (see [Specs](#specs)). |
-| `/lore add <content>` | Records a fact, decision or lesson in `.kb` immediately, tied to its source files, without waiting for the end of a ticket. |
-| `/lore learn <domain \| path>` | Learns or refreshes an area of code: rechecks outdated entries, explores the code with a subagent, then proposes a domain map and a few facts. Nothing is written until the developer approves. |
-| `/lore prune` | Restructures the knowledge base: merges domains that are used together, merges duplicate facts, fixes or removes broken entries, and removes unused ones. Proposals are based on `kb-prune.mjs` data and applied only after approval. `kb-pick` logs which entries are loaded, so unused entries become visible after a few weeks. |
-| `/lore stats [ticket]` | Summarizes a ticket's tokens by phase, model and subagent, and points out the one or two largest costs with a cheaper alternative. Gate 8 runs it at the end of every ticket. |
-| `/lore reset` | Removes Lore from the repository so that `/lore init` can start over. The developer chooses which groups to keep: knowledge, conventions, configuration, ticket briefs, logs. Nothing is deleted: groups not kept are moved to `.kb/.backup/<timestamp>/` and can be moved back. |
-| `/lore ls [repo]` | Lists every repository using Lore with its configuration and state: initialized or not, knowledge (and how much is outdated), domains, open tickets, AI resource decisions, branch prefix. With a repository name, shows details. The list is maintained by the SessionStart hook in `~/.claude/lore/registry.json`. |
-| `/lore kb` | Loads knowledge at the start of a ticket and proposes one to three facts at the end. Used internally by `/lore start`. |
+| `/lore:init` | First asks which language Lore uses to talk with the developer in this repository and stores it as `chat_language` in `lore.yaml`; the SessionStart hook applies it to every later session. Reads the existing agent configuration (read-only) and collects evidence about commits, code, tests and environment. It then creates `.kb/lore.yaml`, `.kb/INDEX.md` and `.kb/conventions/*.md`, adds `/.kb` to `.git/info/exclude`, and copies the tools into `.kb/.lore/`. In a git worktree, `.kb` is a symlink to the main checkout's `.kb`. |
+| `/lore:start <ticket>` | Runs the ticket workflow described below. Running it again with the same ticket resumes from the brief. |
+| `/lore:status [ticket]` | Reports where an open ticket stands: phase, branch, open questions and next step, plus the number of outdated knowledge entries and changed AI resources. Read-only. |
+| `/lore:debug [ticket \| sample] [--auto]` | Simulates a ticket through the `/lore:start` workflow in a sandbox, to show how the flow runs in practice. Reading the ticket, the code and the knowledge base, and read-only subagents, run for real; branch changes, code edits, test runs, configuration changes and knowledge writes are shown as the actions that would run. Each message is followed by a short trace (the rule applied, the simulated actions, what the flow waits for). Interactive by default; `--auto` accepts every recommendation and runs to the end. The run ends with the path taken and every place where the flow departed from the workflow rules. The simulated brief is kept in `.kb/.work/debug/`. |
+| `/lore:review [branch \| MR link] [vs <base>]` | Independently reviews a change made outside `/lore:start`, including a colleague's branch or MR. On someone else's branch, Lore changes nothing and only drafts comments for the developer to post. |
+| `/lore:mr [ticket]` | Drafts the MR title and description from the brief and the diff, following the repository's MR template and commit convention. It pushes or creates the MR only when asked. |
+| `/lore:design <feature>` | Designs an architecture from the problem itself (see [Architecture design](#architecture-design)). |
+| `/lore:spec [audience]` | Writes or refines a spec (see [Specs](#specs)). |
+| `/lore:add <content>` | Records a fact, decision or lesson in `.kb` immediately, tied to its source files, without waiting for the end of a ticket. |
+| `/lore:learn <domain \| path>` | Learns or refreshes an area of code: rechecks outdated entries, explores the code with a subagent, then proposes a domain map and a few facts. Nothing is written until the developer approves. |
+| `/lore:prune` | Restructures the knowledge base: merges domains that are used together, merges duplicate facts, fixes or removes broken entries, and removes unused ones. Proposals are based on `kb-prune.mjs` data and applied only after approval. `kb-pick` logs which entries are loaded, so unused entries become visible after a few weeks. |
+| `/lore:stats [ticket]` | Summarizes a ticket's tokens by phase, model and subagent, and points out the one or two largest costs with a cheaper alternative. Gate 8 runs it at the end of every ticket. |
+| `/lore:reset` | Removes Lore from the repository so that `/lore:init` can start over. The developer chooses which groups to keep: knowledge, conventions, configuration, ticket briefs, logs. Nothing is deleted: groups not kept are moved to `.kb/.backup/<timestamp>/` and can be moved back. |
+| `/lore:ls [repo]` | Lists every repository using Lore with its configuration and state: initialized or not, knowledge (and how much is outdated), domains, open tickets, AI resource decisions, branch prefix. With a repository name, shows details. The list is maintained by the SessionStart hook in `~/.claude/lore/registry.json`. |
+| `/lore:kb` | Loads knowledge at the start of a ticket and proposes one to three facts at the end. Used internally by `/lore:start`. |
 
 ## Ticket workflow
 
 ```
-/lore start <link | ticket ID | description>
+/lore:start <link | ticket ID | description>
   0a  read the ticket from its link → "## Ticket" section of the brief
   0   load knowledge (kb-pick)
   1   quick code reading, guided by the ticket type
@@ -62,7 +62,7 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
 
 Reading stops once Lore can state what the system does today and where the change will go.
 
-**One step at a time.** After reading on its own, Lore settles the open points in a fixed sequence, one step per message: understanding of the ticket, classification, changed AI resources (only when there are any), and the branch. Each message opens with `Bước n/total`, contains only the questions of that step, marks one recommendation for every choice and a default for every question, and waits for an answer before the next step begins. Choices and approvals are offered as buttons through Claude Code's `AskUserQuestion` dialog, with the recommended option first and marked "(Đề xuất)"; the developer can click an option or type a free answer, and transitions offer `Approve` or `Làm rõ thêm`; the transition into the final summary offers `Hoàn thành ticket` instead of `Approve`. Lore never moves to the next step, gate or phase by itself: after each one is settled, it asks whether to continue or whether the developer needs something clarified first, and waits; this applies to every transition, including between Phase B steps and between phases. Each step is a hard gate: the next one does not start while a choice is pending or a blocking question is unanswered. If an answer leaves the step incomplete, or the developer asks for later work early, Lore restates what is still missing and asks again; every message ends with the step currently blocking and what it needs. The current step is recorded in the brief, so a resumed session continues from it. The analysis gates that follow (root cause, options, plan) are separate checkpoints as well, for every ticket size. Phase A does not modify the working tree outside `.kb/`, apart from the branch switch; a probe that must run inside the source tree is created only with the developer's consent and removed before its result is presented.
+**One step at a time.** After reading on its own, Lore settles the open points in a fixed sequence, one step per message: understanding of the ticket, classification, changed AI resources (only when there are any), and the branch. Each message opens with `Bước n/total`, contains only the questions of that step, marks one recommendation for every choice and a default for every question, and waits for an answer before the next step begins. Every decision point, including intake questions and questions whose answer is free content, is offered as a select through Claude Code's `AskUserQuestion` dialog, with the recommended option first and marked "(Đề xuất)"; the developer can click an option or type a free answer, and transitions offer `Approve` or `Làm rõ thêm`; the transition into the final summary offers `Hoàn thành ticket` instead of `Approve`. Lore never moves to the next step, gate or phase by itself: after each one is settled, it asks whether to continue or whether the developer needs something clarified first, and waits; this applies to every transition, including between Phase B steps and between phases. Each step is a hard gate: the next one does not start while a choice is pending or a blocking question is unanswered. If an answer leaves the step incomplete, or the developer asks for later work early, Lore restates what is still missing and asks again; every message ends with the step currently blocking and what it needs. The current step is recorded in the brief, so a resumed session continues from it. The analysis gates that follow (root cause, options, plan) are separate checkpoints as well, for every ticket size. Phase A does not modify the working tree outside `.kb/`, apart from the branch switch; a probe that must run inside the source tree is created only with the developer's consent and removed before its result is presented.
 
 **Decisions stay with the developer**, including those that look obvious. A generic go-ahead such as "ok" accepts exactly the marked recommendation; without a marked recommendation, Lore asks which option is meant.
 
@@ -108,7 +108,7 @@ The evaluator is never the author, and the criteria are fixed before code is wri
 - **Conclusion.** A table of findings and test results; the developer decides whether the change is ready for human review.
 - **Commit**: after the verdict, Lore proposes the files and a commit message in the repository's convention and commits only on approval, without bypassing hooks.
 - **Sync with the base**: Lore checks how far the branch is behind its base and whether the new base commits touch the ticket's files, recommends rebase, merge or no action, and re-runs the targeted tests after any update. It never force-pushes without an explicit instruction.
-- **MR**: Lore drafts the MR from the handoff with `/lore mr`; pushing and creating the MR happen only when the developer asks. Before every push, Lore checks again: distance from the base, predicted conflicts, the state of the remote branch, and the outgoing diff. When a rebase, merge or force-push with lease is needed, it recommends one with the conflicting files and their resolution, runs only what the developer approves, and re-runs the targeted tests before pushing.
+- **MR**: Lore drafts the MR from the handoff with `/lore:mr`; pushing and creating the MR happen only when the developer asks. Before every push, Lore checks again: distance from the base, predicted conflicts, the state of the remote branch, and the outgoing diff. When a rebase, merge or force-push with lease is needed, it recommends one with the conflicting files and their resolution, runs only what the developer approves, and re-runs the targeted tests before pushing.
 - **Summary**: the last message of a ticket is a report readable without the ticket or the code, written in the professional document register: the final dashboard; outcome and ticket type; the problem and why it mattered; for a bug, the cause and its mechanism in system terms; the mechanisms that changed (old rule → new rule); a before/after table of behavior, mechanism and test coverage; the scope of impact; verification; decisions; handoff state; and what remains for the developer. It contains no file paths, line numbers or code.
 - **Handoff** (`.kb/.work/<ticket>.handoff.md`): an MR description for the reviewer and test notes for QC, each written for its reader. All findings and QC results are stored in `.kb/.work/<ticket>.review.md`.
 
@@ -117,13 +117,13 @@ The evaluator is never the author, and the criteria are fixed before code is wri
 Lore reports ticket progress as a compact workflow dashboard rather than narrative text. The standard is defined in `skills/start/references/reporting.md`.
 
 - **Status symbols** are used consistently: `✓` completed, `◉` in progress, `◇` awaiting approval, `○` pending, `✕` failed, `!` blocked, `↻` stale, `–` skipped.
-- **Full dashboard**: ticket, current phase and step, a progress bar with the count of finished steps, the step tree of the current phase, and what is awaited next. It is shown only at start, on resume, in `/lore status` and when the phase changes. Progress is counted from the brief, never estimated.
+- **Full dashboard**: ticket, current phase and step, a progress bar with the count of finished steps, the step tree of the current phase, and what is awaited next. It is shown only at start, on resume, in `/lore:status` and when the phase changes. Progress is counted from the brief, never estimated.
 - **Step report**: between steps, only what changed, using the fields that carry value for that step (objective, findings, evidence, result, risks and blockers, recommendation, next step).
 - **Approval gate**: the decision needed, the options with their trade-offs, the recommendation with its reasons and the action expected, followed by the choice dialog.
 
 ### Specs
 
-`/lore spec`, or `/lore start` when the developer agrees, writes or refines a spec for Dev, QC, PO or Manager. It keeps Problem, Objective, Requirement, Constraint, Solution and Implementation separate; labels each statement as agreed, assumption or proposal; includes only the sections the problem needs; assigns IDs to requirements (`R1…`) and acceptance criteria (`AC1…`); and self-checks before returning. Specs are stored in `.kb/.work/<ticket>.spec.md`. The `AC` IDs carry into Phase B: each test names the criterion it covers, and the report has one line per criterion.
+`/lore:spec`, or `/lore:start` when the developer agrees, writes or refines a spec for Dev, QC, PO or Manager. It keeps Problem, Objective, Requirement, Constraint, Solution and Implementation separate; labels each statement as agreed, assumption or proposal; includes only the sections the problem needs; assigns IDs to requirements (`R1…`) and acceptance criteria (`AC1…`); and self-checks before returning. Specs are stored in `.kb/.work/<ticket>.spec.md`. The `AC` IDs carry into Phase B: each test names the criterion it covers, and the report has one line per criterion.
 
 ### Model allocation
 
@@ -141,16 +141,16 @@ Lore passes the model to each subagent. The main session's model is changed by t
 
 ### Layout and loading
 
-The knowledge base lives in `.kb/` and contains conventions, domain maps, facts, decisions, lessons and architecture exemplars. Domains are declared in `.kb/lore.yaml`:
+The knowledge base lives in `.kb/` and contains conventions, domain maps, facts, decisions, lessons, playbooks (`.kb/playbooks/`) and architecture exemplars. Domains are declared in `.kb/lore.yaml`:
 
 ```yaml
 domains:
   - {name: checkout, paths: [src/checkout/, src/payment/]}
 ```
 
-`kb-pick` selects entries by file path instead of reading the whole index. The priority is an exact source match, then the same directory, then the domain. By default it returns at most six entries plus the list of conventions.
+`kb-pick` selects entries by file path instead of reading the whole index. The priority is an exact source match, then the same directory, then the domain. By default it returns at most six entries plus the lists of conventions and playbooks.
 
-At the start of each session in an initialized repository, the SessionStart hook recopies `.kb/.lore/` if the plugin has changed, runs `kb-check`, and reports the number of outdated entries when there are any.
+At the start of each session in an initialized repository, the SessionStart hook recopies `.kb/.lore/` if the plugin has changed, runs `kb-check`, reports the number of outdated entries when there are any, and injects the repository's chat language, the developer's AI configuration decisions and the Lore style into the session. On its first run after the update to the `/lore:<command>` form, it also removes the former `/lore` dispatcher from `~/.claude/skills/lore`, but only when that file is Lore's own.
 
 ### Entry format
 
@@ -210,7 +210,7 @@ Lore stores a content fingerprint for each resource. When the repository gains a
 
 After each turn, Lore's `Stop` hook reads the Claude Code transcript, including subagents, and writes a token summary to `.kb/.lore/usage/<session>.json`. The hook works even where a guardrail blocks Claude from reading files outside the repository, because guardrails do not apply to hooks. Tokens are attributed to a ticket through the git branch recorded in the brief, and split by phase through `phase_log`, the phase transition times Lore records in the brief.
 
-`/lore stats` reports how many tokens a ticket used, in which phase, on which model, and in the main session or subagents. It flags waste: oversized tool outputs, repeated reads of the same file, large context without compaction, and opus used for Phase B of a small ticket. Figures are in tokens only; `/cost` shows the cost of the current session. The transcript format is not an official API and may change between Claude Code versions.
+`/lore:stats` reports how many tokens a ticket used, in which phase, on which model, and in the main session or subagents. It flags waste: oversized tool outputs, repeated reads of the same file, large context without compaction, and opus used for Phase B of a small ticket. Figures are in tokens only; `/cost` shows the cost of the current session. The transcript format is not an official API and may change between Claude Code versions.
 
 Token use is reduced by design:
 
@@ -221,7 +221,7 @@ Token use is reduced by design:
 
 ## Architecture design
 
-`/lore design` is used to design a new module or system, and is called automatically at gate 3 for `M` and `L` feature tickets. Lore does not apply a fixed architecture:
+`/lore:design` is used to design a new module or system, and is called automatically at gate 3 for `M` and `L` feature tickets. Lore does not apply a fixed architecture:
 
 ```
 Requirement → answer the six design questions for this feature
@@ -238,11 +238,11 @@ The six questions are:
 - How do we know it works correctly in production?
 - How is it rolled out safely?
 
-Exemplars are reference modules of the repository, stored in `.kb/architecture/arch-<name>.md`. They have sources and become stale when the module changes. Exemplars are added only with the developer's approval, either during `/lore init` (the developer names the reference modules) or at the end of a feature ticket.
+Exemplars are reference modules of the repository, stored in `.kb/architecture/arch-<name>.md`. They have sources and become stale when the module changes. Exemplars are added only with the developer's approval, either during `/lore:init` (the developer names the reference modules) or at the end of a feature ticket.
 
 ## Output style
 
-`style.md` holds Lore's writing rules. For conversation, the rules are: conclusion first, facts separated from assumptions, and the form (table, example or diagram) chosen by content. For documents, they require a professional technical register and a clear structure. The SessionStart hook loads this file into context in initialized repositories only (about 300 tokens, cached). To change how Lore writes, edit this file. It also contains the git rule that commits, PRs and MRs never credit Claude as author or co-author.
+`style.md` holds Lore's writing rules. For conversation: conclusion first, facts separated from assumptions, the form (table, example or diagram) chosen by content, the repository's chat language, no exclamations or softening particles, no internal ids or labels in chat, choices offered as buttons with a marked recommendation, and a question whenever something is uncertain. For documents and every report (step reports, approval gates, status, review and QC results, summaries): a professional technical register, concepts before details, and system-level explanations with code locations only as evidence. Progress reports follow `skills/start/references/reporting.md`. The SessionStart hook loads `style.md` into context in initialized repositories (about 1,400 tokens, cached); `init`, `ls` and `stats` read it themselves when it was not loaded. To change how Lore writes, edit this file. It also contains the git rule that commits, PRs and MRs never credit Claude as author or co-author.
 
 ## Manual tools
 
@@ -268,4 +268,4 @@ claude plugin uninstall lore@lore --scope local
 rm -rf .kb
 ```
 
-Then remove the `/.kb` line from `.git/info/exclude`. To keep the knowledge, uninstall the plugin and leave `.kb/` in place. To start over without uninstalling, use `/lore reset`.
+Then remove the `/.kb` line from `.git/info/exclude`. To keep the knowledge, uninstall the plugin and leave `.kb/` in place. To start over without uninstalling, use `/lore:reset`.

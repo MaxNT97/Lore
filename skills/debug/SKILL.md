@@ -1,12 +1,12 @@
 ---
 name: debug
-description: Simulate a ticket through the lore:start workflow without side effects, to see how the flow actually runs - every message, dashboard, question and button, plus a trace of the rules applied and the actions that would run. Use when the user wants to test or preview the lore workflow, e.g. /lore debug PROJ-123 or /lore debug "mô tả ticket" --auto.
+description: Simulate a ticket through the lore:start workflow without side effects, to see how the flow actually runs - every message, dashboard, question and button, plus a trace of the rules applied and the actions that would run. Use when the user wants to test or preview the lore workflow, e.g. /lore:debug PROJ-123 or /lore:debug "mô tả ticket" --auto.
 argument-hint: "[ticket link | id | description | sample] [--auto]"
 ---
 
 # lore:debug
 
-Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
 
 Run the `lore:start` workflow exactly as that skill describes, on the given ticket, inside a sandbox. The point is to show the real flow, so follow `lore:start` and `.kb/.lore/refs/reporting.md` as written; never shorten or improve the flow for the simulation. Talk in the repo's chat language (`chat_language` in `.kb/lore.yaml`, default Vietnamese).
 
