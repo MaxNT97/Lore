@@ -27,7 +27,7 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 
 Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted.
 
-- Phase A · Phân tích: Đọc ticket, Hiểu ticket, Phân loại, AI resource, Nhánh, Root cause, Phương án, Kế hoạch, Review plan, Chốt brief
+- Phase A · Phân tích: Đọc nguồn, Nhận diện yêu cầu, Bổ sung thông tin, Hiểu ticket, Phân loại, AI resource, Nhánh, Root cause, Phương án, Kế hoạch, Review plan, Chốt brief
 - Phase B · Implement: Môi trường & baseline, one line per plan step, Verify, Tự kiểm, Báo cáo
 - Phase C · Review & QC: Review, Xử lý review, QC viết case, QC chạy, Kết luận, Commit, Đồng bộ base, Handoff, MR, Ghi kiến thức, Tổng kết
 
@@ -39,10 +39,12 @@ Show it only at start, resume, `lore:status`, when a phase changes, and in the f
 
 ```
 PROJ-123 · Search preview snippet trên PC
-Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 4/25
+Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 6/27
 
 Phase A  Phân tích
-  ✓ Đọc ticket
+  ✓ Đọc nguồn
+  ✓ Nhận diện yêu cầu   bug
+  ✓ Bổ sung thông tin
   ✓ Hiểu ticket
   ✓ Phân loại          bug · S
   – AI resource        không có thay đổi
