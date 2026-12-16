@@ -1,8 +1,8 @@
 # Lore
 
-Lore is a Claude Code plugin that makes AI-assisted software development more effective and consistent on large, long-lived repositories.
+Lore is an AI engineering framework for Claude Code. It defines how an AI agent accumulates and maintains knowledge of a codebase, how engineering work moves from a ticket to a reviewed change under the developer's control, and how the cost of that work is measured. It is designed for large, long-lived repositories and is delivered as a Claude Code plugin.
 
-Lore organizes its capabilities into three groups:
+The framework is built on three pillars:
 
 - **Knowledge Management**: accumulates knowledge about the codebase across tickets and sessions, verifies whether that knowledge still holds, and captures lessons after each ticket.
 - **Workflow Governance**: standardizes how tickets are handled, so that the developer approves every key decision and results are evaluated independently of their author.

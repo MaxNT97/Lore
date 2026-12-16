@@ -7,7 +7,7 @@
     {
       "name": "lore",
       "source": "./",
-      "description": "Ticket workflow and per-repo knowledge base (lore) with git-blob staleness tracking"
+      "description": "AI engineering framework for Claude Code: codebase knowledge with git-based staleness tracking, a governed ticket workflow, and token observability"
     }
   ]
 }

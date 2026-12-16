@@ -1,6 +1,6 @@
 # Lore reference
 
-This document describes Lore in detail: each command, the ticket workflow, the knowledge base, the handling of repository AI configuration, token measurement and the supporting tools. For an overview, installation and quick start, see the [README](../README.md).
+This document describes the Lore framework in detail: each command, the ticket workflow, the knowledge base, the handling of repository AI configuration, token measurement and the supporting tools. For an overview, installation and quick start, see the [README](../README.md).
 
 ## Commands
 
