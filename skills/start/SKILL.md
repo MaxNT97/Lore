@@ -8,7 +8,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Say which phase and gate you are at.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user in Vietnamese, briefly. Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 
@@ -111,7 +111,7 @@ Do everything you can on your own first (gates 0a, 0 and 1), then settle the ope
 → 2 root cause → 3 options → 3b plan → lock
 ```
 
-Open each step's message with `Bước <n>/<total>: <tên bước>`, counting only the steps this ticket has, and end it with the question for that step only.
+Each step's message follows the step report or approval-gate form of `reporting.md` and ends with the question for that step only.
 
 **A step is a hard gate.** The next step (or gate) starts only when the current one is done: its choice is made or its recommendation accepted, and every `[chặn]` question in it is answered. Record progress in the brief frontmatter as `step: <n> <tên bước>` with the decisions so far, so a resumed session continues from the same step.
 - If the user's answer leaves the step unfinished (a blocking question skipped, a choice not made, an answer that doesn't fit the options), don't move on. Reply with what was settled, then restate what is still missing in this step, with the same recommendation, and ask again.
@@ -295,19 +295,19 @@ Then suggest `/compact`, and the model for Phase B per the table ("Ticket M: nê
 
 ### Recap after every step
 
-After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), always end with a recap before moving on:
+After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), give a step report (`reporting.md`); its **Kết quả** field for a code step is this table:
 
 ```
-Đã làm: <one sentence, the step and its result>
 | | Trước | Sau |
 |---|---|---|
 | Hành vi | <what the user/test saw before> | <what it does now> |
 | Code | <file:line — old logic, one line> | <new logic, one line> |
 | Test | <baseline: pass/fail counts or the failing test> | <now> |
-Tiếp theo sẽ đến phần <next step>, hoặc ông cần tôi làm rõ thêm vấn đề gì không?
 ```
 
-Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append the same line ("<gate>: <Đã làm> — <Trước> → <Sau>") to a `## Tiến độ` section of `.kb/.work/<ticket>.md`, so the history survives `/compact`.
+Then the transition question (buttons), as under Checkpoints.
+
+Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append one line ("<step>: <result> — <Trước> → <Sau>") to `## Tiến độ` in `.kb/.work/<ticket>.md`, so the history survives `/compact`. Steps of Phase A and C are appended there too, one line each, as they finish.
 
 ### Working rules
 

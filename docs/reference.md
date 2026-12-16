@@ -97,6 +97,15 @@ The evaluator is never the author, and the criteria are fixed before code is wri
 - **Conclusion.** A table of findings and test results; the developer decides whether the change is ready for human review.
 - **Handoff** (`.kb/.work/<ticket>.handoff.md`): an MR description for the reviewer and test notes for QC, each written for its reader. All findings and QC results are stored in `.kb/.work/<ticket>.review.md`.
 
+### Progress reporting
+
+Lore reports ticket progress as a compact workflow dashboard rather than narrative text. The standard is defined in `skills/start/references/reporting.md`.
+
+- **Status symbols** are used consistently: `✓` completed, `◉` in progress, `◇` awaiting approval, `○` pending, `✕` failed, `!` blocked, `↻` stale, `–` skipped.
+- **Full dashboard**: ticket, current phase and step, a progress bar with the count of finished steps, the step tree of the current phase, and what is awaited next. It is shown only at start, on resume, in `/lore status` and when the phase changes. Progress is counted from the brief, never estimated.
+- **Step report**: between steps, only what changed, using the fields that carry value for that step (objective, findings, evidence, result, risks and blockers, recommendation, next step).
+- **Approval gate**: the decision needed, the options with their trade-offs, the recommendation with its reasons and the action expected, followed by the choice dialog.
+
 ### Specs
 
 `/lore spec`, or `/lore start` when the developer agrees, writes or refines a spec for Dev, QC, PO or Manager. It keeps Problem, Objective, Requirement, Constraint, Solution and Implementation separate; labels each statement as agreed, assumption or proposal; includes only the sections the problem needs; assigns IDs to requirements (`R1…`) and acceptance criteria (`AC1…`); and self-checks before returning. Specs are stored in `.kb/.work/<ticket>.spec.md`. The `AC` IDs carry into Phase B: each test names the criterion it covers, and the report has one line per criterion.
