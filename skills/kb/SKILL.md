@@ -17,7 +17,7 @@ Entry format (`.kb/**/*.md`, except `INDEX.md` and `.lore/`):
 id: kebab-id
 topic: test
 summary: one line, with the domain's keywords
-tickets: [ZPC-2062]
+tickets: [PROJ-101]
 verified_at: <short sha>
 sources:
   - {path: jest.config.js, blob: <sha>}
@@ -30,7 +30,7 @@ Domains are mapped to path prefixes in `.kb/lore.yaml`:
 
 ```yaml
 domains:
-  - {name: rtf-input, paths: [src/zcinput/, pc/rtf/]}
+  - {name: checkout, paths: [src/checkout/, src/payment/]}
 ```
 
 ## Start of a ticket
@@ -59,7 +59,7 @@ Entries are read later by someone (or a model) with no context from this ticket.
    id: decision-<short-slug>
    topic: decision
    summary: <area>: chose <option> over <others> because <deciding criterion>
-   tickets: [ZPC-xxxx]
+   tickets: [PROJ-xxx]
    sources:
      - {path: <files the chosen option changed or relies on>, blob: }
    ---
@@ -89,7 +89,7 @@ Entries are read later by someone (or a model) with no context from this ticket.
 5. **Retro** (if `.kb/.work/<ticket>.md` has lines under `## Sai lệch`, or the token review found a clear waste pattern): propose at most 2 lessons. Each lesson has three parts:
    - **Chuyện gì xảy ra**: from the logged facts;
    - **Vì sao sai**: the cause of the mistake itself (what was skipped, assumed or misread), not a general "chưa cẩn thận";
-   - **Quy tắc kiểm tra**: a concrete check to do next time, with its trigger ("bug caret trong zcinput → kiểm `selectable` của node trước khi nghi async").
+   - **Quy tắc kiểm tra**: a concrete check to do next time, with its trigger ("bug caret trong editor → kiểm `selectable` của node trước khi nghi async").
    Drop any lesson that can't be phrased as a concrete check. Then pick the scope:
    - **domain/code**: an entry `lesson-<slug>` with `topic: lesson` in `.kb/domains/<domain>/`, with the sources it depends on, so it goes stale when that code changes and kb-pick loads it for that domain;
    - **general** (how you work, any repo area): one line in `.kb/lessons.md` (`- <trigger> → <check> (<ticket>)`). Keep that file at most ~10 lines: when full, propose merging or dropping old lines instead of adding.

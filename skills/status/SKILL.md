@@ -19,7 +19,7 @@ This command only reads. It changes no file, branch or decision.
 
 ## Answer
 
-First sentence: what the user should do next, e.g. "ZPC-1918 đang chờ ông chốt kế hoạch (gate 3b), còn 2 câu hỏi chặn." Then, only if there is more than one open ticket, a table `ticket | giai đoạn | nhánh | còn mở | bước tiếp`. Then one line each, only when non-zero or wrong:
+First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông chốt kế hoạch (gate 3b), còn 2 câu hỏi chặn." Then, only if there is more than one open ticket, a table `ticket | giai đoạn | nhánh | còn mở | bước tiếp`. Then one line each, only when non-zero or wrong:
 
 - the current branch differs from the ticket's branch;
 - uncommitted changes;

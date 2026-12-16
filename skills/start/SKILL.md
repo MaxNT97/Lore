@@ -50,8 +50,8 @@ If the argument contains a link (Jira, GitLab/GitHub issue, Confluence, or any U
 
   ```yaml
   ticket_sources:
-    jira.example.vn: browser
-    gitlab.example.vn: glab
+    jira.example.com: browser
+    gitlab.example.com: glab
   ```
 
   A sign-in page that the user then signs in to counts as the browser method working; don't record a different method for it.
@@ -120,7 +120,7 @@ One message, in this order:
 
 6. **Branch**: ask, never guess.
    - Base: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "nhánh release đang nhận nhiều MR nhất, ông merge vào 3 lần tháng này"), plus "nhánh khác". Point out the one the ticket itself suggests (fix version, epic) if any. The user picks; never pick for them.
-   - Name: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `zpc-1918-search-contact-accent`). For the prefix: if `branching.prefix` is saved in `.kb/lore.yaml`, propose it; otherwise ask the user for it, and ask whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
+   - Name: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `proj-123-search-contact-accent`). For the prefix: if `branching.prefix` is saved in `.kb/lore.yaml`, propose it; otherwise ask the user for it, and ask whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
    - After the answer: if the working tree has uncommitted changes, ask what to do (commit, stash, or a separate worktree); never stash or switch on your own. Then `git fetch origin <base>` and `git switch -c <name> origin/<base>`. If any file read in gate 1 differs between the previous HEAD and the new branch (`git diff --stat <previous HEAD> HEAD -- <files>`), re-read it before going on.
    - Record `base` and `branch` in the brief frontmatter.
 
@@ -162,7 +162,7 @@ Keep a list of open questions for the whole of Phase A, numbered (`Q1`, `Q2`…,
 ### Messages to PO / QC
 
 The `Q` list is the user's working copy; people outside the team get a message written like a colleague asking a colleague, using the address form from `people:`. One message per person, all their questions in it, in this order:
-1. Context: which ticket, what stage ("em đang làm ZPC-2100, trước khi sửa muốn chốt với chị…").
+1. Context: which ticket, what stage ("em đang làm PROJ-120, trước khi sửa muốn chốt với chị…").
 2. What you understood, so they confirm or correct instead of explaining from scratch.
 3. The gap as a concrete situation the user of the product would see, with the options and your suggestion with its reason.
 4. How short an answer is enough ("chị chỉ cần trả lời đúng/sai và A/B").
@@ -207,7 +207,7 @@ On lock, write `.kb/.work/<ticket>.md`:
 
 ```md
 ---
-ticket: ZPC-xxxx
+ticket: PROJ-xxx
 type: bug
 variant: ui
 size: M

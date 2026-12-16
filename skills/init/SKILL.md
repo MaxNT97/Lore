@@ -89,7 +89,7 @@ addons: []
 people: []   # {name, role, address, self}, asked by lore:start at start
 branching: {}   # {prefix: ...}, saved by lore:start only when the user chooses to use it for the whole repo
 ticket_sources: {}   # host: method, learned by lore:start (mcp:<server> | gh | glab | browser | webfetch)
-domains: []   # filled per ticket: - {name: rtf-input, paths: [src/zcinput/]}
+domains: []   # filled per ticket: - {name: checkout, paths: [src/checkout/]}
 ```
 
 Leave `domains` empty unless the user confirms a mapping. You may propose 3–8 domains from the top-level source layout (name → path prefixes) in the report; add them only after the user says yes.

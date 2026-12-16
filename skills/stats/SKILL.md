@@ -14,7 +14,7 @@ Run `node .kb/.lore/bin/kb-stats.mjs <args>`. No argument: the ticket of the cur
 
 ## Answer
 
-First sentence: the total and where most of it went, e.g. "ZPC-1918 dùng khoảng 4,1M token, 70% ở Phase A, gần hết là opus đọc lại context lớn."
+First sentence: the total and where most of it went, e.g. "PROJ-123 dùng khoảng 4,1M token, 70% ở Phase A, gần hết là opus đọc lại context lớn."
 
 Then a small table: phase (if `phase_log` exists), model, and main session vs subagents, each with its share.
 

@@ -1,164 +1,166 @@
 # Lore
 
-Lore là plugin mở rộng cho Claude Code, giúp quy trình phát triển phần mềm với AI agent hiệu quả và nhất quán hơn trên các repository lớn, được duy trì trong thời gian dài.
+Lore is a Claude Code plugin that makes AI-assisted software development more effective and consistent on large, long-lived repositories.
 
-Lore tổ chức các năng lực của mình thành ba nhóm:
+Lore organizes its capabilities into three groups:
 
-- **Quản lý tri thức** (Knowledge Management): tích lũy kiến thức về codebase qua các ticket và session, kiểm tra kiến thức đó còn đúng hay không, và đúc kết kinh nghiệm sau mỗi ticket.
-- **Kiểm soát quy trình** (Workflow Governance): chuẩn hóa quy trình xử lý ticket, để developer phê duyệt các quyết định quan trọng và việc đánh giá kết quả không phụ thuộc vào tác giả.
-- **Quan sát chi phí** (Token Observability): đo lượng token tiêu thụ theo ticket và chỉ ra nguồn lãng phí.
+- **Knowledge Management**: accumulates knowledge about the codebase across tickets and sessions, verifies whether that knowledge still holds, and captures lessons after each ticket.
+- **Workflow Governance**: standardizes how tickets are handled, so that the developer approves every key decision and results are evaluated independently of their author.
+- **Token Observability**: measures token consumption per ticket and identifies sources of waste.
 
-## Bối cảnh và vấn đề
+## Context and problems
 
-Khi AI agent được dùng thường xuyên trên cùng một repository, giới hạn của nó không nằm ở khả năng viết code. Giới hạn nằm ở ba chỗ. Agent không giữ được kiến thức tích lũy. Quy trình làm việc của agent thiếu kiểm soát. Chi phí vận hành agent không được đo. Các vấn đề cụ thể và ảnh hưởng của chúng:
+When an AI agent is used regularly on the same repository, its limits are not in writing code. They lie in three places. The agent does not retain what it has learned. Its workflow lacks control. Its operating cost is not measured. The specific problems and their impact:
 
-| Vấn đề | Ảnh hưởng |
+| Problem | Impact |
 |---|---|
-| Kiến thức về codebase không được duy trì giữa các session | Mỗi ticket phải khảo sát lại những luồng code đã từng tìm hiểu. Thời gian và token bị dùng lặp lại, và chất lượng xử lý phụ thuộc vào lượng context agent tìm lại được trong session đó. |
-| Kiến thức đã lưu (CLAUDE.md, memory, ghi chú) không gắn với trạng thái của code | Khi code thay đổi, kiến thức lỗi thời mà không ai phát hiện. Agent ra quyết định dựa trên thông tin sai và vẫn trình bày nó như dữ kiện. |
-| Agent tự đưa ra giả định khi yêu cầu chưa rõ | Phạm vi thay đổi lệch khỏi ý định ban đầu. Agent dễ sửa triệu chứng thay vì root cause. Developer chỉ phát hiện sai lệch khi code đã được viết. |
-| Code review do chính agent viết code thực hiện | Người review có cùng điểm mù với tác giả. Tiêu chí đánh giá có thể bị điều chỉnh cho khớp với code đã viết. |
-| Cấu hình AI sẵn có trong repository (rule của team, của công cụ khác, của cá nhân) không được phân loại | Agent nhận các chỉ dẫn chồng chéo hoặc mâu thuẫn, nên hành vi khó dự đoán. Ngược lại, nếu loại bỏ tùy tiện thì có thể mất cả các guardrail an toàn của team. |
-| Kinh nghiệm từ các ticket không được đúc kết | Cùng một loại sai lầm lặp lại ở các ticket sau. |
-| Thiếu khả năng theo dõi mức tiêu thụ token | Không xác định được nguồn lãng phí, như output lớn đổ vào context, đọc lặp lại cùng file, hay dùng model không tương xứng với độ phức tạp của tác vụ. |
+| Codebase knowledge is not retained between sessions | Each ticket re-explores code paths that were already understood. Time and tokens are spent repeatedly, and the quality of the work depends on how much context the agent manages to rediscover in that session. |
+| Stored knowledge (CLAUDE.md, memory, notes) is not tied to the state of the code | When the code changes, knowledge becomes outdated without anyone noticing. The agent makes decisions on wrong information and still presents it as fact. |
+| The agent makes its own assumptions when requirements are unclear | The scope of a change drifts from the original intent. The agent tends to fix symptoms instead of the root cause. The developer only discovers the deviation after the code is written. |
+| Code review is performed by the same agent that wrote the code | The reviewer shares the author's blind spots. Evaluation criteria can be adjusted to fit the code already written. |
+| Existing AI configuration in the repository (team rules, other tools' rules, personal rules) is not classified | The agent receives overlapping or conflicting instructions, so its behavior is hard to predict. Conversely, removing them arbitrarily can also remove the team's safety guardrails. |
+| Experience from tickets is not captured | The same kind of mistake recurs in later tickets. |
+| Token consumption cannot be tracked | Sources of waste cannot be identified: large outputs dumped into context, repeated reads of the same file, or models that do not match the complexity of the task. |
 
-## Mục tiêu
+## Objectives
 
-- Kiến thức đã xác minh được tái sử dụng giữa các ticket, và agent chỉ nạp phần liên quan đến phạm vi đang xử lý.
-- Mỗi mục kiến thức có trạng thái hiệu lực kiểm chứng được dựa trên lịch sử git.
-- Developer phê duyệt mọi quyết định then chốt. Giả định luôn được nêu rõ, không được dùng thay cho yêu cầu.
-- Việc đánh giá kết quả độc lập với tác giả và dựa trên tiêu chí được chốt trước khi triển khai.
-- Chi phí token được đo theo ticket và có thể tối ưu.
+- Verified knowledge is reused across tickets, and the agent loads only what is relevant to the current scope.
+- Every knowledge entry has a validity status that can be checked against git history.
+- The developer approves every key decision. Assumptions are always stated explicitly and never substitute for requirements.
+- Results are evaluated independently of the author, against criteria fixed before implementation.
+- Token cost is measured per ticket and can be optimized.
 
-## Năng lực và cơ chế
+## Capabilities and mechanisms
 
-### Quản lý tri thức
+### Knowledge Management
 
-Mỗi repository có một knowledge base riêng trong `.kb/`. Mỗi mục kiến thức ghi lại blob SHA của các file nguồn mà nó được rút ra. Nhờ vậy, hiệu lực của kiến thức được suy ra từ git, không phụ thuộc vào việc ai đó nhớ cập nhật.
+Each repository has its own knowledge base in `.kb/`. Every knowledge entry records the blob SHAs of the source files it was derived from. As a result, the validity of knowledge is derived from git, rather than from someone remembering to update it.
 
-| Năng lực | Cơ chế |
+| Capability | Mechanism |
 |---|---|
-| Lưu trữ và truy xuất | Kiến thức gồm bản đồ domain, fact, quyết định thiết kế, convention và bài học. Đầu ticket, `kb-pick` chọn các mục liên quan theo đường dẫn file, theo thứ tự ưu tiên: trùng file nguồn, rồi cùng thư mục, rồi cùng domain. Mặc định chọn tối đa 6 mục, nên không phải đọc toàn bộ knowledge base. |
-| Vòng đời kiến thức | Mỗi mục có trạng thái `fresh`, `stale(n)` hoặc `broken`, tính bằng cách so blob SHA của nguồn và version của dependency với HEAD. Mục `stale` được làm mới bằng cách đọc `git diff` của nguồn, không cần khảo sát lại từ đầu. File đổi tên được theo dõi tự động. Hook kiểm tra trạng thái ở đầu mỗi session. |
-| Đúc kết kinh nghiệm | Trong quá trình xử lý, các sai lệch được ghi lại ngay: root cause bị bác, phải quay lại bước phân tích, review phát hiện lỗi nghiêm trọng, QC fail. Cuối ticket, Lore đề xuất bài học và fact mới. Developer duyệt thì chúng mới được lưu. |
-| Bảo trì | `/lore learn` chủ động học hoặc làm mới một vùng code. `/lore prune` gộp domain, gộp fact trùng lặp và loại bỏ mục hỏng hoặc không được sử dụng, dựa trên số liệu thực tế. |
+| Storage and retrieval | Knowledge consists of domain maps, facts, design decisions, conventions and lessons. At the start of a ticket, `kb-pick` selects relevant entries by file path, in order of priority: matching source file, then same directory, then same domain. By default it selects at most 6 entries, so the whole knowledge base is never read. |
+| Knowledge lifecycle | Each entry is `fresh`, `stale(n)` or `broken`, computed by comparing the blob SHAs of its sources and the versions of its dependencies with HEAD. A `stale` entry is refreshed by reading the `git diff` of its sources, without re-exploring from scratch. Renamed files are followed automatically. A hook checks the status at the start of every session. |
+| Learning loop | Deviations are recorded as they happen: a rejected root cause, a return to the analysis phase, a serious review finding, a failed QC test. At the end of the ticket, Lore proposes lessons and new facts. They are stored only after the developer approves them. |
+| Maintenance | `/lore learn` proactively learns or refreshes an area of code. `/lore prune` merges domains, merges duplicate facts, and removes broken or unused entries, based on actual usage data. |
 
-### Kiểm soát quy trình
+### Workflow Governance
 
-Ticket được xử lý qua ba phase. Phase trước phải được developer chốt thì phase sau mới bắt đầu. Cách tổ chức này đặt các quyết định có rủi ro cao nhất (hiểu yêu cầu, root cause, phương án) trước khi bất kỳ dòng code nào được viết.
+A ticket goes through three phases. Each phase must be approved by the developer before the next one starts. This places the highest-risk decisions (understanding the requirement, the root cause, the approach) before any code is written.
 
 ```
-Phase A  Phân tích  đọc ticket và code → một lượt câu hỏi → root cause → phương án → kế hoạch → developer chốt
-Phase B  Triển khai baseline → test trước → thay đổi theo từng bước nhỏ → verify
-Phase C  Đánh giá   review độc lập → QC độc lập → developer kết luận → soạn MR
+Phase A  Analysis        read ticket and code → one round of questions → root cause → options → plan → developer approves
+Phase B  Implementation  baseline → test first → change in small steps → verify
+Phase C  Evaluation      independent review → independent QC → developer concludes → draft MR
 ```
 
-| Năng lực | Cơ chế |
+| Capability | Mechanism |
 |---|---|
-| Phê duyệt quyết định | Agent đọc code trước khi hỏi, để không hỏi những điều code đã trả lời. Mọi câu hỏi được đưa ra trong một lượt, mỗi câu kèm bằng chứng và nhãn `[chặn]` hoặc `[mặc định]`. Phân loại ticket, root cause, phương án và kế hoạch đều cần developer xác nhận. Kết quả được lưu vào brief của ticket, để session sau tiếp tục mà không cần đọc lại hội thoại. |
-| Đánh giá độc lập | Review và QC do các subagent mới thực hiện. Các subagent này không thấy hội thoại, chỉ nhận brief, spec và diff. Test case QC được khóa ở Phase A, nên không thể sửa cho khớp với code. Mỗi finding phải được sửa hoặc phản biện bằng bằng chứng; khi có tranh chấp, developer phân xử. |
-| Kiểm soát cấu hình AI | Khi khởi tạo, Lore đọc toàn bộ cấu hình AI trong repository và chia thành bốn nhóm: an toàn, nên học, xung đột, nhiễu. Developer quyết định cách xử lý từng mục. Guardrail an toàn luôn được giữ. Khi một cấu hình thay đổi hoặc có cấu hình mới, Lore đề nghị xem xét lại ở ticket kế tiếp. |
+| Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. All questions are asked in one round, each with evidence and a label: `[chặn]` (blocking) or `[mặc định]` (proceeds on a stated default if accepted). Ticket classification, root cause, approach and plan all require the developer's confirmation. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
+| Independent review | Review and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. QC test cases are locked in Phase A, so they cannot be adjusted to fit the code. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
+| AI configuration control | During initialization, Lore reads all AI configuration in the repository and classifies it into four groups: safety, worth learning, conflicting, and noise. The developer decides how each item is treated. Safety guardrails are always kept. When a configuration changes or a new one appears, Lore asks for a review at the next ticket. |
 
-### Quan sát chi phí
+### Token Observability
 
-| Năng lực | Cơ chế |
+| Capability | Mechanism |
 |---|---|
-| Đo lường | Sau mỗi lượt, hook `Stop` đọc transcript của Claude Code, bao gồm cả subagent. Token được gắn với ticket qua branch, và với phase qua mốc thời gian ghi trong brief. `/lore stats` báo cáo token theo ticket, phase, model và subagent. Nó cũng chỉ ra các dấu hiệu lãng phí: output lớn, đọc lặp lại cùng file, context quá lớn mà chưa compact, model không tương xứng với tác vụ. |
-| Tối ưu | Lệnh test, lint và typecheck chạy qua `kb-run`. Log đầy đủ được ghi ra file; context chỉ nhận phần tóm tắt và các lỗi mới so với baseline. Việc khảo sát code diện rộng được giao cho subagent dùng model chi phí thấp. Model được phân bổ theo phase và kích thước ticket. |
+| Measurement | After each turn, the `Stop` hook reads the Claude Code transcript, including subagents. Tokens are attributed to a ticket through its branch, and to a phase through timestamps recorded in the brief. `/lore stats` reports tokens by ticket, phase, model and subagent. It also flags signs of waste: large outputs, repeated reads of the same file, oversized context without compaction, and models that do not match the task. |
+| Optimization | Test, lint and typecheck commands run through `kb-run`. The full log is written to a file; the context receives only a summary and the errors that are new compared with the baseline. Broad code exploration is delegated to a subagent on a low-cost model. Models are assigned by phase and ticket size. |
 
-## Nguyên tắc thiết kế
+## Design principles
 
-- **Chỉ tồn tại trên máy developer.** Lore không commit gì vào repository. `.kb/` được thêm vào `.git/info/exclude`, và plugin được bật qua `.claude/settings.local.json`, một file đã được git-ignore.
-- **Chỉ đọc cấu hình dùng chung.** CLAUDE.md, AGENTS.md và `.claude/settings.json` không bị chỉnh sửa. Các quyết định bỏ qua một rule được lưu riêng trong `.kb/lore.yaml` và không bao giờ áp dụng cho rule an toàn.
-- **Developer là người quyết định.** Agent đề xuất kèm lý do. Khi không có bằng chứng, nội dung được ghi là "chưa rõ" thay vì suy diễn.
-- **Kết luận đi kèm bằng chứng.** Mỗi kết luận được ghi rõ là đã kiểm chứng (kèm file:line, lệnh hoặc log) hay chỉ là giả định.
+- **Local to the developer's machine.** Lore commits nothing to the repository. `.kb/` is added to `.git/info/exclude`, and the plugin is enabled through `.claude/settings.local.json`, which is git-ignored.
+- **Read-only access to shared configuration.** CLAUDE.md, AGENTS.md and `.claude/settings.json` are never modified. Decisions to set a rule aside are stored separately in `.kb/lore.yaml` and never apply to safety rules.
+- **The developer decides.** The agent proposes, with reasons. Without evidence, a point is recorded as "unclear" rather than inferred.
+- **Conclusions come with evidence.** Each conclusion states whether it was verified (with file:line, command or log) or is an assumption.
 
-## Cài đặt
+## Installation
 
-Yêu cầu: Claude Code, git và Node.js 12 trở lên. Khi không có Node.js, Lore vẫn hoạt động nhưng không kiểm tra được trạng thái kiến thức và không đo được token.
+Requirements: Claude Code, git and Node.js 12 or later. Without Node.js, Lore still works, but it cannot check knowledge status or measure tokens.
 
-Đăng ký marketplace, chỉ cần làm một lần trên mỗi máy:
+Add the marketplace from GitHub, once per machine. `QuyNT97/Lore` is the GitHub shorthand for https://github.com/QuyNT97/Lore:
 
 ```bash
-claude plugin marketplace add <git URL của lore>
+claude plugin marketplace add QuyNT97/Lore
 ```
 
-Bật Lore cho từng repository cần dùng:
+Enable Lore for each repository where it is needed:
 
 ```bash
 cd <repository> && claude plugin install lore@lore --scope local
 ```
 
-Ở session đầu tiên, Lore cài lệnh `/lore` vào `~/.claude/skills/lore`. Lệnh này dùng được từ session tiếp theo.
+In the first session, Lore installs the `/lore` command into `~/.claude/skills/lore`. The command is available from the next session.
 
-Cập nhật lên phiên bản mới:
+Update to a new version:
 
 ```bash
 claude plugin marketplace update lore && claude plugin update lore@lore
 ```
 
-Nếu dùng Claude desktop app và terminal không có lệnh `claude`, hãy gọi CLI bằng đường dẫn đầy đủ. Trên macOS:
+If you use the Claude desktop app and the terminal has no `claude` command, call the CLI by its full path. On macOS:
 
 ```bash
 "$(ls -d ~/Library/Application\ Support/Claude/claude-code/*/*/claude.app/Contents/MacOS/claude | tail -1)" plugin list
 ```
 
-## Sử dụng
+## Usage
 
-Khởi tạo Lore cho repository rồi bắt đầu một ticket:
+Initialize Lore for the repository, then start a ticket:
 
 ```
-/lore init            khảo sát repository: convention, test, cấu hình AI, domain
-/lore start ZPC-1918  nhận ticket bằng mã hoặc link; chạy lại để tiếp tục ticket đang dở
-/lore status          trạng thái hiện tại và bước tiếp theo
+/lore init            survey the repository: conventions, tests, AI configuration, domains
+/lore start PROJ-123  take a ticket by ID or link; run again to resume an open ticket
+/lore status          current state and next step
 ```
 
-Trong quá trình xử lý ticket, developer phản hồi bằng ngôn ngữ tự nhiên, ví dụ `Q1: a, Q3: không`, "chọn phương án 2", "chốt", "commit". Gõ `/lore` để xem danh sách lệnh.
+While a ticket is in progress, the developer responds in plain language, for example `Q1: a, Q3: không`, "chọn 2" (option 2), "chốt" (approve), "commit". Type `/lore` to list all commands.
 
-| Nhóm | Lệnh | Chức năng |
+| Group | Command | Purpose |
 |---|---|---|
-| Khởi tạo | `/lore init` | Khảo sát repository và tạo knowledge base |
-| | `/lore ls [repo]` | Liệt kê các repository đang dùng Lore cùng cấu hình của từng repository |
-| | `/lore reset` | Khởi tạo lại; các phần không giữ lại được chuyển vào `.kb/.backup/` |
-| Ticket | `/lore start <mã \| link \| mô tả>` | Xử lý ticket theo ba phase |
-| | `/lore status [ticket]` | Phase hiện tại, câu hỏi còn mở, bước tiếp theo |
-| | `/lore review [branch \| MR]` | Review độc lập một thay đổi bất kỳ. Với branch của người khác, Lore chỉ soạn comment, không sửa code |
-| | `/lore mr [ticket]` | Soạn merge request theo template của repository |
-| Thiết kế | `/lore design <feature>` | Thiết kế kiến trúc xuất phát từ bài toán, theo phong cách các module mẫu của repository |
-| | `/lore spec <ticket> [qc \| po]` | Viết hoặc chuẩn hóa spec theo đối tượng đọc |
-| Tri thức | `/lore add "<nội dung>"` | Ghi một fact, quyết định hoặc bài học |
-| | `/lore learn <domain \| thư mục>` | Học hoặc làm mới kiến thức về một vùng code |
-| | `/lore prune` | Tối ưu cấu trúc knowledge base |
-| | `/lore stats [ticket]` | Báo cáo tiêu thụ token |
+| Setup | `/lore init` | Survey the repository and create the knowledge base |
+| | `/lore ls [repo]` | List repositories using Lore, with each one's configuration |
+| | `/lore reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
+| Tickets | `/lore start <ID \| link \| description>` | Handle a ticket through the three phases |
+| | `/lore status [ticket]` | Current phase, open questions, next step |
+| | `/lore review [branch \| MR]` | Independently review any change. On someone else's branch, Lore only drafts comments and never changes code |
+| | `/lore mr [ticket]` | Draft a merge request following the repository's template |
+| Design | `/lore design <feature>` | Design an architecture from the problem itself, in the style of the repository's reference modules |
+| | `/lore spec <ticket> [qc \| po]` | Write or refine a spec for a given audience |
+| Knowledge | `/lore add "<content>"` | Record a fact, decision or lesson |
+| | `/lore learn <domain \| directory>` | Learn or refresh knowledge about an area of code |
+| | `/lore prune` | Optimize the structure of the knowledge base |
+| | `/lore stats [ticket]` | Report token consumption |
 
-Lệnh dạng namespace của plugin (`/lore:start`) vẫn dùng được, và các tên cũ (`ticket`, `tidy`, `clear`, `remember`, `usage`) vẫn được chấp nhận.
+The plugin's namespaced form (`/lore:start`) still works, and the former names (`ticket`, `tidy`, `clear`, `remember`, `usage`) are still accepted.
 
-## Phạm vi và giới hạn
+## Scope and limitations
 
-- **Phiên bản 0.2.0, giai đoạn thử nghiệm.** Các tool và hook đã được kiểm chứng trên repository mẫu và trên transcript thực tế, nhưng số ticket thực tế chạy trọn quy trình còn ít.
-- **Hệ điều hành:** chỉ hỗ trợ macOS và Linux, vì hook dùng cú pháp shell.
-- **Phạm vi tri thức:** knowledge base thuộc về từng developer, không chia sẻ giữa các thành viên cùng repository.
-- **Đo lường:** số liệu token dựa trên định dạng transcript của Claude Code. Định dạng này không phải API chính thức, nên có thể thay đổi theo phiên bản. Số liệu tính bằng token, không quy đổi ra chi phí.
-- **Vai trò của review tự động:** review và QC của Lore là lớp sàng lọc trước, không thay thế reviewer và QC.
+- **Version 0.2.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
+- **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
+- **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
+- **Role of automated review:** Lore's review and QC are a first-pass filter. They do not replace human reviewers and QC.
+- **Language:** Lore converses with the developer and writes its working documents in Vietnamese.
 
-## Tài liệu liên quan
+## Further documentation
 
-[docs/reference.md](docs/reference.md) mô tả chi tiết các phần sau:
-- từng lệnh và từng gate của quy trình ticket;
-- định dạng một mục kiến thức;
-- cách phân loại cấu hình AI;
-- cách đo token;
-- quy trình thiết kế kiến trúc;
-- các tool có thể chạy thủ công.
+[docs/reference.md](docs/reference.md) describes in detail:
+- each command and each gate of the ticket workflow;
+- the format of a knowledge entry;
+- how AI configuration is classified;
+- how tokens are measured;
+- the architecture design process;
+- the tools that can be run manually.
 
-## Phát triển
+## Development
 
-Để phát triển Lore, đăng ký marketplace từ bản clone. Claude Code đọc trực tiếp thư mục này, nên thay đổi có hiệu lực từ session tiếp theo:
+To develop Lore, add the marketplace from a local clone. Claude Code reads that directory directly, so changes take effect from the next session:
 
 ```bash
-claude plugin marketplace add <đường dẫn bản clone>
+git clone git@github.com:QuyNT97/Lore.git
+claude plugin marketplace add <path to clone>
 ```
 
-Mỗi lần phát hành, tăng `version` trong `.claude-plugin/plugin.json`: số cuối cho bản sửa lỗi, số giữa cho bản bổ sung tính năng. `claude plugin update` dựa vào giá trị này để nhận biết phiên bản mới.
+For each release, bump `version` in `.claude-plugin/plugin.json`: the last number for bug fixes, the middle number for new features. `claude plugin update` relies on this value to detect a new version.
 
-Các tool chạy trên Node.js 12 trở lên và không có dependency. Chúng được sao chép vào `.kb/.lore/bin` của từng repository, vì guardrail của một số repository chặn truy cập đường dẫn nằm ngoài repository.
+The tools run on Node.js 12 or later and have no dependencies. They are copied into `.kb/.lore/bin` of each repository, because the guardrails of some repositories block access to paths outside the repository.
