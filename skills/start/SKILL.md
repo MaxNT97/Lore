@@ -39,7 +39,7 @@ The user makes the decisions, including the ones that look obvious. Never settle
 - Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Recommended)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
 - The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
 - Up to 4 questions in one call, only those of the current step.
-- Transitions: question "<Step just finished> is complete. Next is <next step>?", options `Approve` (start the next step) and `Clarify more` (ask the user what to clarify, answer, then ask again). Before the last step (Summary), the first option is `Complete ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
+- Transitions: question "Done with <step just finished>. Move on to <next step>?", options `Approve` (start the next step) and `Clarify more` (ask the user what to clarify, answer, then ask again). Before the last step (Summary), the first option is `Complete ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
 - **Every decision point has a select with a recommendation, without exception.** This includes each checkpoint's closing question (the "Last line" questions below are the dialog's question text), every intake question, and questions whose real answer is free content. For those, offer options such as the recommended assumption or default marked `(Recommended)` and practical alternatives ("Create a ticket later", "Skip, use the stated assumption", "I will send it later"); the user types the actual content (a ticket id, a pasted message) in the free-text field. Never end a decision point with a text-only question.
 - If the tool is not available or fails, ask in text with the same options and recommendation.
 
@@ -147,7 +147,7 @@ Each step's message follows the step report or approval-gate form of `reporting.
 **A step is a hard gate.** The next step (or gate) starts only when the current one is done: its choice is made or its recommendation accepted, and every `[blocking]` question in it is answered. Record progress in the brief frontmatter as `step: <n> <step name>` with the decisions so far, so a resumed session continues from the same step.
 - If the user's answer leaves the step unfinished (a blocking question skipped, a choice not made, an answer that doesn't fit the options), don't move on. Reply with what was settled, then restate what is still missing in this step, with the same recommendation, and ask again.
 - If the user asks for later work before the step is done (e.g. "create the branch" or "just fix it" during step 1), don't do it. Say which step is still open and what it needs, and that the requested work comes at step N; the user can settle the current step in the same reply.
-- Every Phase A message ends with a short reminder while the step is open, in plain words: `Blocked at step <n>: still missing <what, by content>`.
+- Every Phase A message ends with a short reminder while the step is open, in plain words: `Still on <step name>: waiting for <what, by content>` (the step by its name, never its number).
 
 **Phase A is read-only for the repo.** Before the lock, create or edit nothing in the working tree outside `.kb/`, apart from the branch switch in step 4. Probe scripts and throwaway tests go under `.kb/.work/<ticket>/` or the session's scratch dir. If a probe can only run from inside the source tree (e.g. the test runner only collects files under `src/`), ask first, naming the file, and delete it before presenting the result it served. Use the runtime recorded in `.kb/conventions/env.md` (`runtime.switch` in `lore.yaml`) for any command that needs it.
 
@@ -175,7 +175,7 @@ Each step's message follows the step report or approval-gate form of `reporting.
   ```
 
 - **Tracker ticket** (only when the work came from a source without one and intake did not settle it): show the proposed brief key and ask whether a tracker ticket already exists, with buttons such as "Create later (Recommended)", "It exists, enter the id", "No ticket needed". Say whether the repo's conventions require a ticket id in branch names or commits (`.kb/conventions/commit.md`), since that decides when the id will be needed.
-- Last line: "Is this understanding of the ticket right?", followed by the questions of this step.
+- Last line: "I read the ticket this way. Is that right?", followed by the questions of this step.
 
 After the answer, update `## Ticket` and `## Questions` in the brief. When the user gives a tracker id (now or later), ask before renaming: propose renaming the brief and its sibling files to the tracker id, keeping the source link in `## Ticket`, and rename only on approval.
 
@@ -206,7 +206,7 @@ Ask, never guess. One choice per message, in this order; skip a part that needs 
 
   | Kind | How to recognize it | Recommended handling |
   |---|---|---|
-  | Work of another ticket | the current branch has a brief in `.kb/.work/`, or the changes touch code unrelated to this ticket | commit it as WIP on its own branch (in the repo's commit format), or a separate worktree for the new ticket if the user is still working there |
+  | Work of another ticket | the current branch has a brief in `.kb/.work/`, or the changes touch code unrelated to this ticket | a separate worktree for the new ticket, leaving those changes untouched (recommended); a WIP commit only if the user chooses it, since lore never commits what the user did not ask to commit |
   | Generated or tool noise | lockfiles changed without a `package.json` change, build output, formatter-only diffs | discard, after showing the diff summary |
   | Submodule pointer drift | `git submodule status` shows `+` or `-` | leave it, and after the switch run `git submodule update --init <path>` with the user's go-ahead |
   | Untracked files | `??` entries | they follow the switch; say which ones, and whether they belong to another ticket |
@@ -267,7 +267,7 @@ Also question the ticket itself when there is reason to: if the request looks li
    - **Conclusion**: one sentence, "<symptom> happens because <cause>". Keep cause (what is wrong) separate from mechanism (how it produces the symptom).
    - **Mechanism**: a short arrow chain, each step with file:line, e.g. `click → onSelect (block.ts:42) → selectable=false skipped → caret back to line start`.
    - **Verified / Assumed**: two short lists; say how each verified item was checked.
-   - **Unit of the mechanism**: the level where the fault really lives, stated in terms of the mechanism, not of how the code happens to represent the data (e.g. "a run of characters with no break point", not "one highlight token"). Check that the conclusion and the fix target that unit.
+   - **Where the fault lives**: the level where the fault really lives, stated in terms of the mechanism, not of how the code happens to represent the data (e.g. "a run of characters with no break point", not "one highlight token"). Check that the conclusion and the fix target that unit.
    - **Variants**: the other inputs and situations that reach the same mechanism besides the ticket's repro (other queries, data shapes, sizes, locales, call sites), found by tracing the whole path, including later transformations (merges, splits, normalization). Each one says whether it was checked and how. These carry into the plan's tests.
    - **Confidence**: high/medium/low, the hypotheses ruled out (one line each, with why), and what would confirm it if not high.
    - Last line: "Is this root cause right?"
@@ -289,7 +289,8 @@ Also question the ticket itself when there is reason to: if the request looks li
    - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Step | file | change | checked by`;
    - the regression tests: what each asserts and why it fails without the fix (or why no test is feasible, and the manual check instead). They cover the ticket's repro and every variant from the root cause, not the repro alone;
    - **performance and security impact**: what the change could make slower or heavier (hot paths, loops over user data, extra renders, memory, large inputs) and what it could expose (untrusted input reaching rendering or commands, secrets or personal data in logs, permission or process-boundary changes), each with how it will be checked, or one line saying why there is none;
-   - what is explicitly out of scope.
+   - what is explicitly out of scope;
+   - **variant coverage**: a short table `variant | covered by (test or manual check) | plan step`, one row per variant listed at the root cause. Before presenting the plan, check that no row is empty: a variant without coverage gets a test and a step, or moves to out of scope with the reason. This check runs whether or not the plan review below runs.
    Last line: "Do you approve this plan?" 
 
 3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
@@ -298,7 +299,7 @@ Also question the ticket itself when there is reason to: if the request looks li
 
 ### Lock — CHECKPOINT
 
-Phase A ends only when no open question could change the option or plan, and the user explicitly locks it (e.g. "lock", "approve"). Present the brief below and ask "Do you lock this brief?". You never end Phase A yourself, and no code edits happen before the lock.
+Phase A ends only when no open question could change the option or plan, and the user explicitly locks it (e.g. "lock", "approve"). Present the brief below and ask "Do you sign off on this brief?". You never end Phase A yourself, and no code edits happen before the lock.
 
 On lock, write `.kb/.work/<ticket>.md`:
 
@@ -393,7 +394,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
 
 7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model` = the brief's `qc`) with this brief:
    > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Expected behavior` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | conditions / steps | expected result | auto/manual`, and return the table.
-   Show the cases to the user in their own message, named by what they check, and ask "Are these test cases sufficient?". The user may add, drop or change cases.
+   Show the cases to the user in their own message, named by what they check, and ask "Do these test cases cover enough?". The user may add, drop or change cases.
 
 7c'. **QC executes**: after the user approves the cases, continue the same QC subagent (SendMessage), or start a fresh one pointed at `.kb/.work/<ticket>.qc.md`:
    > Execute the approved test cases in `.kb/.work/<ticket>.qc.md` exactly as written; do not change or drop any. Now you may read the diff and the code to run them. Run automated ones through `node .kb/.lore/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. Never edit product code. For each case report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.

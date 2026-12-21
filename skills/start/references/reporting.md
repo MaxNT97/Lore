@@ -25,11 +25,11 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 
 ## Workflow steps
 
-Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted.
+Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted. Language and Sensitive files are one-time repo setup steps: show and count them only in the ticket where they run (no chat language yet or a changed default; no `security:` in `lore.yaml` yet), and leave them out of the list otherwise.
 
-- Phase A · Analysis: Read source, Identify request, Fill in information, Understand ticket, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Lock brief
+- Phase A · Analysis: Language, Read ticket, Identify request, Fill in information, Sensitive files, Agree on understanding, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Sign off brief
 - Phase B · Implement: Environment & baseline, one line per plan step, Verify, Self-check, Report
-- Phase C · Review & QC: Review, Review response, QC writes cases, QC runs, Verdict, Commit, Sync base, Handoff, MR, Write knowledge, Summary
+- Phase C · Review & QC: Review, Address review comments, QC writes test cases, QC runs test cases, Verdict, Commit, Sync with base, Handoff, MR, Save knowledge, Summary
 
 Loading the kb and the quick code read are internal and not shown as steps. Keep the current position in the brief (`phase`, `step`) and append each finished step to `## Progress`, so the dashboard can be rebuilt after `/compact` or in a new session.
 
@@ -42,10 +42,10 @@ PROJ-123 · Search preview snippet on desktop
 Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 6/27
 
 Phase A  Analysis
-  ✓ Read source
+  ✓ Read ticket
   ✓ Identify request     bug
   ✓ Fill in information
-  ✓ Understand ticket
+  ✓ Agree on understanding
   ✓ Classify             bug · S
   – AI resources         no changes
   ✓ Branch               dev/fix/search/proj-123-preview
@@ -53,7 +53,7 @@ Phase A  Analysis
   ○ Options
   ○ Plan
   ○ Plan review
-  ○ Lock brief
+  ○ Sign off brief
 Phase B  Implement     ○
 Phase C  Review & QC   ○
 ```
