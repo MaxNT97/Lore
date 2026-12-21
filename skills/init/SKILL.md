@@ -52,13 +52,19 @@ Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/
 
 **Record the answers** in `lore.yaml` under `ai_resources:` (step 4), one item per path on one line, with the user's decision and, for `partial`, what is dropped. After step 6 installs the tools, run `node .kb/.lore/bin/kb-ai.mjs --stamp` to save a fingerprint of each, so `lore:start` can tell later when one changes. Re-init only asks about paths not recorded yet, or whose content changed in a way that changes the classification.
 
+## 2c. Sensitive files — CHECKPOINT
+
+Decide with the user which files the agent must ask before opening (rules in `skills/start/references/security.md`). Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-secure.mjs" scan`. It looks only at names and paths, never at content: `standard` rows match the standard patterns (`.env*`, `.npmrc`, keys, certificates, credentials), `candidate` rows are files with unusual names that may hold secrets (config files named after tokens or credentials, production or local config, git-ignored local config, key or certificate directories). Never open any of them to check; never grep their content.
+
+Present the result as a short report: the standard patterns that will always apply, then each file found with why it was flagged. Then ask through `AskUserQuestion` (multiSelect) which files and patterns to protect: the standard patterns as one option `(Đề xuất)`, each standard file and each candidate as its own option, recommended where the reason is strong; the free-text field lets the user add paths or patterns the scan could not see. A file read by an existing repo guardrail (`.aiignore`, a secret-scan config) is listed as already covered. Record the answer as `security.sensitive` (step 4); step 5 turns it into Claude Code ask rules. Re-init only asks about files not decided yet.
+
 ## 3. Gather evidence
 
 Read only what exists; skip silently what doesn't.
 
 - Commit: `.git/hooks/commit-msg`, `.githooks/`, `.husky/`, `core.hooksPath` (`git config core.hooksPath`), commitlint config (`commitlint.config.*`, `.commitlintrc*`, `package.json` → `commitlint`), `git log --no-merges -n 50 --format=%s`, `git log --merges -n 10 --format=%s`.
 - Code style: `.editorconfig`, `.prettierrc*`, `eslint.config.*`/`.eslintrc*`, `stylelint.config.*`, `tsconfig.json` (strict, paths), `.gitattributes`.
-- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, `.npmrc`, lockfile type, CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses. Then compare with this machine: `node -v` in the session's shell. If it doesn't satisfy the required version, look for an installed one (`~/.nvm/versions/node/`, `fnm list`, `volta list`, `n ls`) and record the exact command that makes the matching version first in PATH for one shell call, e.g. `export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`. Prefer the absolute bin path over `nvm use`, since each shell call starts fresh. If no matching version is installed, record "chưa cài" and tell the user in the report.
+- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, lockfile type (for `.npmrc` and `.yarnrc.yml`, note only that they exist; never read them, they often hold registry tokens), CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses. Then compare with this machine: `node -v` in the session's shell. If it doesn't satisfy the required version, look for an installed one (`~/.nvm/versions/node/`, `fnm list`, `volta list`, `n ls`) and record the exact command that makes the matching version first in PATH for one shell call, e.g. `export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`. Prefer the absolute bin path over `nvm use`, since each shell call starts fresh. If no matching version is installed, record "chưa cài" and tell the user in the report.
 - Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init. Record the exact commands (one file, the whole suite, typecheck, lint) so later tickets can pass them to `kb-run.mjs` without rediscovering them.
 - Profile: repo name, remote URL host/path (`git remote get-url origin`), main languages (by top-level dirs and config), monorepo/submodules (`.gitmodules`).
 - Address: if the user's CLAUDE.md or memory states how Claude addresses the user, record it under `address:`; don't ask during init.
@@ -92,6 +98,8 @@ conventions:
   test: conventions/test.md
   env: conventions/env.md
 playbooks: []   # ids of .kb/playbooks entries, proposed at the end of tickets and approved by the user
+security:
+  sensitive: [".env", ".env.*", ".npmrc", "*.pem", "*.key"]   # patterns and paths the agent asks before opening (step 2c); paths relative to the repo root
 chat_language: <answer of step 1b, e.g. vi | en>
 address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
 people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person
@@ -134,6 +142,8 @@ git check-ignore -q .claude/settings.local.json || echo '/.claude/settings.local
 
 Check `.claude/settings.local.json` has `"enabledPlugins": {"lore@lore": true}`. If missing, merge that key in (keep every other key). Never write it to `.claude/settings.json`.
 
+Then write the sensitive-file rules: `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-secure.mjs" apply <every entry of security.sensitive>`. It adds `Read(...)` and `Edit(...)` ask rules to `permissions.ask` in `.claude/settings.local.json`, keeps every other rule, and replaces only the rules lore wrote before. Claude Code reads them from the next session.
+
 ## 6. Install the tools into .kb/.lore and stamp
 
 ```bash
@@ -159,4 +169,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line, the protected sensitive files in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.

@@ -104,7 +104,7 @@ Entries are read later by someone (or a model) with no context from this ticket.
    ```
 
    At most ~10 key files: entry points, state/model, the main flow steps, the place bugs usually land, tests. Don't list every file (glob finds them); list what glob can't tell: the role. Reuse what the exploration subagent already found.
-5. **Retro** (if `.kb/.work/<ticket>.md` has lines under `## Sai lệch`, or the token review found a clear waste pattern): propose at most 2 lessons. Each lesson has three parts:
+5. **Retro** (if `.kb/.work/<ticket>.md` has lines under `## Sai lệch`, or the token review found a clear waste pattern): propose at most 2 lessons. A security incident in `## Sai lệch` (a sensitive file opened or a secret exposed) is always raised: propose the lesson, and propose adding the file that caused it to `security.sensitive` (then `kb-secure.mjs apply`). Each lesson has three parts:
    - **Chuyện gì xảy ra**: from the logged facts;
    - **Vì sao sai**: the cause of the mistake itself (what was skipped, assumed or misread), not a general "chưa cẩn thận";
    - **Quy tắc kiểm tra**: a concrete check to do next time, with its trigger ("bug caret trong editor → kiểm `selectable` của node trước khi nghi async").

@@ -8,7 +8,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese). Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese). Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket. Data security follows `.kb/.lore/refs/security.md` in every phase and role: sensitive files are opened only after the user agrees, secrets and user data never appear in chat, `.kb`, the brief, commits or MRs.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 
@@ -107,7 +107,7 @@ When nothing is missing, present a short summary of the completed request and as
 
 Use the `lore:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and any playbook that fits the ticket (kb-pick lists them; e.g. log tracing for a crash report) and say at which step it will be used, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
 
-Then check the repo's AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `lore:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
+If `.kb/lore.yaml` has no `security:` key (a repo inited before this rule), run the sensitive-file checkpoint of `lore:init` step 2c and the `kb-secure.mjs apply` of its step 5 once, as its own step before understanding, then continue. Then check the repo's AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `lore:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
 
 ## Deviation log
 

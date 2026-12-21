@@ -8,7 +8,7 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
 
 | Command | Behavior |
 |---|---|
-| `/lore:init` | First asks which language Lore uses to talk with the developer in this repository and stores it as `chat_language` in `lore.yaml`; the SessionStart hook applies it to every later session. Reads the existing agent configuration (read-only) and collects evidence about commits, code, tests and environment. It then creates `.kb/lore.yaml`, `.kb/INDEX.md` and `.kb/conventions/*.md`, adds `/.kb` to `.git/info/exclude`, and copies the tools into `.kb/.lore/`. In a git worktree, `.kb` is a symlink to the main checkout's `.kb`. |
+| `/lore:init` | First asks which language Lore uses to talk with the developer in this repository and stores it as `chat_language` in `lore.yaml`; the SessionStart hook applies it to every later session. Reads the existing agent configuration (read-only), asks which sensitive files to protect (see [Data security](#data-security)), and collects evidence about commits, code, tests and environment. It then creates `.kb/lore.yaml`, `.kb/INDEX.md` and `.kb/conventions/*.md`, adds `/.kb` to `.git/info/exclude`, and copies the tools into `.kb/.lore/`. In a git worktree, `.kb` is a symlink to the main checkout's `.kb`. |
 | `/lore:start <ticket>` | Runs the ticket workflow described below. Running it again with the same ticket resumes from the brief. |
 | `/lore:status [ticket]` | Reports where an open ticket stands: phase, branch, open questions and next step, plus the number of outdated knowledge entries and changed AI resources. Read-only. |
 | `/lore:debug [ticket \| sample] [--auto]` | Simulates a ticket through the `/lore:start` workflow in a sandbox, to show how the flow runs in practice. Reading the ticket, the code and the knowledge base, and read-only subagents, run for real; branch changes, code edits, test runs, configuration changes and knowledge writes are shown as the actions that would run. Each message is followed by a short trace (the rule applied, the simulated actions, what the flow waits for). Interactive by default; `--auto` accepts every recommendation and runs to the end. The run ends with the path taken and every place where the flow departed from the workflow rules. The simulated brief is kept in `.kb/.work/debug/`. |
@@ -206,6 +206,19 @@ Decisions are stored under `ai_resources` in `lore.yaml`. In each session, the h
 
 Lore stores a content fingerprint for each resource. When the repository gains a new resource, or a reviewed resource changes (for example after a pull), the hook reports it at the start of the session, and the next ticket includes it in the AI resources step: what is new, what changed and how, with a recommendation. Until the developer decides, a changed resource keeps its previous decision, and a new resource is followed only for its safety rules. `node .kb/.lore/bin/kb-ai.mjs` lists resources and current decisions; `--scan` rescans.
 
+## Data security
+
+Lore protects two kinds of data while it works: secrets (tokens, passwords, keys, certificates, signing material) and personal data in logs, screenshots and attachments. The full rules live in `skills/start/references/security.md`; `style.md` carries the core of them into every session. The repository's own guardrails, such as `.aiignore` and secret scanning, always take precedence and are never disabled.
+
+| Layer | What it protects | Mechanism |
+|---|---|---|
+| Access control | Which files the agent may open | `/lore:init` scans file names and paths, never content, for the standard patterns (`.env*`, `.npmrc`, `.yarnrc.yml`, keys, certificates, credentials) and for files with unusual names that may hold secrets (config named after tokens or credentials, production or local config, git-ignored local config, key directories). The developer chooses which to protect; the choice is stored as `security.sensitive` in `lore.yaml` and written by `kb-secure` as Claude Code `ask` rules (`Read(...)`, `Edit(...)`) in the git-ignored `.claude/settings.local.json`. Claude Code then prompts before its file tools, searches and recognized shell reads touch those files. |
+| Detection during work | Files the patterns missed | When the agent meets a file that looks sensitive but is not listed, it does not open it, asks the developer, and proposes adding it to the list. |
+| Data handling | What may appear in output and files | Secrets are never printed, stored in `.kb`, the brief, reports, fixtures, commits or MRs; they are written as `***`. User data is quoted only as far as the investigation needs, with identifiers masked, and never stored verbatim. Nothing is sent to external services. |
+| Incident response | A secret or personal data that was exposed | The agent stops, reports what was exposed and where without repeating the value, recommends rotating the secret, blocks any push until the developer decides, and records the incident for the end-of-ticket retro. |
+
+When a step needs something from a protected file, the agent asks first and recommends reading only the variable names with the values masked. The `ask` rules are best-effort for shell commands, as Claude Code documents, and are not a sandbox; a secret written directly into a source file can only be caught by the data-handling rules and the repository's secret scan at commit time. Repositories initialized before this feature run the sensitive-file step once, at the start of their next ticket. `lore:reset` leaves the rules in place; they keep protecting the repository and re-init replaces them.
+
 ## Token measurement and reduction
 
 After each turn, Lore's `Stop` hook reads the Claude Code transcript, including subagents, and writes a token summary to `.kb/.lore/usage/<session>.json`. The hook works even where a guardrail blocks Claude from reading files outside the repository, because guardrails do not apply to hooks. Tokens are attributed to a ticket through the git branch recorded in the brief, and split by phase through `phase_log`, the phase transition times Lore records in the brief.
@@ -255,6 +268,7 @@ node .kb/.lore/bin/kb-pick.mjs [PATH...] [--changed [BASE]] [--domain NAME] [--m
 node .kb/.lore/bin/kb-base.mjs [--days N] [--max N]     # rank base branch candidates
 node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] -- <command>
 node .kb/.lore/bin/kb-ai.mjs [--scan | --changed]       # repository AI resources and decisions
+node .kb/.lore/bin/kb-secure.mjs scan | apply <pattern...> | remove | list   # sensitive files and their ask rules
 ```
 
 `kb-run` runs a test, lint or typecheck command. The full log is saved to `.kb/.lore/runs/<name>.log`. The terminal shows only a summary, the list of failures (jest, vitest, mocha, tsc, eslint) and a few lines of detail. With `--baseline`, only errors that are **new** compared with the baseline run are shown. The exit code of the original command is preserved.
@@ -264,6 +278,7 @@ The tools are copied into the repository because some repositories' guardrails b
 ## Removing Lore from a repository
 
 ```bash
+node .kb/.lore/bin/kb-secure.mjs remove   # optional: removes only the ask rules lore wrote
 claude plugin uninstall lore@lore --scope local
 rm -rf .kb
 ```

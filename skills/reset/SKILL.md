@@ -34,4 +34,6 @@ Show the dry run (`kb-reset.mjs --keep <groups|none>`), then run it with `--appl
 
 ## 4. Re-init
 
+The sensitive-file ask rules lore wrote in `.claude/settings.local.json` stay in place: they keep protecting the repo, and re-init replaces them. Say so in one line.
+
 Ask whether to run `/lore:init` now. If yes, follow `lore:init`; kept knowledge and config are reused there.
