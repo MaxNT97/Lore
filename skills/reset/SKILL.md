@@ -23,15 +23,15 @@ One message. First sentence: what clearing does ("The parts you do not keep are 
 | knowledge | Learned knowledge: domains, maps, facts, decisions, lessons, playbooks, architecture exemplars | Keep: costly to relearn, and marked stale on its own when code changes |
 | conventions | Commit, code, test and env conventions learned at init | Drop: init relearns them from the repo |
 | config | `lore.yaml`: AI resource decisions, address form, branch prefix, ticket sources, domain list, language, models, sensitive files | Ask: keep to relearn conventions only; drop to answer everything again |
-| work | Ticket briefs | Keep, especially while tickets are unfinished (name them) |
+| work | Ticket briefs and specs | Keep, especially while tickets are unfinished (name them) |
 | reports | Confirmed report templates and generated reports | Keep: templates are costly to recreate |
 | logs | `kb-run` logs, token usage, `kb-pick` log | Keep: `lore:prune` and `lore:stats` need the history |
 
-`INDEX.md` is always rebuilt. The user answers per group; "keep everything except conventions" or "drop everything" are fine. If they drop `work` while a ticket is unfinished, or drop `knowledge`, repeat that consequence once and get a clear yes.
+`INDEX.md` is always rebuilt. Ask through `AskUserQuestion` (multiSelect) which groups to keep, the recommended ones marked `(Recommended)`; the free-text field takes anything else ("keep everything", "drop everything").
 
 ## 3. Apply
 
-Show the dry run (`kb-reset.mjs --keep <groups|none>`), then run it with `--apply` after the user confirms. Report in one line what moved and where the backup is.
+Run the dry run (`kb-reset.mjs --keep <groups|none>`) and present it as an impact confirmation (lore style), a short table `group | what moves | effect for you`, for every group that moves: e.g. knowledge (every later ticket starts without the domain maps, facts and lessons; relearning costs tickets and tokens), work (unfinished tickets, named, can no longer be resumed), config (init asks every setting again), logs (`/lore:stats` and `/lore:prune` lose their history). Then what stays, the backup path and how to restore. Ask through `AskUserQuestion`: `Clear the selected groups` or `Cancel`. Running `/lore:reset` or answering the previous question is not the approval: run with `--apply` only after the user picks `Clear the selected groups`. Report in one line what moved and where the backup is.
 
 ## 4. Re-init
 

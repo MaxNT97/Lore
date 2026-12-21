@@ -25,7 +25,7 @@ Everything the workflow would change is simulated, not done:
 | Read code, git history, kb, the ticket | done for real |
 | Explore and plan review subagents | run for real, read-only |
 | Code review subagent (7a) | Phase B makes no code, so there is no diff: show the review that would run (model, diff range) and simulate its outcome, saying it is simulated |
-| Write the brief, `## Progress`, `## Deviations` | written to `.kb/.work/debug/<ticket>.md` only, at the same moments as in a real run (created at the read step, one line per finished step), so `phase_log` times are real |
+| Write the brief and the MVP spec, `## Progress`, `## Deviations` | written under `.kb/.work/debug/` only (`<ticket>.md`, `<ticket>.spec.md`), at the same moments as in a real run (created at the read step, one line per finished step), so `phase_log` times are real |
 | Renaming the brief to a tracker id | ask the question exactly as `lore:start` does; on yes, show the rename, keep the debug file name |
 | `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions, chat language, sensitive files, models) | shown as the change that would be made, not written |
 | `kb-secure.mjs apply` (ask rules in `.claude/settings.local.json`) | not run; shown as the rules that would be added |

@@ -88,7 +88,7 @@ Entries are read later by someone (or a model) with no context from this ticket.
    - How: <the steps, commands, where the data is, how to read it>
    - Caveats: <pitfalls, privacy limits, what not to do>
    ```
-3. For each fact, the decision, the map, the playbook and each lesson, show: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Wait for the user's approval; apply their edits.
+3. Present the fact, the decision, the map, the playbook and each lesson one per message, after saying how many there are. Each message first says in plain words what the entry captures and which later ticket it would help, then shows it: id, topic, summary, bullets, sources (repo files the fact depends on), deps, and the domain. Ask through `AskUserQuestion`: `Save (Recommended)`, `Edit` (the change in the free-text field), `Skip`; apply edits and ask again before the next entry.
 4. **Domain map**: for each domain this ticket explored, propose creating `map-<domain>` if kb-pick reported "no map yet", or updating the lines that changed if the map is stale or the ticket found a key file it lacked. It doesn't count toward the 3 facts. Format:
 
    ```md

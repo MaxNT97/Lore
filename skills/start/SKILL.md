@@ -16,6 +16,8 @@ Phase times: whenever the brief is created and whenever its `phase` changes (A, 
 
 Briefs written by earlier lore versions may use Vietnamese section names (`## Câu hỏi`, `## Sai lệch`, `## Tiến độ`, `- Vấn đề:` and the other brief fields): read them as the matching English sections and keep writing under the names the brief already uses.
 
+Never read `.kb/.backup/`: it holds earlier runs of restarted tickets and cleared parts of the lore, and a restarted ticket must start from zero context.
+
 ## Three separate roles
 
 Work as if three different people handle the ticket, one after another, each doing only their own job:
@@ -32,13 +34,13 @@ Each role's messages cover only that role's work and the step in progress. Don't
 
 The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. **When anything is uncertain, ask; never assume silently.** This covers facts you could not verify, the intent of the ticket, which option fits, whether something is the user's call, and how to name or record things. Ask with a recommendation and buttons; state what you would assume and why, and proceed only on the user's answer. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. Every checkpoint carries your recommendation, so the user can answer in one word: for each choice, mark exactly one option as `Recommended` with the one or two reasons that decide it; for each open question, the answer you would assume. The user still decides: a generic go-ahead ("ok", "create it", "go ahead") accepts exactly what you marked as recommended and nothing else. If you marked no recommendation, or the go-ahead could mean more than one thing, ask which one; never take the first option or an unmarked favorite. If the user pushes back, revise and present the checkpoint again.
 
-**Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Next comes <next step name>, or is there anything you want me to clarify first?" (with the user's address form, no softening particles), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, answer it, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
+**Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Next comes <next step name>, or is there anything you want me to clarify first?" (with the user's address form, no softening particles), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, handle it as **Interruptions** under Phase A describes, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
 
 **Ask with buttons.** Whenever you ask the user to choose or approve (a recommendation, an option, a base branch, a classification, a question with a default, a transition), write the content of the step as text first, then ask through the `AskUserQuestion` tool so the user can click or type:
 - The detail (evidence, tables, reasoning) stays in the text above; the buttons carry only the gist. Each label is a short summary of one option (a few words, e.g. "release/26.12.20", "Fix in the parser"), with a one-line description of what happens if chosen. No evidence or reasoning inside the dialog.
 - Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Recommended)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
 - The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
-- Up to 4 questions in one call, only those of the current step.
+- **One decision per message and per call, always with its context.** This holds for every choice in a ticket, without exception: intake, understanding, spec, classification, branch, root cause, options, plan, deviations, review results, QC cases, sync and push, write-back. When a step needs several decisions, say how many in one line, then ask them one after another, each in its own message with the four parts of Open questions (context in product or system terms, why it is the user's call, options with their consequences, recommendation). A multiSelect counts as one decision when the items are alike (e.g. which files to protect); each item still gets its context in the text above.
 - Transitions: question "Done with <step just finished>. Move on to <next step>?", options `Approve` (start the next step) and `Clarify more` (ask the user what to clarify, answer, then ask again). Before the last step (Summary), the first option is `Complete ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
 - **Every decision point has a select with a recommendation, without exception.** This includes each checkpoint's closing question (the "Last line" questions below are the dialog's question text), every intake question, and questions whose real answer is free content. For those, offer options such as the recommended assumption or default marked `(Recommended)` and practical alternatives ("Create a ticket later", "Skip, use the stated assumption", "I will send it later"); the user types the actual content (a ticket id, a pasted message) in the free-text field. Never end a decision point with a text-only question.
 - If the tool is not available or fails, ask in text with the same options and recommendation.
@@ -138,7 +140,7 @@ Do everything you can on your own first (gates 0a, 0 and 1), then settle the ope
 
 ```
 0a read source → 0b intake (confirm the request, fill what is missing) → 0 load kb → 1 quick code read
-→ step 1 understanding → step 2 classification → step 3 AI resources (only if any) → step 4 branch
+→ step 1 understanding → step 1b MVP spec → step 2 classification → step 3 AI resources (only if any) → step 4 branch
 → 2 root cause → 3 options → 3b plan → 3c plan review (if needed) → lock
 ```
 
@@ -146,7 +148,14 @@ Each step's message follows the step report or approval-gate form of `reporting.
 
 **A step is a hard gate.** The next step (or gate) starts only when the current one is done: its choice is made or its recommendation accepted, and every `[blocking]` question in it is answered. Record progress in the brief frontmatter as `step: <n> <step name>` with the decisions so far, so a resumed session continues from the same step.
 - If the user's answer leaves the step unfinished (a blocking question skipped, a choice not made, an answer that doesn't fit the options), don't move on. Reply with what was settled, then restate what is still missing in this step, with the same recommendation, and ask again.
-- If the user asks for later work before the step is done (e.g. "create the branch" or "just fix it" during step 1), don't do it. Say which step is still open and what it needs, and that the requested work comes at step N; the user can settle the current step in the same reply.
+- **Interruptions** (in every phase, not only Phase A). When the user's message does not answer the open question, handle it by kind, then bring them back to the open decision. The return is one line naming what is still open and why it comes first ("The spec is not locked yet, and the options depend on it"), followed by the same question again through `AskUserQuestion`, unchanged:
+  - **a question about a later step** (e.g. "new log or the old one?" while the spec is open): answer only what the user needs to settle the current step, in a few lines; say at which step it will be decided; record it under `## Questions` for that step; never decide it now.
+  - **a decision that belongs to a later step** (e.g. "use the new log"): record it as the user's preference for that step, say it will be confirmed there with its context, and do nothing with it now.
+  - **a request for later work** (e.g. "create the branch" or "just fix it" during understanding): don't do it; say which step is still open and what it needs, and that the requested work comes at its own step; the user can settle the current step in the same reply.
+  - **something that reopens an earlier, settled step** (e.g. a scope change after the spec is locked): say which step it reopens and what would have to be redone, and ask whether to reopen it. On yes, go back to that step, mark the later settled steps `↻` on the dashboard, and settle them again in order; on no, return to the open question.
+  - **an unrelated question**: answer it briefly, then return.
+  **Every interruption is recorded, none is lost.** Questions, preferences and requests go under `## Questions` in the brief, in the user's own words, tagged with the step they belong to and marked as raised by the user; the return line says so ("I noted your question; it comes up at the options step"). When that step starts, its first message takes up the user's recorded items before lore's own questions, quoting them ("You asked earlier whether…"), and answers or decides each one with its context. An item still open at the summary is listed under remaining work.
+  Never let an interruption settle or skip the open decision, and never answer it with work from a later phase.
 - Every Phase A message ends with a short reminder while the step is open, in plain words: `Still on <step name>: waiting for <what, by content>` (the step by its name, never its number).
 
 **Phase A is read-only for the repo.** Before the lock, create or edit nothing in the working tree outside `.kb/`, apart from the branch switch in step 4. Probe scripts and throwaway tests go under `.kb/.work/<ticket>/` or the session's scratch dir. If a probe can only run from inside the source tree (e.g. the test runner only collects files under `src/`), ask first, naming the file, and delete it before presenting the result it served. Use the runtime recorded in `.kb/conventions/env.md` (`runtime.switch` in `lore.yaml`) for any command that needs it.
@@ -167,7 +176,7 @@ Each step's message follows the step report or approval-gate form of `reporting.
 ### Step 1: understanding — CHECKPOINT
 
 - **Ticket + code**: what the ticket asks (stated / implied / missing) and what the code shows now, each item with its source (ticket / code file:line / kb / assumption).
-- **Questions about intent**: expected behavior, repro, scope (rules under Open questions). Questions that belong to a later step wait for it.
+- **Questions about intent**: expected behavior, repro, scope and rules, asked one per message after this report, as Open questions describes. Questions about implementation wait for options or plan.
 - **Address**: if `address:` in `.kb/lore.yaml` is empty, look for the user's address preference in CLAUDE.md and memory; if found, save it without asking. Only if none exists, ask here once. Save it (keep every other key) and never ask again in this repo:
 
   ```yaml
@@ -175,19 +184,37 @@ Each step's message follows the step report or approval-gate form of `reporting.
   ```
 
 - **Tracker ticket** (only when the work came from a source without one and intake did not settle it): show the proposed brief key and ask whether a tracker ticket already exists, with buttons such as "Create later (Recommended)", "It exists, enter the id", "No ticket needed". Say whether the repo's conventions require a ticket id in branch names or commits (`.kb/conventions/commit.md`), since that decides when the id will be needed.
-- Last line: "I read the ticket this way. Is that right?", followed by the questions of this step.
+- The report states the understanding and current behavior in product terms, with code locations only as short source notes. Last line: "I read the ticket this way. Is that right?" Once confirmed, ask this step's questions one at a time; the step ends when every one is answered.
 
-After the answer, update `## Ticket` and `## Questions` in the brief. When the user gives a tracker id (now or later), ask before renaming: propose renaming the brief and its sibling files to the tracker id, keeping the source link in `## Ticket`, and rename only on approval.
+After each answer, update `## Ticket` and `## Questions` in the brief. When the user gives a tracker id (now or later), ask before renaming: propose renaming the brief and its sibling files to the tracker id, keeping the source link in `## Ticket`, and rename only on approval.
 
 **Tracker id needed later**: before the branch step (when the branch name uses the ticket id) and before the commit step (when the commit convention requires it), if the work still has no tracker id, stop and ask. Offer to draft the tracker ticket from the analysis so far (title, description, repro, expected and actual behavior, environment, the source link) for the user to create; never create it yourself. Continue only with the id the user gives, or with the user's explicit choice to proceed without one where the convention allows it.
 
+### Step 1b: MVP spec — CHECKPOINT
+
+The answers of step 1 are scattered across messages; the user needs one document to read, correct and approve before anything else builds on it. When every question of step 1 is answered, write the MVP spec to `.kb/.work/<ticket>.spec.md`, in the document register and the chat language, from confirmed answers only, sized to the ticket:
+
+- **Objective**: the problem and the outcome wanted, in one or two lines.
+- **Scope** and **Out of scope**: screens, flows, platforms or builds, users.
+- **Definitions and rules**: the terms and business rules the ticket depends on, in product terms (e.g. how a metric is counted, which cases are excluded).
+- **Expected behavior**: for a bug, what the user sees now and what they should see; for a feature, what the user or system does.
+- **Acceptance criteria**: `AC1`… concrete and testable, each linked to a rule or behavior above.
+- **Deferred**: what the MVP leaves for later, with why.
+- **Open**: assumptions not yet confirmed, each with the default lore would use.
+
+No implementation in the spec: no file, function or field names unless the requirement itself is about them. A bug of size S gets only objective, expected behavior, scope and acceptance criteria, a few lines in all.
+
+Show the whole spec in chat, then ask through `AskUserQuestion`: `Lock the spec (Recommended)` or `Edit` (the change in the free-text field, or the user edits the file and says so). After an edit, apply it, show only what changed (before → after, one line each) and ask again. On lock, set `spec: .kb/.work/<ticket>.spec.md` and `spec_locked_at: <timestamp>` in the brief frontmatter.
+
+From then on the spec is the reference for root cause, options, plan, QC and the summary. If later work changes scope, a rule or an acceptance criterion, update the spec first, show the change and get the user's approval again, and log it under `## Deviations`; never change the spec silently. On resume of a ticket past step 1 that has no spec (started before this step existed), write the spec and ask for its lock before continuing.
+
 ### Step 2: classification — CHECKPOINT
 
-Suggested with evidence; the user decides:
+Suggested with evidence; the user decides. Ask these one per message, in this order, each with its context; skip one that needs no decision:
 - type: confirmed at intake; ask again only if the code reading contradicts it;
 - variant (optional): `perf-crash` for a bug, `config-flag` for a feature;
 - size `S` (a few lines, clear scope), `M` (one area), `L` (several modules or high risk), based on the files and modules the quick read actually found;
-- **spec?** whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b; its `R…` and `AC…` become part of what gets locked.
+- **full spec?** whether the MVP spec should grow into a full spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b on the same file; its `R…` and `AC…` extend the locked MVP spec and become part of what gets locked.
 - **models for this ticket**: show the table of the Models section with the repo's values from `lore.yaml` (or the defaults, saying they are not confirmed for the repo yet), `phase_b` resolved for the proposed size, and a recommendation adjusted to this ticket where it matters, with the reason (e.g. size L or a root cause still unclear: `phase_b` opus and `explore_complex` for exploration; a one-line config change: the repo values as they are). Mark which rows run in the main session (the user switches with `/model`) and which are subagents (lore passes them). Ask through `AskUserQuestion`, as its own question in this step: `Use this configuration (Recommended)`, `Adjust for this ticket` (the change in the free-text field), `Save as the repo default`; when `lore.yaml` has no `models:` yet, recommend `Save as the repo default` instead. Write the result as `models:` in the brief; update `lore.yaml` only for the last option.
 
 After the answer: read the matching references from `.kb/.lore/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant). If later evidence suggests a different type or size, ask; don't reclassify on your own. When the size changes, propose the matching `phase_b` model in the same question.
@@ -236,18 +263,31 @@ Size sets the ceremony, not the rigor:
 
 Keep a list of open questions for the whole of Phase A under `## Questions` in the brief. The `Q1`, `Q2`… ids and the `[blocking]`/`[default]`/`[PO]` tags are bookkeeping for the brief only; don't show them in chat.
 
-In chat, ask like a colleague: plain sentences, numbered `1.`, `2.` within the message only (numbers restart each message). Say in words when a question blocks the step ("needs your answer before we continue") and when it has a default ("unless you say otherwise, I take it that…"); say who can answer only when it isn't the user ("this one probably needs the PO"). Refer back to an earlier question by its content ("the original message content"), never by an id.
+**One question per message, with its context.** The user has not read the code and may not remember the ticket's details, so a list of questions at once, or a question phrased in the code's terms, cannot be answered well. When a step needs several decisions, say how many in one line in the step's first message ("This step needs 3 decisions from you; I will ask them one at a time"), then ask them in order, most decision-changing first. Each question message has four parts, in this order:
 
-- **Ask every question that belongs to the current step or gate**; never hold one back to keep the message short. A question that belongs to a later step waits for that step. When later evidence raises a new question, ask it at the step or gate it affects.
-- Don't ask what the code, git history, the kb or the ticket can answer: look it up first, then state it as a fact with its source so the user can correct it.
-- Group them by the decision they affect (behavior, scope, root cause, option, test), most decision-changing group first. In the brief, mark each `[blocking]` (the next step can't proceed without it) or `[default]` (you can proceed if the user accepts your stated assumption); in chat, say the same in words.
-- Each question states: the question, the decision it affects, and the assumption you would make if it stayed open. Offer choices when the answer space is small.
-- Write every question in the document register: precise, neutral, a complete sentence that names what is missing and why it is needed; no exclamations or softening particles.
-- Ask through a concrete scenario, not in the abstract: "Pasting an image between 2 blocks: should the caret go (a) after the image or (b) stay where it was?" rather than "how should edge cases be handled?". Scenarios force a clear choice and surface edge cases.
-- Attach the evidence behind each question so the user can answer without opening code: "The ticket says X, the code does Y (block.ts:42), test Z asserts Y — keep Y or change it?"
-- Tag who can answer: `[PO]` scope, priority, user-facing behavior; `[QC]` repro, environment, test data; `[you]` technical choices. The user forwards what isn't theirs.
-- The user can answer in short form (`1: a, 2: ok`, or in plain words); map it to the brief entries yourself. A question stays open until answered or until the user explicitly accepts your assumption; never proceed on an assumption silently.
-- When questions remain open, end the message with one plain line saying how many and how many block (`2 questions still open, 1 needed to continue`).
+1. **Context**: what the question is about, in terms of product or system behavior the user can follow without the code: what exists today and what the ticket needs. A code name (field, function, file) appears only when unavoidable, and then with what it is in plain words.
+2. **Why it is the user's call**: what the decision changes.
+3. **Options** as a concrete scenario, each with the consequence the user would see (on end users, data, reports, other teams, risk). Ask "Pasting an image between 2 blocks: should the caret go (a) after the image or (b) stay where it was?" rather than "how should edge cases be handled?".
+4. **Recommendation** with the one or two reasons that decide it, and the assumption lore would use if the question stayed open.
+
+Then the select. Record the answer in the brief (and in the MVP spec once it exists) before asking the next question, and end the message with one plain line saying how many remain (`2 more questions after this one`).
+
+- **Ask at the right step: who can answer it decides where it goes.**
+
+  | Layer | A question belongs here when… | Recorded in | Asked at |
+  |---|---|---|---|
+  | Business | the PO or the ticket's author could answer it without knowing the code: what, for whom, scope, rules, what counts as done | MVP spec | understanding |
+  | Technical | answering needs the code, and the choice has a consequence the user should weigh: where to change, reuse or build new, effect on existing data or reports, performance, risk | root cause, options, plan | root cause, options, plan |
+  | Implementation | it sits inside the locked plan and changes neither behavior nor risk: names, how code is split, order of work | the code and the step report | never asked; the developer decides |
+
+  A technical choice with a business consequence (e.g. write to a new log or extend the existing one, which decides whether current reports shift) is asked at the options step, by its consequence. If the answer sets a business rule ("existing reports must stay unchanged"), add that rule to the spec and show the change. If the ticket or the user already stated such a rule, it is in the spec from understanding, and the options step only applies it.
+- Understanding asks about behavior, scope and rules only. Implementation choices (field and function names, where code goes, data structures, payload formats) wait for options or plan, and are asked there by their consequence, e.g. "add a new, correct number and leave the old log as is, so existing reports keep working" versus "fix the old number, so current reports shift from this release on", not "msgRank versus jumpPosition".
+- Ask every question that belongs to the current step before leaving it; never skip one to move faster. A question for a later step waits for that step. When later evidence raises a new question, ask it at the step it affects.
+- One decision per question: split a compound question.
+- Don't ask what the code, git history, the kb or the ticket can answer: look it up first, then state it as a fact in the context part so the user can correct it. Evidence goes in plain words first, with the source after it in a short note (e.g. "the app counts from 0 in the Messages tab (search-result.tsx:81)").
+- In the brief, mark each question `[blocking]` (the step can't proceed without it) or `[default]` (lore can proceed if the user accepts the stated assumption), and tag who can answer: `[PO]` scope, priority, user-facing behavior; `[QC]` repro, environment, test data; `[you]` technical choices. In chat, say the same in words ("this one probably needs the PO"); the user forwards what isn't theirs.
+- Write every question in the document register: precise, neutral, complete sentences; no exclamations or softening particles. Refer back to an earlier question by its content, never by an id.
+- A question stays open until answered or until the user explicitly accepts the assumption; never proceed on an assumption silently.
 
 ### Messages to PO / QC
 
@@ -294,7 +334,7 @@ Also question the ticket itself when there is reason to: if the request looks li
    Last line: "Do you approve this plan?" 
 
 3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
-   > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` (and the spec if listed), the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
+   > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` and its spec `.kb/.work/<ticket>.spec.md`, the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
    Save the findings under `## Review plan` in `.kb/.work/<ticket>.review.md`. Present them as an approval gate: for each finding, the dev's proposed handling (change the plan, or dispute with evidence); the user decides each. Update the root cause, plan and tests accordingly; a change of root cause or option goes back to that gate.
 
 ### Lock — CHECKPOINT
@@ -318,7 +358,7 @@ phase_log:
   - {phase: B, at: "2026-12-16T03:40:00Z"}
 ---
 - Problem: <one line>
-- Expected behavior: <what the user should see after the change; with a spec, its AC ids> (the QC role tests against this)
+- Expected behavior: <one line; the full behavior and the AC ids are in the spec> (the QC role tests against the spec)
 - Root cause: <one line, with file:line>; unit: <the unit of the mechanism>
 - Variants: <other inputs reaching the same mechanism, each with its test or manual check>
 - Review plan: <findings and how each was settled, or skipped and why>
@@ -327,7 +367,7 @@ phase_log:
 - Plan: <files and changes>
 - Test: <regression test and what it asserts>
 - Out of scope: <...>
-- Spec: .kb/.work/<ticket>.spec.md (if one was written)
+- Spec: .kb/.work/<ticket>.spec.md (locked at step 1b)
 - Settled questions: <question → answer> (only those that shaped the decision)
 
 ## Questions
@@ -367,7 +407,13 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 4. **Env and baseline**: check the runtime against `.kb` conventions (Node version, package manager, test command); if the shell's default differs, switch with `runtime.switch` from `.kb/lore.yaml` rather than searching for a version manager again. Before changing anything, run the targeted tests with `kb-run.mjs base-<scope> -- <cmd>`, and start the full-suite baseline `kb-run.mjs base-full -- <cmd>` in the background; failures already present are part of the baseline.
 
 5. **Fix and regression test, test first**: for each step, write its test before the code and run it: it must fail, and for the reason the root cause predicts (a failure for another reason means the test or the root cause is wrong; stop and check). Then change the code and run it again: it must pass. With a spec, each test names the `AC` it covers. Both runs go through `kb-run.mjs` and appear in the recap.
-   **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, a new question appears, or you need to touch a file not in the plan, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
+   **A new case during Phase B or C**: when implementation, review or QC uncovers something the spec or plan does not settle, stop before coding it, sort it by the layers of Open questions, and log one line under `## Deviations` in every case:
+   - implementation: decide it yourself within the plan and mention it in the step report;
+   - technical, small (an extra file on the same path, a helper the plan did not name, with no change of behavior or risk): one approval gate with its context, update the plan, continue;
+   - business (a behavior the spec does not cover): one question with its context, update the spec and its acceptance criteria, show the change, add the plan step and test, then continue; QC will test against the updated spec;
+   - anything that shakes the root cause or the chosen option, or grows the scope clearly: the deviation below.
+
+   **Deviation → back to Phase A**: if the plan turns out wrong, the scope grows, or the root cause or option no longer holds, stop. First sentence: what differs from the locked brief. Then what you found (verified vs assumed) as open questions. Set `phase: A` in the brief, clarify with the user, and lock again before continuing. If the session runs on a cheaper model for Phase B, suggest switching back to opus for the re-clarification; the user decides.
 
 6. **Verify**: run all targeted tests with `--baseline`. Check the performance and security points from the plan: measure when the plan says the change touches a hot path (timing, render count, memory, against the baseline), and confirm no secret or personal data was added to logs and no untrusted input reaches rendering, commands or file paths unchecked; report what was checked and how. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
 
@@ -376,7 +422,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 7. **Report**: first sentence is the outcome ("Fixed X; regression test and suite show no new failures"). Then, in this order:
    - **Done**: the steps from `## Progress`, one line each.
    - **Before → After** for the whole ticket: behavior (repro result before vs after), code (one row per changed file: old logic → new logic, and why), tests (baseline vs final: counts, the new regression test, failures that remain from the baseline).
-   - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why. With a spec, one row per `AC`: covered by which test or manual check, or not verified.
+   - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why. One row per `AC` of the spec: covered by which test or manual check, or not verified.
    - Risks left and any deviation from the locked brief.
    No retelling of how you explored. This is the author's self-report; Phase C checks it independently.
 
@@ -385,7 +431,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 The author (this session) does not judge its own work. Review and QC run in fresh subagents that never see this conversation or your reasoning; they get only the locked brief, the spec, the diff since `locked_at` and the repo's rules. Fill in the ticket id and `locked_at` in the subagent briefs below; add nothing else from this conversation. Their findings go to `.kb/.work/<ticket>.review.md`. Set `phase: C` in the brief.
 
 7a. **Review**: start a fresh `general-purpose` subagent (no fork, `model` = the brief's `review`) with this brief, filled in:
-   > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
+   > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` and its spec `.kb/.work/<ticket>.spec.md` for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
    For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
 
 7b. **Author response**: for each finding, either fix it (with a recap Before → After) or dispute it with evidence. A fix that needs logic beyond the plan follows the "No logic outside the plan" rule: approval first, then code. After the fixes, run the dev self-check (6b) again. You never close or downgrade a finding yourself.
@@ -393,7 +439,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
    **Review result — CHECKPOINT**: in its own message, the review outcome only: findings and how each was settled (fixed, disputed and ruled, open). Start QC only after the user accepts it.
 
 7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model` = the brief's `qc`) with this brief:
-   > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Expected behavior` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | conditions / steps | expected result | auto/manual`, and return the table.
+   > You are QC for a change you did not write. Write black-box test cases from what the change must do: the spec `.kb/.work/<ticket>.spec.md` (its expected behavior, rules and every `AC`) and the `## Ticket` section of `.kb/.work/<ticket>.md`. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | conditions / steps | expected result | auto/manual`, and return the table.
    Show the cases to the user in their own message, named by what they check, and ask "Do these test cases cover enough?". The user may add, drop or change cases.
 
 7c'. **QC executes**: after the user approves the cases, continue the same QC subagent (SendMessage), or start a fresh one pointed at `.kb/.work/<ticket>.qc.md`:
@@ -435,7 +481,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
       | Tests | <coverage before> | <coverage now> |
 
    6. **Scope of impact**: other screens or flows that share the mechanism and how each was checked; what was deliberately left out.
-   7. **Verification**: automated tests against the baseline, review and how its findings were settled, QC results and manual cases still to run.
+   7. **Verification**: automated tests against the baseline, each acceptance criterion of the spec and how it was verified, review and how its findings were settled, QC results and manual cases still to run.
    8. **Decisions**: the chosen approach and the main rejected one, with the deciding reason; any deviation from the locked brief.
    9. **Handover**: commit and MR state, knowledge saved, token usage, each in a line.
    10. **Remaining work**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line.

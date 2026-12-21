@@ -56,7 +56,7 @@ Phase C  Evaluation      independent review → independent QC → developer con
 | Capability | Mechanism |
 |---|---|
 | Intake | Before reading code, the agent reports what kind of request the source appears to be and asks the developer to confirm it, then asks for missing information one question at a time. Sources without a tracker ticket, such as a Mantis issue, get a temporary key. |
-| Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. Open points are settled one step per message (understanding, classification, branch), each question asked in plain language with its evidence, stating whether it blocks the step or which default applies. Ticket classification, root cause, approach and plan all require the developer's confirmation, with choices offered as buttons and a marked recommendation; the agent never moves to the next step on its own, and asks whenever something is uncertain. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
+| Decision approval | The agent reads the code before asking, so that it does not ask what the code already answers. Open points are settled one step per message (understanding, MVP spec, classification, branch) and one question per message, each with its context in product terms, the consequence of each option and a recommendation. The answers are consolidated into a short MVP spec that the developer edits and locks before root-cause analysis starts. Ticket classification, root cause, approach and plan all require the developer's confirmation, with choices offered as buttons and a marked recommendation; the agent never moves to the next step on its own, and asks whenever something is uncertain. The outcome is saved in the ticket brief, so a later session can continue without rereading the conversation. |
 | Independent review | Review happens at three levels: the developer's self-check, a plan review before coding for larger or uncertain tickets, and a code review. Reviews and QC are performed by fresh subagents. These subagents do not see the conversation; they receive only the brief, the spec and the diff. Dev, reviewer and QC act as separate roles: QC writes its test cases only in Phase C, from the expected behavior and before reading the code, so the cases are not shaped by the implementation. Each finding must be either fixed or rebutted with evidence; disputes are settled by the developer. |
 | Data security | During initialization, Lore scans file names for secrets such as `.env`, `.npmrc`, keys and credentials, including files with unusual names, and the developer chooses which to protect. The choices become Claude Code `ask` rules, so the agent must get the developer's permission before opening those files. Secrets are never printed or stored, user data in logs is masked, and an exposed secret triggers a report and a recommendation to rotate it. |
 | AI configuration control | During initialization, Lore reads all AI configuration in the repository and classifies it into four groups: safety, worth learning, conflicting, and noise. The developer decides how each item is treated. Safety guardrails are always kept. When a configuration changes or a new one appears, Lore asks for a review at the next ticket. |
@@ -115,12 +115,13 @@ Initialize Lore for the repository, then start a ticket:
 /lore:status          current state and next step
 ```
 
-While a ticket is in progress, the developer responds in plain language, in any language, for example `1: a, 2: ok`, "option 2", "lock", "commit". Type `/lore:` to see the command list.
+While a ticket is in progress, the developer responds in plain language, in any language, for example by clicking an option or typing "option 2", "lock", "commit". Type `/lore:` to see the command list.
 
 | Group | Command | Purpose |
 |---|---|---|
 | Setup | `/lore:init` | Survey the repository and create the knowledge base |
 | | `/lore:ls [repo]` | List repositories using Lore, with each one's configuration |
+| | `/lore:restart <ticket>` | Run one ticket again from zero context; its work files are moved to `.kb/.backup/` |
 | | `/lore:reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
 | Tickets | `/lore:start <ID \| link \| description>` | Handle a ticket through the three phases |
 | | `/lore:status [ticket]` | Current phase, open questions, next step |
@@ -137,7 +138,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.9.1, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.10.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.

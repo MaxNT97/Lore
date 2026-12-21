@@ -66,7 +66,7 @@ Standards: clarity over complexity, substance over verbosity, precision over gen
 
 ## 6. Where it goes
 
-- Inside lore:start: write to `.kb/.work/<ticket>.spec.md`; the brief links to it, and the lock checkpoint covers it.
+- Inside lore:start: the MVP spec of step 1b is already at `.kb/.work/<ticket>.spec.md`; extend that file, keep its locked content unless the user approves a change, and the lock checkpoint covers the result.
 - Standalone: write to `.kb/.work/<slug>.spec.md` unless the user names a place. Specs are not knowledge entries; don't put them in `.kb/domains/`.
 - If `.kb/lore.yaml` doesn't exist, create nothing under `.kb/`: return the spec in the reply, or write it where the user says.
-- End by asking the open questions (at most 3, most decision-changing first) and one plain line saying how many remain open.
+- End by asking the open questions one per message, most decision-changing first, each with its context and a recommendation as `lore:start` describes, and one plain line saying how many remain open.

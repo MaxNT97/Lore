@@ -20,14 +20,14 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 | ○ | not started |
 | ✕ | failed |
 | ! | blocked |
-| ↻ | needs redoing (stale) |
+| ↻ | needs redoing (stale; e.g. an earlier step was reopened) |
 | – | skipped |
 
 ## Workflow steps
 
 Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted. Language and Sensitive files are one-time repo setup steps: show and count them only in the ticket where they run (no chat language yet or a changed default; no `security:` in `lore.yaml` yet), and leave them out of the list otherwise.
 
-- Phase A · Analysis: Language, Read ticket, Identify request, Fill in information, Sensitive files, Agree on understanding, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Sign off brief
+- Phase A · Analysis: Language, Read ticket, Identify request, Fill in information, Sensitive files, Agree on understanding, MVP spec, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Sign off brief
 - Phase B · Implement: Environment & baseline, one line per plan step, Verify, Self-check, Report
 - Phase C · Review & QC: Review, Address review comments, QC writes test cases, QC runs test cases, Verdict, Commit, Sync with base, Handoff, MR, Save knowledge, Summary
 
@@ -39,13 +39,14 @@ Show it only at start, resume, `lore:status`, when a phase changes, and in the f
 
 ```
 PROJ-123 · Search preview snippet on desktop
-Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 6/27
+Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 7/28
 
 Phase A  Analysis
   ✓ Read ticket
   ✓ Identify request     bug
   ✓ Fill in information
   ✓ Agree on understanding
+  ✓ MVP spec
   ✓ Classify             bug · S
   – AI resources         no changes
   ✓ Branch               dev/fix/search/proj-123-preview
@@ -81,7 +82,8 @@ Write each field as `**Field**: content` on its own line, or as a small table wh
 When the user must decide, the message is a step report with status `◇` and these parts:
 
 - `◇ Awaiting approval · <step>` as the first line.
-- Decision needed: the decision in one sentence.
+- Context: what the decision is about, in product or system behavior terms, enough to decide without reading the code (code names only when unavoidable, explained).
+- Decision needed: the decision in one sentence, one decision per gate.
 - The options compared in a table with their trade-offs, when there is more than one.
 - Recommendation: the pick and the one or two reasons that decide it.
 - Action: what the user does ("choose in the box below").
