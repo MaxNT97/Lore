@@ -138,7 +138,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.11.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.11.1, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
@@ -167,3 +167,7 @@ claude plugin marketplace add <path to clone>
 For each release, bump `version` in `.claude-plugin/plugin.json`: the last number for bug fixes, the middle number for new features. `claude plugin update` relies on this value to detect a new version.
 
 The tools run on Node.js 12 or later and have no dependencies. They are copied into `.kb/.lore/bin` of each repository, because the guardrails of some repositories block access to paths outside the repository.
+
+## License
+
+Copyright 2026 max ([MaxNT97](https://github.com/MaxNT97)). Lore is open source under the [Apache License 2.0](LICENSE). It may be used, modified and redistributed, including commercially, provided that copies and derivative works keep the copyright notice, the [NOTICE](NOTICE) file that credits the original author, and a statement of significant changes.
