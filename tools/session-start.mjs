@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill, detectLanguage, readLoreLanguage } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill, detectLanguage, readLoreLanguage, cleanRuns, pruneHint } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -35,8 +35,10 @@ try {
     console.log('lore: synced .kb/.lore (' + copied + ' files updated)');
     process.exit(0);
   }
+  try { cleanRuns(root); } catch (e) {}
   const results = runCheck(root);
   const bad = results.filter(function (r) { return r.status !== 'fresh'; }).length;
+  const prune = pruneHint(results.length, bad);
   try { updateRegistry(root, results); } catch (e) {}
   let style = '';
   try { style = fs.readFileSync(path.join(pluginRoot, 'style.md'), 'utf8').trim().slice(0, 8000); } catch (e) {}
@@ -79,6 +81,7 @@ try {
   };
   const msgs = [];
   if (bad) msgs.push(bad + ' mục kiến thức lỗi thời');
+  if (prune) msgs.push('nên chạy /lore:prune (' + prune + ')');
   if (aiNew) msgs.push(aiNew + ' AI resource mới hoặc đã đổi, sẽ hỏi ở ticket tới');
   if (msgs.length) out.systemMessage = 'lore: ' + msgs.join(', ');
   if (skillMsg) out.systemMessage = out.systemMessage ? out.systemMessage + '\n' + skillMsg : skillMsg;

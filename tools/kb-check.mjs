@@ -1,4 +1,4 @@
-import { findRoot, isInited, runCheck } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, pruneHint } from './kb-lib.mjs';
 
 const args = process.argv.slice(2);
 const root = findRoot(process.cwd());
@@ -19,4 +19,6 @@ if (args.indexOf('--json') >= 0) {
     console.log('- ' + r.entry.meta.id + ' [' + r.status + '] ' + r.entry.rel);
     r.notes.forEach(function (n) { console.log('    ' + n); });
   });
+  const hint = pruneHint(results.length, bad.length);
+  if (hint) console.log('prune suggested: ' + hint);
 }

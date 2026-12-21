@@ -14,7 +14,7 @@ This command only reads. It changes no file, branch or decision.
 
 - Tickets: the brief named in the argument, otherwise every `.kb/.work/<ticket>.md` whose `phase` is not `done`. From each, read the frontmatter (`phase`, `branch`, `base`, `locked_at`), the open items under `## Câu hỏi` (count blocking ones), the last line of `## Tiến độ`, and whether `<ticket>.review.md`, `.handoff.md` or `.mr.md` exist.
 - Git: current branch, `git status --short | wc -l`, and whether the current branch is the brief's `branch`.
-- Knowledge: `node .kb/.lore/bin/kb-check.mjs --count`.
+- Knowledge: `node .kb/.lore/bin/kb-check.mjs` (the not-fresh entries, and a `prune suggested` line when the knowledge base has grown past its thresholds).
 - AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`.
 - Language: `node .kb/.lore/bin/kb-lang.mjs` (its verdict).
 - Configuration: whether `.kb/lore.yaml` has `security:` and `models:`.
@@ -26,6 +26,7 @@ First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông du
 - the current branch differs from the ticket's branch;
 - uncommitted changes;
 - stale knowledge entries;
+- `prune suggested`: say why in a few words and suggest `/lore:prune`;
 - new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants);
 - configuration the next `lore:start` will ask for: the chat language (verdict `ask`), sensitive files (no `security:`), default models (no `models:`).
 

@@ -769,3 +769,35 @@ export function readLoreLanguage(root) {
   const get = function (key) { const m = text.match(new RegExp('^' + key + ':\\s*([^#\\n]*)', 'm')); return m ? m[1].trim().replace(/^["']|["']$/g, '') : ''; };
   return { chat: get('chat_language'), checked: get('chat_language_default') };
 }
+
+export const RUNS_KEEP_DAYS = 14;
+export const PRUNE_ENTRIES = 50;
+export const PRUNE_NOT_FRESH = 5;
+
+export function cleanRuns(root, days) {
+  const keep = (days || RUNS_KEEP_DAYS) * 86400000;
+  const cutoff = Date.now() - keep;
+  let removed = 0;
+  let bytes = 0;
+  function walk(dir) {
+    let names = [];
+    try { names = fs.readdirSync(dir); } catch (e) { return; }
+    names.forEach(function (n) {
+      const p = path.join(dir, n);
+      let st;
+      try { st = fs.lstatSync(p); } catch (e) { return; }
+      if (st.isDirectory()) { walk(p); return; }
+      if (!/\.(log|json)$/.test(n) || st.mtimeMs >= cutoff) return;
+      try { fs.unlinkSync(p); removed++; bytes += st.size; } catch (e) {}
+    });
+  }
+  walk(path.join(kbDir(root), '.lore', 'runs'));
+  return { removed: removed, bytes: bytes };
+}
+
+export function pruneHint(total, notFresh) {
+  const why = [];
+  if (total > PRUNE_ENTRIES) why.push(total + ' entries (over ' + PRUNE_ENTRIES + ')');
+  if (notFresh >= PRUNE_NOT_FRESH) why.push(notFresh + ' not fresh');
+  return why.join(', ');
+}

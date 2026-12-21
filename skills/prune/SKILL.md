@@ -10,6 +10,8 @@ Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /l
 
 A smaller, better-grouped knowledge base makes `kb-pick` choose better and every ticket load fewer tokens. Every change here is a proposal; nothing moves without the user's approval.
 
+The SessionStart message, `lore:status` and `lore:ls` suggest this command when the knowledge base has more than 50 entries or 5 or more entries are not fresh. The user may run it at any time.
+
 ## 1. Measure
 
 Run `node .kb/.lore/bin/kb-prune.mjs`. It reports: domains with their entry counts and paths, path overlaps, domains used together (same tickets, or picked together), thin domains, possible duplicate facts, broken and long-stale entries, entries never picked (only once there are 14 days of pick history), most-picked entries, an over-long `lessons.md`, and long entries.

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { findRoot, isInited, kbDir, readRegistry, repoSummary, runCheck } from './kb-lib.mjs';
+import { findRoot, isInited, kbDir, readRegistry, repoSummary, runCheck, pruneHint } from './kb-lib.mjs';
 
 const arg = process.argv[2] || '';
 const root = findRoot(process.cwd());
@@ -35,7 +35,7 @@ if (!arg) {
       console.log(r.name + cur + ' | ' + r.path + ' | not inited | - | - | - | - | ' + ago(r.seen) + (r.missing ? ' | folder missing' : ''));
       return;
     }
-    console.log(r.name + cur + ' | ' + r.path + ' | ' + (r.lore_version || '?') + ' | ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh | ' +
+    console.log(r.name + cur + ' | ' + r.path + ' | ' + (r.lore_version || '?') + ' | ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh' + (pruneHint(r.entries, r.not_fresh) ? ', prune suggested' : '') + ' | ' +
       (r.domains || []).length + ' | ' + ((r.tickets || []).map(function (t) { return t.id + ' (' + t.phase + ')'; }).join(', ') || '-') +
       ' | ' + aiLine(r) + ' | ' + (r.chat_language || 'not set') + ' | ' + (r.models ? 'set' : 'defaults') +
       ' | ' + (r.sensitive ? r.sensitive.length + ' patterns' : 'not set') + ' | ' + ago(r.seen) + (r.missing ? ' | folder missing' : ''));
@@ -49,7 +49,7 @@ console.log('repo: ' + r.name + ' | ' + r.path + (r.remote ? ' | ' + r.remote : 
 console.log('seen: ' + ago(r.seen) + (r.missing ? ' (folder missing)' : ''));
 if (!r.inited) { console.log('lore: enabled, not inited'); process.exit(0); }
 console.log('lore: ' + (r.lore_version || '?') + ', inited at ' + (r.inited_at || '?') + ', node ' + (r.node || '?'));
-console.log('knowledge: ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh');
+console.log('knowledge: ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh' + (pruneHint(r.entries, r.not_fresh) ? ' (prune suggested: ' + pruneHint(r.entries, r.not_fresh) + ')' : ''));
 console.log('domains:');
 (r.domains || []).forEach(function (d) { console.log('  ' + d.name + ' | ' + d.entries + ' entries | ' + (d.paths.join(', ') || '-')); });
 console.log('chat language: ' + (r.chat_language || 'not set, asked at the next lore:start') + (r.chat_language_default ? ' (default when chosen: ' + r.chat_language_default + ')' : ''));
