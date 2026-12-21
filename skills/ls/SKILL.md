@@ -1,6 +1,6 @@
 ---
 name: ls
-description: List every repo where the lore is enabled, with each repo's lore configuration and state (init, knowledge, domains, open tickets, AI resource decisions, branch prefix); with a repo name, show that repo's configuration in detail. Use when the user asks which repos use the lore or how a repo is configured.
+description: List every repo where the lore is enabled, with each repo's lore configuration and state (init, knowledge, domains, open tickets, AI resource decisions, chat language, models, sensitive files, branch prefix); with a repo name, show that repo's configuration in detail. Use when the user asks which repos use the lore or how a repo is configured.
 argument-hint: "[repo name | path]"
 ---
 
@@ -14,18 +14,19 @@ Run `node .kb/.lore/bin/kb-ls.mjs [repo]`. If this repo isn't inited (no `.kb/.l
 
 ## No argument: all repos
 
-First sentence: how many repos use the lore, and the one thing that needs attention if any (a repo with stale knowledge, new or changed AI resources, an unfinished ticket, or a folder that no longer exists). Then a table, most recently used first:
+First sentence: how many repos use the lore, and the one thing that needs attention if any (a repo with stale knowledge, new or changed AI resources, an unfinished ticket, configuration not set yet, or a folder that no longer exists). Then a table, most recently used first:
 
-`repo | lore | kiến thức | domain | ticket dở | AI resource | lần cuối`
+`repo | lore | kiến thức | domain | ticket dở | AI resource | ngôn ngữ | model | file nhạy cảm | lần cuối`
 
 - lore: the version, or "chưa init";
 - kiến thức: entries and how many are not fresh;
-- AI resource: counts per decision, plus new or changed ones still to review.
+- AI resource: counts per decision, plus new or changed ones still to review;
+- ngôn ngữ, model, file nhạy cảm: the value, or "chưa đặt" when the next `lore:start` will ask for it.
 
 Mark the current repo. Say a repo's data is from its last session when it is more than a few days old.
 
 ## With a repo: its configuration
 
-Show, in short sections: path and remote, lore version and init time, runtime, domains (name, paths, entry count), branch prefix, people count and ticket sources, AI resource decisions with every `ignore`/`partial` and its note, open tickets with phase and branch. End with the next useful command for that repo if something needs attention (`/lore:init` to review new AI resources, `/lore:learn` or `/lore:prune` for stale knowledge, `/lore:start <id>` to resume).
+Show, in short sections: path and remote, lore version and init time, runtime, chat language, default models per role, sensitive-file patterns and how many ask rules are applied, confirmed report templates, domains (name, paths, entry count), branch prefix, people count and ticket sources, AI resource decisions with every `ignore`/`partial` and its note, open tickets with phase and branch. End with the next useful command for that repo if something needs attention (`/lore:init` to review new AI resources, `/lore:learn` or `/lore:prune` for stale knowledge, `/lore:start <id>` to resume).
 
 This command only reads. It changes no repo, registry entry or setting. A repo whose folder is gone stays listed and marked; say so, without removing it.

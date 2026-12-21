@@ -693,6 +693,16 @@ export function repoSummary(root, results) {
       overrides: st.decisions.filter(function (d) { return d.decision === 'ignore' || d.decision === 'partial'; })
         .map(function (d) { return d.path + ': ' + d.decision + (d.note ? ' (' + d.note + ')' : ''); }) };
   } catch (e) {}
+  const lang = readLoreLanguage(root);
+  s.chat_language = lang.chat;
+  s.chat_language_default = lang.checked;
+  const mb = y.match(/^models:[^\n]*\n((?:[ \t]+[^\n]*\n?)*)/m);
+  s.models = mb ? mb[1].split('\n').map(function (l) { return l.replace(/#.*$/, '').trim(); })
+    .filter(function (l) { return l && l.indexOf(':') > 0; }).join(', ') : '';
+  const sec = y.match(/^security:[^\n]*\n[ \t]+sensitive:\s*\[([^\]]*)\]/m);
+  s.sensitive = sec ? sec[1].split(',').map(function (x) { return x.trim().replace(/^["']|["']$/g, ''); }).filter(Boolean) : null;
+  try { s.ask_rules = JSON.parse(fs.readFileSync(path.join(kb, '.lore', 'security-rules.json'), 'utf8')).length; } catch (e) { s.ask_rules = 0; }
+  try { s.report_templates = fs.readdirSync(path.join(kb, 'reports', 'templates')).filter(function (f) { return /\.md$/.test(f); }).map(function (f) { return f.replace(/\.md$/, ''); }); } catch (e) { s.report_templates = []; }
   s.tickets = [];
   const work = path.join(kb, '.work');
   try {

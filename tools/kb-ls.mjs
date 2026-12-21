@@ -28,7 +28,7 @@ function aiLine(r) {
 
 if (!arg) {
   console.log('source: ' + (snapshot && fs.existsSync(snapshot) ? 'snapshot in .kb/.lore/repos.json' : 'user registry') + ', current repo refreshed live');
-  console.log('repo | path | lore | knowledge | domains | open tickets | AI resources | seen');
+  console.log('repo | path | lore | knowledge | domains | open tickets | AI resources | language | models | sensitive | seen');
   list.forEach(function (r) {
     const cur = r.path === root ? ' (current)' : '';
     if (!r.inited) {
@@ -37,7 +37,8 @@ if (!arg) {
     }
     console.log(r.name + cur + ' | ' + r.path + ' | ' + (r.lore_version || '?') + ' | ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh | ' +
       (r.domains || []).length + ' | ' + ((r.tickets || []).map(function (t) { return t.id + ' (' + t.phase + ')'; }).join(', ') || '-') +
-      ' | ' + aiLine(r) + ' | ' + ago(r.seen) + (r.missing ? ' | folder missing' : ''));
+      ' | ' + aiLine(r) + ' | ' + (r.chat_language || 'not set') + ' | ' + (r.models ? 'set' : 'defaults') +
+      ' | ' + (r.sensitive ? r.sensitive.length + ' patterns' : 'not set') + ' | ' + ago(r.seen) + (r.missing ? ' | folder missing' : ''));
   });
   process.exit(0);
 }
@@ -51,6 +52,10 @@ console.log('lore: ' + (r.lore_version || '?') + ', inited at ' + (r.inited_at |
 console.log('knowledge: ' + r.entries + ' entries, ' + r.not_fresh + ' not fresh');
 console.log('domains:');
 (r.domains || []).forEach(function (d) { console.log('  ' + d.name + ' | ' + d.entries + ' entries | ' + (d.paths.join(', ') || '-')); });
+console.log('chat language: ' + (r.chat_language || 'not set, asked at the next lore:start') + (r.chat_language_default ? ' (default when chosen: ' + r.chat_language_default + ')' : ''));
+console.log('models: ' + (r.models || 'not set, lore defaults; confirmed at the next lore:start'));
+console.log('sensitive files: ' + (r.sensitive ? r.sensitive.length + ' patterns (' + r.sensitive.join(', ') + '), ' + (r.ask_rules || 0) + ' ask rules applied' : 'not set, asked at the next lore:start'));
+console.log('report templates: ' + ((r.report_templates || []).join(', ') || '-'));
 console.log('branch prefix: ' + (r.prefix || '-'));
 console.log('people: ' + (r.people || 0) + ' | ticket sources: ' + (r.ticket_sources || '-'));
 console.log('AI resources: ' + aiLine(r));

@@ -25,7 +25,8 @@ Everything the workflow would change is simulated, not done:
 | Read code, git history, kb, the ticket | done for real |
 | Explore or review subagents | run for real, read-only |
 | Write the brief, `## Tiến độ`, `## Sai lệch` | written to `.kb/.work/debug/<ticket>.md` only |
-| `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions) | shown as the change that would be made, not written |
+| `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions, chat language, sensitive files, models) | shown as the change that would be made, not written |
+| `kb-secure.mjs apply` (ask rules in `.claude/settings.local.json`) | not run; shown as the rules that would be added |
 | `git fetch` | done (it changes no branch or file) |
 | `git switch`, `git worktree`, stash, discard, commit, push | not run; shown as the exact command |
 | Code edits and new tests in Phase B | not made; show the planned change per step (file, old logic → new logic, the test that would be written and why it would fail first) |

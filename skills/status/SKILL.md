@@ -16,6 +16,8 @@ This command only reads. It changes no file, branch or decision.
 - Git: current branch, `git status --short | wc -l`, and whether the current branch is the brief's `branch`.
 - Knowledge: `node .kb/.lore/bin/kb-check.mjs --count`.
 - AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`.
+- Language: `node .kb/.lore/bin/kb-lang.mjs` (its verdict).
+- Configuration: whether `.kb/lore.yaml` has `security:` and `models:`.
 
 ## Answer
 
@@ -24,6 +26,7 @@ First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông du
 - the current branch differs from the ticket's branch;
 - uncommitted changes;
 - stale knowledge entries;
-- new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants).
+- new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants);
+- configuration the next `lore:start` will ask for: the chat language (verdict `ask`), sensitive files (no `security:`), default models (no `models:`).
 
 Say how to continue: `/lore:start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore:start <link>`.
