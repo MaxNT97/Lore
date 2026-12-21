@@ -66,7 +66,7 @@ Phase C  Evaluation      independent review → independent QC → developer con
 | Capability | Mechanism |
 |---|---|
 | Measurement | After each turn, the `Stop` hook reads the Claude Code transcript, including subagents. Tokens are attributed to a ticket through its branch, and to a phase through timestamps recorded in the brief. `/lore:stats` reports tokens by ticket, phase, model and subagent. It also flags signs of waste: large outputs, repeated reads of the same file, oversized context without compaction, and models that do not match the task. |
-| Optimization | Test, lint and typecheck commands run through `kb-run`. The full log is written to a file; the context receives only a summary and the errors that are new compared with the baseline. Broad code exploration is delegated to a subagent on a low-cost model. Models are assigned by phase and ticket size. |
+| Optimization | Test, lint and typecheck commands run through `kb-run`. The full log is written to a file; the context receives only a summary and the errors that are new compared with the baseline. Broad code exploration is delegated to a subagent on a low-cost model. Models are assigned per role, confirmed per repository at initialization and adjustable per ticket. |
 
 ## Design principles
 
@@ -137,7 +137,7 @@ While a ticket is in progress, the developer responds in plain language, for exa
 
 ## Scope and limitations
 
-- **Version 0.7.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.8.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.

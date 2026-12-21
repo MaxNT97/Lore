@@ -52,17 +52,20 @@ Every checkpoint message follows the lore style (injected at session start) and 
 
 ## Models
 
-Strong model where a wrong judgment is expensive, cheap model where the work follows clear instructions.
+Strong model where a wrong judgment is expensive, cheap model where the work follows clear instructions. The models come from the ticket's brief (`models:`, confirmed at step 2), else from `models:` in `.kb/lore.yaml` (the repo default confirmed at init), else from this default table:
 
-| Work | Model |
-|---|---|
-| Phase A in the main session (root cause, options, plan) | opus |
-| Exploration subagent (`Explore`) | haiku; sonnet for subtle flows (async, state, many layers) |
-| Phase B in the main session | sonnet for size S/M, opus for L |
-| 3c plan review and 7a review subagents | opus (at least as strong as the author) |
-| 7c QC subagent, 7g handoff | sonnet |
+| Key | Work | Runs in | Default |
+|---|---|---|---|
+| `phase_a` | Phase A: understanding, root cause, options, plan | main session | opus |
+| `phase_b` | Phase B: implementation, verify, self-check | main session | sonnet for size S/M, opus for L |
+| `explore` | wide code search (`Explore`) | subagent | haiku |
+| `explore_complex` | code search through subtle flows (async, state, many layers) | subagent | sonnet |
+| `plan_review` | 3c plan review | subagent | opus |
+| `review` | 7a code review; at least as strong as the author | subagent | opus |
+| `qc` | 7c QC writes the cases and 7c' runs them | subagent | sonnet |
+| `handoff` | 7g handoff | subagent | sonnet |
 
-Subagents: pass `model` explicitly when you start them. The main session's model is the user's call (`/model`): never assume it changed; propose a switch only at the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway and the brief carries the decisions.
+Subagents: always pass `model` explicitly, from these keys. The main session's model is the user's call (`/model`): never assume it changed. When the brief's model for the current phase differs from the model this session runs on, say so once at the start of that phase and propose the switch; the natural point for Phase B is the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway.
 
 ## Language check (every ticket start, before gate 0a)
 
@@ -183,8 +186,9 @@ Suggested with evidence; the user decides:
 - variant (optional): `perf-crash` for a bug, `config-flag` for a feature;
 - size `S` (a few lines, clear scope), `M` (one area), `L` (several modules or high risk), based on the files and modules the quick read actually found;
 - **spec?** whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b; its `R…` and `AC…` become part of what gets locked.
+- **models for this ticket**: show the table of the Models section with the repo's values from `lore.yaml` (or the defaults, saying they are not confirmed for the repo yet), `phase_b` resolved for the proposed size, and a recommendation adjusted to this ticket where it matters, with the reason (e.g. size L or a root cause still unclear: `phase_b` opus and `explore_complex` for exploration; a one-line config change: the repo values as they are). Mark which rows run in the main session (the user switches with `/model`) and which are subagents (lore passes them). Ask through `AskUserQuestion`, as its own question in this step: `Dùng cấu hình này (Đề xuất)`, `Chỉnh cho ticket này` (the change in the free-text field), `Lưu làm mặc định của repo`; when `lore.yaml` has no `models:` yet, recommend `Lưu làm mặc định của repo` instead. Write the result as `models:` in the brief; update `lore.yaml` only for the last option.
 
-After the answer: read the matching references from `.kb/.lore/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant). If later evidence suggests a different type or size, ask; don't reclassify on your own.
+After the answer: read the matching references from `.kb/.lore/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant). If later evidence suggests a different type or size, ask; don't reclassify on your own. When the size changes, propose the matching `phase_b` model in the same question.
 
 ### Step 3: AI resources — CHECKPOINT (only if `kb-ai.mjs --changed` found any)
 
@@ -286,7 +290,7 @@ Also question the ticket itself when there is reason to: if the request looks li
    - what is explicitly out of scope.
    Last line: "Ông duyệt kế hoạch này không?" 
 
-3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model: opus`) with this brief, filled in:
+3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
    > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` (and the spec if listed), the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
    Save the findings under `## Review plan` in `.kb/.work/<ticket>.review.md`. Present them as an approval gate: for each finding, the dev's proposed handling (change the plan, or dispute with evidence); the user decides each. Update the root cause, plan and tests accordingly; a change of root cause or option goes back to that gate.
 
@@ -329,7 +333,7 @@ phase_log:
 ## Sai lệch
 ```
 
-Then suggest `/compact`, and the model for Phase B per the table ("Ticket M: nên đổi sang Sonnet bằng `/model sonnet` sau khi compact"). The user decides.
+Then suggest `/compact`, and the switch to the brief's `phase_b` model if this session runs on another one ("Ticket M: nên đổi sang Sonnet bằng `/model sonnet` sau khi compact"). The user decides.
 
 ## Phase B: implement the locked brief
 
@@ -377,7 +381,7 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 
 The author (this session) does not judge its own work. Review and QC run in fresh subagents that never see this conversation or your reasoning; they get only the locked brief, the spec, the diff since `locked_at` and the repo's rules. Fill in the ticket id and `locked_at` in the subagent briefs below; add nothing else from this conversation. Their findings go to `.kb/.work/<ticket>.review.md`. Set `phase: C` in the brief.
 
-7a. **Review**: start a fresh `general-purpose` subagent (no fork, `model: opus`) with this brief, filled in:
+7a. **Review**: start a fresh `general-purpose` subagent (no fork, `model` = the brief's `review`) with this brief, filled in:
    > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
    For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
 
@@ -385,7 +389,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
    **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
    **Review result — CHECKPOINT**: in its own message, the review outcome only: findings and how each was settled (fixed, disputed and ruled, open). Start QC only after the user accepts it.
 
-7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model: sonnet`) with this brief:
+7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model` = the brief's `qc`) with this brief:
    > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Hành vi mong đợi` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`, and return the table.
    Show the cases to the user in their own message, named by what they check, and ask "Các case kiểm thử này đủ chưa?". The user may add, drop or change cases.
 
@@ -399,7 +403,7 @@ The author (this session) does not judge its own work. Review and QC run in fres
 
 7f. **Sync with the base — CHECKPOINT** (only if needed): `git fetch origin <base>`, then `git rev-list --left-right --count origin/<base>...HEAD`. If the branch is behind, check whether the new base commits touch the files of this ticket (`git diff --stat HEAD...origin/<base> -- <files>`) and say so. Recommend: rebase when they touch the same files or the repo prefers linear history, merge when the repo's convention says so, or leave it when they don't overlap and the target branch accepts it. Run only what the user approves; after a rebase or merge, re-run the targeted tests through `kb-run` and report them. Never force-push without the user's explicit instruction.
 
-7g. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model: sonnet`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
+7g. **Handoff for human reviewer and QC**: in a `general-purpose` subagent (`model` = the brief's `handoff`) that follows the `lore:spec` skill, write `.kb/.work/<ticket>.handoff.md` with two parts in the readers' language:
    - **MR description** (Dev reviewer): problem, root cause, chosen option and rejected ones, the change by file, where to look hardest, what AI review found and how it was resolved. No Claude attribution.
    - **QC note**: how to set up and test, the test cases from `.kb/.work/<ticket>.qc.md` with AI results, manual cases still to run, risk areas, what was not verified.
 

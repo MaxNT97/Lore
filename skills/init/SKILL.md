@@ -31,6 +31,10 @@ The chat language is not fixed: it follows the AI's default language, confirmed 
 
 Unless `chat_language` is already set (re-init), ask in that default language, through `AskUserQuestion`, whether lore uses it in this repo: `Dùng <ngôn ngữ mặc định> (Đề xuất)` and the other likely languages (e.g. English or Vietnamese), free text for any other. Write the question and options themselves in the default language. Save the answer as `chat_language:` and the default language at that moment as `chat_language_default:` in `lore.yaml` (step 4), and use the chosen language for every later message of init. Documents follow the same language unless the user says otherwise.
 
+## 1c. Default models — CHECKPOINT
+
+Unless `models:` is already set in `.kb/lore.yaml` (re-init), propose the repo's default model for each role: the default table in the Models section of `lore:start`, one row per key, with what the role does, whether it runs in the main session (the user switches with `/model`) or a subagent (lore passes it), the proposed model and the reason in a few words (e.g. review at least as strong as the author, so findings the author missed are caught; QC writes cases from expected behavior, so a cheaper model is enough). Adjust the proposal to what the repo shows when it matters, and say why (e.g. a large monorepo with subtle async flows: `explore` sonnet). Ask through `AskUserQuestion`: `Dùng cấu hình này (Đề xuất)` or `Chỉnh sửa` (the change in the free-text field). Apply each change and show the table again until the user confirms; then record it as `models:` (step 4). Each ticket shows these values again at its classification step, where the user can change them for that ticket or save a new default.
+
 ## 2. AI resources: read, classify, let the user decide
 
 Every rule, harness, skill and hook aimed at AI agents in this repo either helps the lore or adds noise. Find all of them, understand what each does, and let the user decide which ones the lore follows.
@@ -103,6 +107,15 @@ playbooks: []   # ids of .kb/playbooks entries, proposed at the end of tickets a
 security:
   sensitive: [".env", ".env.*", ".npmrc", "*.pem", "*.key"]   # patterns and paths the agent asks before opening (step 2c); paths relative to the repo root
 chat_language: <answer of step 1b, e.g. vietnamese | english>
+models:   # step 1c, confirmed by the user; keys and roles in the Models section of lore:start
+  phase_a: opus
+  phase_b: {S: sonnet, M: sonnet, L: opus}
+  explore: haiku
+  explore_complex: sonnet
+  plan_review: opus
+  review: opus
+  qc: sonnet
+  handoff: sonnet
 chat_language_default: <the default AI language when the user chose, e.g. vietnamese>
 address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
 people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person
@@ -172,4 +185,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line, the protected sensitive files in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line, the protected sensitive files in one line, the default models in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.

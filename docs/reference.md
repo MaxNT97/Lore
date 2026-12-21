@@ -128,15 +128,19 @@ Lore reports ticket progress as a compact workflow dashboard rather than narrati
 
 ### Model allocation
 
-| Work | Model |
-|---|---|
-| Phase A (root cause, approach, plan) | opus |
-| Code exploration (Explore subagent) | haiku; sonnet for complex flows |
-| Phase B | sonnet for `S` and `M` tickets, opus for `L` |
-| Review | opus |
-| QC, handoff | sonnet |
+Each repository has its own default model per role, proposed and confirmed by the developer at `/lore:init` and stored as `models:` in `lore.yaml`. The proposal starts from this table, adjusted to the repository when there is a reason:
 
-Lore passes the model to each subagent. The main session's model is changed by the developer (`/model`); Lore only suggests a change at approval, just before `/compact`, because the cache has to be rebuilt at that point anyway.
+| Role | Runs in | Proposed default |
+|---|---|---|
+| Phase A (understanding, root cause, approach, plan) | main session | opus |
+| Phase B (implementation, verification, self-check) | main session | sonnet for `S` and `M` tickets, opus for `L` |
+| Code exploration | Explore subagent | haiku; sonnet for complex flows |
+| Plan review | subagent | opus |
+| Code review | subagent | opus, at least as strong as the author |
+| QC (writing and running test cases) | subagent | sonnet |
+| Handoff | subagent | sonnet |
+
+At each ticket's classification step, Lore shows the repository's configuration with a recommendation adjusted to the ticket's size and uncertainty; the developer keeps it, changes it for this ticket only, or saves it as the new default. The result is stored in the ticket brief. Lore passes the model to each subagent. The main session's model is changed by the developer (`/model`); when it differs from the brief, Lore says so at the start of the phase and suggests the switch, preferably at approval, just before `/compact`, because the cache has to be rebuilt at that point anyway. Repositories initialized before this feature are asked once, at their next ticket.
 
 ## Knowledge base
 

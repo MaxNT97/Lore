@@ -21,7 +21,7 @@ Show the user one line before starting: target, base, files and lines changed, s
 
 ## 2. Review
 
-Start a fresh `general-purpose` subagent (`model: opus`) with the reviewer brief from `lore:start` 7a, replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
+Start a fresh `general-purpose` subagent (`model` = `models.review` in `.kb/lore.yaml`, default opus) with the reviewer brief from `lore:start` 7a, replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
 
 ## 3. QC suggestions
 

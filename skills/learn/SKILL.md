@@ -22,7 +22,7 @@ For every entry of the area that is `stale` or `broken`: read `git diff <verifie
 
 ## 3. Read the code
 
-Use an Explore subagent (`model: haiku`; `sonnet` if the flow is complex), giving it the existing map if any, to confirm or correct it. Ask it to return roles with file paths, not file contents:
+Use an Explore subagent (`model` = `models.explore` in `.kb/lore.yaml`, default haiku; `models.explore_complex`, default sonnet, if the flow is complex), giving it the existing map if any, to confirm or correct it. Ask it to return roles with file paths, not file contents:
 
 - entry points, and who calls into the area;
 - state and data model;
