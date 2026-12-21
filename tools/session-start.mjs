@@ -16,7 +16,7 @@ const root = findRoot(start);
 let skillMsg = '';
 if (!syncOnly) {
   try {
-    if (removeUserSkill() === 'removed') skillMsg = 'lore: đã gỡ lệnh /lore cũ trong ~/.claude/skills; các lệnh giờ dùng dạng /lore:<lệnh>, ví dụ /lore:start';
+    if (removeUserSkill() === 'removed') skillMsg = 'lore: removed the old /lore command from ~/.claude/skills; commands now use the /lore:<command> form, e.g. /lore:start';
   } catch (e) {}
 }
 if (!root) {
@@ -80,9 +80,9 @@ try {
     }
   };
   const msgs = [];
-  if (bad) msgs.push(bad + ' mục kiến thức lỗi thời');
-  if (prune) msgs.push('nên chạy /lore:prune (' + prune + ')');
-  if (aiNew) msgs.push(aiNew + ' AI resource mới hoặc đã đổi, sẽ hỏi ở ticket tới');
+  if (bad) msgs.push(bad + ' knowledge entries outdated');
+  if (prune) msgs.push('consider /lore:prune (' + prune + ')');
+  if (aiNew) msgs.push(aiNew + ' AI resources new or changed, raised at the next ticket');
   if (msgs.length) out.systemMessage = 'lore: ' + msgs.join(', ');
   if (skillMsg) out.systemMessage = out.systemMessage ? out.systemMessage + '\n' + skillMsg : skillMsg;
   process.stdout.write(JSON.stringify(out));

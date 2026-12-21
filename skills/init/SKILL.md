@@ -11,7 +11,7 @@ If the session context has no lore style (repos not inited yet, or outside a rep
 Hard rules:
 - Never create, edit, move or copy the repo's own agent config (CLAUDE.md, AGENTS.md, `.agents/`, `.claude/rules`, `.claude/skills`, `.claude/settings.json`, `.cursor*`, `.codex`). Read only. Repo rules win over anything in `.kb/`.
 - Never touch `.gitignore` or commit anything. Lore files stay untracked.
-- Every convention needs evidence (file path, command output or commit sample). No evidence → write `chưa rõ`. Never invent a rule.
+- Every convention needs evidence (file path, command output or commit sample). No evidence → write `unknown`. Never invent a rule.
 - Run all commands from inside the repo with repo-relative paths. Some repos have guardrail hooks that block paths outside the repo; if a command is blocked, do not work around it: note it and tell the user at the end.
 
 ## 1. Preflight
@@ -29,11 +29,11 @@ ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 
 The chat language is not fixed: it follows the AI's default language, confirmed by the user per repo. Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-lang.mjs"`. Its `default` line gives the default AI language: the Claude Code `language` setting if one is set; otherwise take it from the language the user's CLAUDE.md or memory asks for, else from the language of the user's messages.
 
-Unless `chat_language` is already set (re-init), ask in that default language, through `AskUserQuestion`, whether lore uses it in this repo: `Dùng <ngôn ngữ mặc định> (Đề xuất)` and the other likely languages (e.g. English or Vietnamese), free text for any other. Write the question and options themselves in the default language. Save the answer as `chat_language:` and the default language at that moment as `chat_language_default:` in `lore.yaml` (step 4), and use the chosen language for every later message of init. Documents follow the same language unless the user says otherwise.
+Unless `chat_language` is already set (re-init), ask in that default language, through `AskUserQuestion`, whether lore uses it in this repo: `Use <default language> (Recommended)` and the other likely languages (e.g. English or Vietnamese), free text for any other. Write the question and options themselves in the default language. Save the answer as `chat_language:` and the default language at that moment as `chat_language_default:` in `lore.yaml` (step 4), and use the chosen language for every later message of init. Documents follow the same language unless the user says otherwise.
 
 ## 1c. Default models — CHECKPOINT
 
-Unless `models:` is already set in `.kb/lore.yaml` (re-init), propose the repo's default model for each role: the default table in the Models section of `lore:start`, one row per key, with what the role does, whether it runs in the main session (the user switches with `/model`) or a subagent (lore passes it), the proposed model and the reason in a few words (e.g. review at least as strong as the author, so findings the author missed are caught; QC writes cases from expected behavior, so a cheaper model is enough). Adjust the proposal to what the repo shows when it matters, and say why (e.g. a large monorepo with subtle async flows: `explore` sonnet). Ask through `AskUserQuestion`: `Dùng cấu hình này (Đề xuất)` or `Chỉnh sửa` (the change in the free-text field). Apply each change and show the table again until the user confirms; then record it as `models:` (step 4). Each ticket shows these values again at its classification step, where the user can change them for that ticket or save a new default.
+Unless `models:` is already set in `.kb/lore.yaml` (re-init), propose the repo's default model for each role: the default table in the Models section of `lore:start`, one row per key, with what the role does, whether it runs in the main session (the user switches with `/model`) or a subagent (lore passes it), the proposed model and the reason in a few words (e.g. review at least as strong as the author, so findings the author missed are caught; QC writes cases from expected behavior, so a cheaper model is enough). Adjust the proposal to what the repo shows when it matters, and say why (e.g. a large monorepo with subtle async flows: `explore` sonnet). Ask through `AskUserQuestion`: `Use this configuration (Recommended)` or `Edit` (the change in the free-text field). Apply each change and show the table again until the user confirms; then record it as `models:` (step 4). Each ticket shows these values again at its classification step, where the user can change them for that ticket or save a new default.
 
 ## 2. AI resources: read, classify, let the user decide
 
@@ -52,7 +52,7 @@ Every rule, harness, skill and hook aimed at AI agents in this repo either helps
 | `conflict` | Contradicts the lore or the user's own preferences (communication style, address forms, how many questions to ask, workflow mandates, scope limits) | Ask |
 | `noise` | Unrelated to ticket work (other tools' config, skills for other tasks, local debug files) | Propose ignoring; ask |
 
-**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | nó làm gì | tự nạp? | đi theo repo hay chỉ máy này | đề xuất`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the lore works with the user (e.g. "rule này cấm xưng hô và chỉ cho hỏi một câu, trong khi lore:start cần hỏi đủ câu hỏi ở mỗi bước"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
+**Ask in one message.** Lead with one sentence on what the repo has and how many items need a decision. Then a table: `resource | what it does | auto-loaded? | shared with the repo or this machine only | recommendation`. For each `conflict`, quote the conflicting line and say plainly what it would change in how the lore works with the user (e.g. "this rule allows only one question at a time, while lore:start needs to ask every open question of a step"), and offer: follow, follow partly (say which part to drop), or ignore. For `noise`, offer ignore or follow. List `safety` items in one line, as followed. A local file that looks personal (e.g. a personal style rule) is worth asking about as a possible `learn` source, not dismissing as noise.
 
 Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/rules/`, skills, hooks) still load; the lore can only tell Claude, each session, which parts the user chose to override.
 
@@ -62,7 +62,7 @@ Be honest about limits: files Claude Code loads on its own (CLAUDE.md, `.claude/
 
 Decide with the user which files the agent must ask before opening (rules in `skills/start/references/security.md`). Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-secure.mjs" scan`. It looks only at names and paths, never at content: `standard` rows match the standard patterns (`.env*`, `.npmrc`, keys, certificates, credentials), `candidate` rows are files with unusual names that may hold secrets (config files named after tokens or credentials, production or local config, git-ignored local config, key or certificate directories). Never open any of them to check; never grep their content.
 
-Present the result as a short report: the standard patterns that will always apply, then each file found with why it was flagged. Then ask through `AskUserQuestion` (multiSelect) which files and patterns to protect: the standard patterns as one option `(Đề xuất)`, each standard file and each candidate as its own option, recommended where the reason is strong; the free-text field lets the user add paths or patterns the scan could not see. A file read by an existing repo guardrail (`.aiignore`, a secret-scan config) is listed as already covered. Record the answer as `security.sensitive` (step 4); step 5 turns it into Claude Code ask rules. Re-init only asks about files not decided yet.
+Present the result as a short report: the standard patterns that will always apply, then each file found with why it was flagged. Then ask through `AskUserQuestion` (multiSelect) which files and patterns to protect: the standard patterns as one option `(Recommended)`, each standard file and each candidate as its own option, recommended where the reason is strong; the free-text field lets the user add paths or patterns the scan could not see. A file read by an existing repo guardrail (`.aiignore`, a secret-scan config) is listed as already covered. Record the answer as `security.sensitive` (step 4); step 5 turns it into Claude Code ask rules. Re-init only asks about files not decided yet.
 
 ## 3. Gather evidence
 
@@ -70,7 +70,7 @@ Read only what exists; skip silently what doesn't.
 
 - Commit: `.git/hooks/commit-msg`, `.githooks/`, `.husky/`, `core.hooksPath` (`git config core.hooksPath`), commitlint config (`commitlint.config.*`, `.commitlintrc*`, `package.json` → `commitlint`), `git log --no-merges -n 50 --format=%s`, `git log --merges -n 10 --format=%s`.
 - Code style: `.editorconfig`, `.prettierrc*`, `eslint.config.*`/`.eslintrc*`, `stylelint.config.*`, `tsconfig.json` (strict, paths), `.gitattributes`.
-- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, lockfile type (for `.npmrc` and `.yarnrc.yml`, note only that they exist; never read them, they often hold registry tokens), CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses. Then compare with this machine: `node -v` in the session's shell. If it doesn't satisfy the required version, look for an installed one (`~/.nvm/versions/node/`, `fnm list`, `volta list`, `n ls`) and record the exact command that makes the matching version first in PATH for one shell call, e.g. `export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`. Prefer the absolute bin path over `nvm use`, since each shell call starts fresh. If no matching version is installed, record "chưa cài" and tell the user in the report.
+- Runtime/env: `package.json` (`engines`, `scripts`, `packageManager`), `.nvmrc`, `.node-version`, `.tool-versions`, lockfile type (for `.npmrc` and `.yarnrc.yml`, note only that they exist; never read them, they often hold registry tokens), CI files (`.gitlab-ci.yml`, `.github/workflows/`, `appveyor.yml`) for the Node version and commands CI uses. Then compare with this machine: `node -v` in the session's shell. If it doesn't satisfy the required version, look for an installed one (`~/.nvm/versions/node/`, `fnm list`, `volta list`, `n ls`) and record the exact command that makes the matching version first in PATH for one shell call, e.g. `export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`. Prefer the absolute bin path over `nvm use`, since each shell call starts fresh. If no matching version is installed, record "not installed" and tell the user in the report.
 - Test: `jest.config.*`, `vitest.config.*`, `karma*`, `playwright.config.*`, test dirs, `scripts.test*`. Do not run the suite during init. Record the exact commands (one file, the whole suite, typecheck, lint) so later tickets can pass them to `kb-run.mjs` without rediscovering them.
 - Profile: repo name, remote URL host/path (`git remote get-url origin`), main languages (by top-level dirs and config), monorepo/submodules (`.gitmodules`).
 - Address: if the user's CLAUDE.md or memory states how Claude addresses the user, record it under `address:`; don't ask during init.
@@ -95,9 +95,9 @@ ai_resources:   # decision: follow | learn | partial | ignore
   - {path: .claude/rules/always/baseline-communication.md, class: conflict, decision: partial, note: "drop: no address forms, one question only; keep: no fabricated facts"}
   - {path: .codex/, class: noise, decision: ignore}
 runtime:
-  node: <version or "chưa rõ"> # evidence: .nvmrc / engines / CI
-  switch: <command that puts the matching node first in PATH, or "" if the default already matches, or "chưa cài">
-  package_manager: <npm|yarn|pnpm|chưa rõ>
+  node: <version or "unknown"> # evidence: .nvmrc / engines / CI
+  switch: <command that puts the matching node first in PATH, or "" if the default already matches, or "not installed">
+  package_manager: <npm|yarn|pnpm|unknown>
 conventions:
   commit: conventions/commit.md
   code: conventions/code.md
@@ -142,7 +142,7 @@ sources:
 deps: []
 ---
 - <fact> (evidence: <path or sample>)
-- <unknown thing>: chưa rõ
+- <unknown thing>: unknown
 ```
 
 - `sources` = the repo files the facts depend on (configs, hooks, package.json). Commit-log samples are not sources; say "from last 50 commits" in the bullet.
@@ -166,7 +166,7 @@ Then write the sensitive-file rules: `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-secur
 node "${CLAUDE_PLUGIN_ROOT}/tools/session-start.mjs" --sync
 ```
 
-If that is blocked (guardrail) or fails, tell the user: "Chạy /clear (hoặc mở lại session), hook SessionStart sẽ chép tools vào .kb/.lore", then finish the steps below with git directly: fill each `blob` from `git rev-parse HEAD:<path>`, `verified_at` from `git rev-parse --short=12 HEAD`, and write `.kb/INDEX.md` by hand in the format below.
+If that is blocked (guardrail) or fails, tell the user: "Run /clear (or reopen the session); the SessionStart hook will copy the tools into .kb/.lore", then finish the steps below with git directly: fill each `blob` from `git rev-parse HEAD:<path>`, `verified_at` from `git rev-parse --short=12 HEAD`, and write `.kb/INDEX.md` by hand in the format below.
 
 Otherwise stamp each entry and build the index:
 
@@ -185,4 +185,4 @@ id | topic | summary | status
 
 ## 7. Report
 
-First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | chưa rõ. Then the `ai_resources` decisions in one line, the protected sensitive files in one line, the default models in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.
+First sentence: done or not, and what needs the user (blocked steps, `/clear` to install tools). Then a table, convention | what was found (with evidence) | unknown. Then the `ai_resources` decisions in one line, the protected sensitive files in one line, the default models in one line (or the open AI-resource question, if not answered yet), proposed domains if any (ask), a question asking which modules the user considers good design exemplars (never guess them; for each one named, read it and propose an `arch-<name>` entry in the `lore:design` format, written only after the user approves), and the next step: `/lore:start <ticket>`.

@@ -6,7 +6,7 @@ argument-hint: "[--stale-days N]"
 
 # lore:prune
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 A smaller, better-grouped knowledge base makes `kb-pick` choose better and every ticket load fewer tokens. Every change here is a proposal; nothing moves without the user's approval.
 
@@ -30,7 +30,7 @@ The signals point at candidates; decide with the content, reading the entries in
 
 ## 3. Propose
 
-First sentence: the size now and after (entries, domains), and the one change that matters most. Then one table: `thay đổi | mục | lý do (số liệu từ kb-prune) | ảnh hưởng`. Merges show the resulting name, paths and the combined map (at most ~10 key files). The user approves all, some, or edits.
+First sentence: the size now and after (entries, domains), and the one change that matters most. Then one table: `change | entry | reason (kb-prune data) | impact`. Merges show the resulting name, paths and the combined map (at most ~10 key files). The user approves all, some, or edits.
 
 ## 4. Apply
 

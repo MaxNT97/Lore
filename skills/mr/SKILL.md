@@ -6,7 +6,7 @@ argument-hint: "[ticket id]"
 
 # lore:mr
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 The reader is the human reviewer: they should understand what changed and where to look hardest without opening the ticket.
 
@@ -19,7 +19,7 @@ The reader is the human reviewer: they should understand what changed and where 
 
 ## 2. Follow the repo's format
 
-- **Template**: `.gitlab/merge_request_templates/*.md` or `.github/pull_request_template.md` / `.github/PULL_REQUEST_TEMPLATE/`. With several, pick by the ticket type (bug → bug fix, feature → feature, refactor, improvement…) and say which one; ask if unclear. Keep every section, checkbox and quick action (`/label …`) of the template; fill sections from the brief, and mark a section "chưa rõ" rather than invent content.
+- **Template**: `.gitlab/merge_request_templates/*.md` or `.github/pull_request_template.md` / `.github/PULL_REQUEST_TEMPLATE/`. With several, pick by the ticket type (bug → bug fix, feature → feature, refactor, improvement…) and say which one; ask if unclear. Keep every section, checkbox and quick action (`/label …`) of the template; fill sections from the brief, and mark a section "unknown" rather than invent content.
 - **Title**: the repo's commit convention (`.kb/conventions/commit.md`, or a commit-message skill the user chose to follow in `ai_resources`, e.g. `[PROJ-###] type(scope): subject`, ASCII if the hook requires it).
 - **People**: never invent reviewer names or @mentions. Ask who reviews, or leave the template placeholder as is.
 - **Language**: the language of the template and recent MRs; ask if mixed.

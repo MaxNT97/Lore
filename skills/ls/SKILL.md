@@ -16,12 +16,12 @@ Run `node .kb/.lore/bin/kb-ls.mjs [repo]`. If this repo isn't inited (no `.kb/.l
 
 First sentence: how many repos use the lore, and the one thing that needs attention if any (a repo with stale knowledge, new or changed AI resources, an unfinished ticket, configuration not set yet, or a folder that no longer exists). Then a table, most recently used first:
 
-`repo | lore | kiến thức | domain | ticket dở | AI resource | ngôn ngữ | model | file nhạy cảm | lần cuối`
+`repo | lore | knowledge | domains | open tickets | AI resources | language | models | sensitive files | last seen`
 
-- lore: the version, or "chưa init";
-- kiến thức: entries and how many are not fresh;
+- lore: the version, or "not initialized";
+- knowledge: entries and how many are not fresh;
 - AI resource: counts per decision, plus new or changed ones still to review;
-- ngôn ngữ, model, file nhạy cảm: the value, or "chưa đặt" when the next `lore:start` will ask for it.
+- language, models, sensitive files: the value, or "not set" when the next `lore:start` will ask for it.
 
 Mark the current repo. Say a repo's data is from its last session when it is more than a few days old.
 

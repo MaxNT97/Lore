@@ -6,7 +6,7 @@ argument-hint: "<what to remember>"
 
 # lore:add
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 The entry will be read later by someone, or a model, with no context from today. It must make sense on its own.
 
@@ -19,7 +19,7 @@ The entry will be read later by someone, or a model, with no context from today.
 
 ## 2. Ground it
 
-Find the files the fact depends on and check the claim against them. If the code says otherwise, show the user the evidence before writing anything. If it can't be verified, the bullet says so ("chưa kiểm chứng").
+Find the files the fact depends on and check the claim against them. If the code says otherwise, show the user the evidence before writing anything. If it can't be verified, the bullet says so ("not verified").
 
 ## 3. Propose
 

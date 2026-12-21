@@ -84,7 +84,7 @@ names.forEach(function (f) {
     id: id, status: status, phase: phaseAtEnd, type: meta.type || '', variant: meta.variant || '', size: meta.size || '',
     branch: meta.branch || '', base: meta.base || '', started: started, doneAt: doneAt,
     returnsToA: log.filter(function (p, i) { return i > 0 && p.phase === 'A'; }).length,
-    deviations: section(parsed.body, 'Sai lệch').length,
+    deviations: section(parsed.body, '(?:Deviations|Sai lệch)').length,
     step: meta.step || '', title: title(parsed.body),
     phases: inside.map(function (p) { return p.phase + '@' + iso(p.at); }).join(', ')
   });

@@ -8,7 +8,7 @@ argument-hint: "[ticket id | --branch B | --days N]"
 
 If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 The lore's Stop hook records token usage after every turn into `.kb/.lore/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
 
@@ -16,7 +16,7 @@ Run `node .kb/.lore/bin/kb-stats.mjs <args>`. No argument: the ticket of the cur
 
 ## Answer
 
-First sentence: the total and where most of it went, e.g. "PROJ-123 dùng khoảng 4,1M token, 70% ở Phase A, gần hết là opus đọc lại context lớn."
+First sentence: the total and where most of it went, e.g. "PROJ-123 used about 4.1M tokens, 70% in Phase A, mostly opus re-reading a large context."
 
 Then a small table: phase (if `phase_log` exists), model, and main session vs subagents, each with its share.
 

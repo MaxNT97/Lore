@@ -6,7 +6,7 @@ argument-hint: "[branch | MR link] [vs <base>]"
 
 # lore:review
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 For a ticket being worked with `lore:start`, its Phase C already does this; use this command for everything else.
 
@@ -25,11 +25,11 @@ Start a fresh `general-purpose` subagent (`model` = `models.review` in `.kb/lore
 
 ## 3. QC suggestions
 
-For a lore ticket, QC is its own role: run `lore:start` 7c after this review is accepted, not here. For any other change, propose test cases from the change (`TC | điều kiện / bước | kết quả mong đợi | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
+For a lore ticket, QC is its own role: run `lore:start` 7c after this review is accepted, not here. For any other change, propose test cases from the change (`TC | conditions / steps | expected result | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
 
 ## 4. Report
 
-First sentence: whether the change looks ready, and the one or two findings that decide it. Then the findings table `id | mức | file:line | vấn đề | tình huống làm hỏng`, then the TCs. Save to `.kb/.work/review-<target-slug>.md`.
+First sentence: whether the change looks ready, and the one or two findings that decide it. Then the findings table `id | severity | file:line | issue | failure scenario`, then the TCs. Save to `.kb/.work/review-<target-slug>.md`.
 
 - Own branch: offer to fix each finding; the user decides which.
 - Someone else's branch: change nothing. Offer comment drafts in the colleague tone of `lore:start` (address forms from `people:`); never post them yourself.

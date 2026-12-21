@@ -6,13 +6,13 @@ argument-hint: "[ticket id]"
 
 # lore:status
 
-Guard: if `.kb/lore.yaml` does not exist, reply "Repo chưa init lore, chạy /lore:init" and stop.
+Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
 This command only reads. It changes no file, branch or decision.
 
 ## Gather
 
-- Tickets: the brief named in the argument, otherwise every `.kb/.work/<ticket>.md` whose `phase` is not `done`. From each, read the frontmatter (`phase`, `branch`, `base`, `locked_at`), the open items under `## Câu hỏi` (count blocking ones), the last line of `## Tiến độ`, and whether `<ticket>.review.md`, `.handoff.md` or `.mr.md` exist.
+- Tickets: the brief named in the argument, otherwise every `.kb/.work/<ticket>.md` whose `phase` is not `done`. From each, read the frontmatter (`phase`, `branch`, `base`, `locked_at`), the open items under `## Questions` (count blocking ones), the last line of `## Progress`, and whether `<ticket>.review.md`, `.handoff.md` or `.mr.md` exist.
 - Git: current branch, `git status --short | wc -l`, and whether the current branch is the brief's `branch`.
 - Knowledge: `node .kb/.lore/bin/kb-check.mjs` (the not-fresh entries, and a `prune suggested` line when the knowledge base has grown past its thresholds).
 - AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`.
@@ -21,7 +21,7 @@ This command only reads. It changes no file, branch or decision.
 
 ## Answer
 
-First sentence: what the user should do next, e.g. "PROJ-123 đang chờ ông duyệt kế hoạch, còn 2 câu cần trả lời." Then the full dashboard of `.kb/.lore/refs/reporting.md` for the ticket, rebuilt from the brief (`phase`, `step`, `## Tiến độ`). With more than one open ticket, instead a table `ticket | giai đoạn | bước hiện tại | nhánh | đang chờ`, and the dashboard only for the ticket named in the argument. Then one line each, only when non-zero or wrong:
+First sentence: what the user should do next, e.g. "PROJ-123 is waiting for your plan approval; 2 questions are still open." Then the full dashboard of `.kb/.lore/refs/reporting.md` for the ticket, rebuilt from the brief (`phase`, `step`, `## Progress`). With more than one open ticket, instead a table `ticket | phase | current step | branch | waiting for`, and the dashboard only for the ticket named in the argument. Then one line each, only when non-zero or wrong:
 
 - the current branch differs from the ticket's branch;
 - uncommitted changes;

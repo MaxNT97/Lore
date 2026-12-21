@@ -26,12 +26,12 @@ function classify(rel, ignored) {
   const base = path.posix.basename(rel);
   if (SAMPLE.test(base)) return null;
   for (let i = 0; i < STANDARD.length; i++) {
-    if (STANDARD_RE[i].test(base)) return { kind: 'standard', reason: 'mẫu tiêu chuẩn ' + STANDARD[i] };
+    if (STANDARD_RE[i].test(base)) return { kind: 'standard', reason: 'standard pattern ' + STANDARD[i] };
   }
   if (DOC.test(base) || !secretDirAllowed || !DATA.test(base)) return null;
-  if (NAME_HINT.test(base)) return { kind: 'candidate', reason: 'file config có tên gợi ý chứa thông tin xác thực' };
-  if (ENV_CONFIG.test(base)) return { kind: 'candidate', reason: 'config theo môi trường' };
-  if (ignored && /(config|settings|conf)/i.test(base)) return { kind: 'candidate', reason: 'config cục bộ' };
+  if (NAME_HINT.test(base)) return { kind: 'candidate', reason: 'config file whose name suggests credentials' };
+  if (ENV_CONFIG.test(base)) return { kind: 'candidate', reason: 'environment-specific config' };
+  if (ignored && /(config|settings|conf)/i.test(base)) return { kind: 'candidate', reason: 'local config' };
   return null;
 }
 
@@ -48,11 +48,11 @@ function scan(root) {
     seen[rel] = true;
     if (/\/$/.test(rel)) {
       const dir = rel.replace(/\/$/, '');
-      if (!SKIP_DIR.test(rel) && SECRET_DIR.test(path.posix.basename(dir))) rows.push(['candidate', dir + '/**', 'thư mục có tên gợi ý chứa khoá hoặc chứng chỉ, bị git ignore']);
+      if (!SKIP_DIR.test(rel) && SECRET_DIR.test(path.posix.basename(dir))) rows.push(['candidate', dir + '/**', 'directory whose name suggests keys or certificates, git-ignored']);
       return;
     }
     const c = classify(rel, ignored);
-    if (c) rows.push([c.kind, rel, c.reason + (ignored ? ', bị git ignore' : '')]);
+    if (c) rows.push([c.kind, rel, c.reason + (ignored ? ', git-ignored' : '')]);
   }
   listFiles(root, ['ls-files', '-co', '--exclude-standard']).forEach(function (f) { add(f, false); });
   listFiles(root, ['ls-files', '-oi', '--exclude-standard', '--directory']).forEach(function (f) { add(f, true); });

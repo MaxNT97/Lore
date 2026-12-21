@@ -6,13 +6,15 @@ argument-hint: "<ticket link | ticket id | description>"
 
 # lore:start
 
-Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("This repo is not initialized for lore; run /lore:init") and stop.
 
 Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`), or in the brief's `chat_language` when the user chose one for this ticket only. Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket. Data security follows `.kb/.lore/refs/security.md` in every phase and role: sensitive files are opened only after the user agrees, secrets and user data never appear in chat, `.kb`, the brief, commits or MRs.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 
 Phase times: whenever the brief is created and whenever its `phase` changes (A, B, C, done, or back to A), append `  - {phase: <X>, at: "<UTC time>"}` under `phase_log:` in its frontmatter, using `date -u +%Y-%m-%dT%H:%M:%SZ`. The first entry is phase A at the time the ticket was started, even if the brief is created later. `kb-stats` uses these times to split token usage by phase.
+
+Briefs written by earlier lore versions may use Vietnamese section names (`## Câu hỏi`, `## Sai lệch`, `## Tiến độ`, `- Vấn đề:` and the other brief fields): read them as the matching English sections and keep writing under the names the brief already uses.
 
 ## Three separate roles
 
@@ -28,17 +30,17 @@ Each role's messages cover only that role's work and the step in progress. Don't
 
 ## Checkpoints
 
-The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. **When anything is uncertain, ask; never assume silently.** This covers facts you could not verify, the intent of the ticket, which option fits, whether something is the user's call, and how to name or record things. Ask with a recommendation and buttons; state what you would assume and why, and proceed only on the user's answer. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. Every checkpoint carries your recommendation, so the user can answer in one word: for each choice, mark exactly one option as `Đề xuất` with the one or two reasons that decide it; for each open question, the answer you would assume. The user still decides: a generic go-ahead ("ok", "tạo đi", "làm đi") accepts exactly what you marked as recommended and nothing else. If you marked no recommendation, or the go-ahead could mean more than one thing, ask which one; never take the first option or an unmarked favorite. If the user pushes back, revise and present the checkpoint again.
+The user makes the decisions, including the ones that look obvious. Never settle on your own: the ticket type and size, an ambiguity in the ticket, the root cause, the option, the plan, or a change of any of these later. **When anything is uncertain, ask; never assume silently.** This covers facts you could not verify, the intent of the ticket, which option fits, whether something is the user's call, and how to name or record things. Ask with a recommendation and buttons; state what you would assume and why, and proceed only on the user's answer. At a **CHECKPOINT**, present what is asked, end your turn, and wait. Only an explicit answer from the user passes it ("ok", a choice, an edit). Silence, your own confidence or an earlier approval of something else does not. Every checkpoint carries your recommendation, so the user can answer in one word: for each choice, mark exactly one option as `Recommended` with the one or two reasons that decide it; for each open question, the answer you would assume. The user still decides: a generic go-ahead ("ok", "create it", "go ahead") accepts exactly what you marked as recommended and nothing else. If you marked no recommendation, or the go-ahead could mean more than one thing, ask which one; never take the first option or an unmarked favorite. If the user pushes back, revise and present the checkpoint again.
 
-**Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Tiếp theo sẽ đến phần <tên bước kế tiếp>, hoặc ông cần tôi làm rõ thêm vấn đề gì không?" (with the user's address form, no particles like "nhé", "nha"), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, answer it, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
+**Never move on by yourself.** The user often has questions between steps. After an answer settles a step, gate or phase, record it, confirm in one line what was settled, then ask before starting the next one: "Next comes <next step name>, or is there anything you want me to clarify first?" (with the user's address form, no softening particles), and end your turn. Start the next step only on a go-ahead. If the user asks something instead, answer it, then ask the same question again. This holds at every transition: between the steps and gates of Phase A, from the lock to Phase B, between the steps of Phase B, from Phase B to review, from review to QC, and before write-back. The only exception is when the user explicitly says to run several steps in a row; that permission covers only the steps they named.
 
 **Ask with buttons.** Whenever you ask the user to choose or approve (a recommendation, an option, a base branch, a classification, a question with a default, a transition), write the content of the step as text first, then ask through the `AskUserQuestion` tool so the user can click or type:
-- The detail (evidence, tables, reasoning) stays in the text above; the buttons carry only the gist. Each label is a short summary of one option (a few words, e.g. "release/26.12.20", "Sửa ở parser"), with a one-line description of what happens if chosen. No evidence or reasoning inside the dialog.
-- Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Đề xuất)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
+- The detail (evidence, tables, reasoning) stays in the text above; the buttons carry only the gist. Each label is a short summary of one option (a few words, e.g. "release/26.12.20", "Fix in the parser"), with a one-line description of what happens if chosen. No evidence or reasoning inside the dialog.
+- Clicking is the default way to answer: cover the answers the user is likely to give, so typing is needed only for something unexpected. Recommended option first, its label ending in "(Recommended)"; 2–4 options. The tool always adds a free-text field, so don't add an "Other" option.
 - The question stands on its own (the dialog may hide your text): name the step just finished and the one that comes next, or the decision being made.
 - Up to 4 questions in one call, only those of the current step.
-- Transitions: question "<Bước vừa xong> đã hoàn thành. Tiếp theo là <bước kế tiếp>?", options `Approve` (start the next step) and `Làm rõ thêm` (ask the user what to clarify, answer, then ask again). Before the last step (Tổng kết), the first option is `Hoàn thành ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
-- **Every decision point has a select with a recommendation, without exception.** This includes each checkpoint's closing question (the "Last line" questions below are the dialog's question text), every intake question, and questions whose real answer is free content. For those, offer options such as the recommended assumption or default marked `(Đề xuất)` and practical alternatives ("Tạo ticket sau", "Bỏ qua, dùng giả định đã nêu", "Tôi sẽ gửi sau"); the user types the actual content (a ticket id, a pasted message) in the free-text field. Never end a decision point with a text-only question.
+- Transitions: question "<Step just finished> is complete. Next is <next step>?", options `Approve` (start the next step) and `Clarify more` (ask the user what to clarify, answer, then ask again). Before the last step (Summary), the first option is `Complete ticket` instead of `Approve`: it runs the summary and closes the ticket (`phase: done`).
+- **Every decision point has a select with a recommendation, without exception.** This includes each checkpoint's closing question (the "Last line" questions below are the dialog's question text), every intake question, and questions whose real answer is free content. For those, offer options such as the recommended assumption or default marked `(Recommended)` and practical alternatives ("Create a ticket later", "Skip, use the stated assumption", "I will send it later"); the user types the actual content (a ticket id, a pasted message) in the free-text field. Never end a decision point with a text-only question.
 - If the tool is not available or fails, ask in text with the same options and recommendation.
 
 Every checkpoint message follows the lore style (injected at session start) and this shape: the conclusion in one sentence first, then only the evidence needed to judge it, then the exact question the user must answer as the last line. Write for a reader who hasn't followed your exploration: no tool narration, no file dumps.
@@ -70,8 +72,8 @@ Subagents: always pass `model` explicitly, from these keys. The main session's m
 ## Language check (every ticket start, before gate 0a)
 
 Run `node .kb/.lore/bin/kb-lang.mjs`. If its verdict is `ok`, say nothing and go on. If it says `ask` (no chat language yet, or the default AI language differs from `chat_language` and from `chat_language_default`), or `compare` and the default you take from the user's CLAUDE.md, memory or messages differs from both, ask first, as its own message, written in the default AI language, through `AskUserQuestion`:
-- no chat language yet: `Dùng <ngôn ngữ mặc định> cho repo này (Đề xuất)` and other likely languages; save `chat_language` and `chat_language_default` in `lore.yaml`.
-- different default: say which language the repo uses and which is now the default, then `Đổi repo sang <ngôn ngữ mặc định> (Đề xuất)`, `Giữ <ngôn ngữ của repo>`, `Chỉ dùng <ngôn ngữ mặc định> cho ticket này`. Switch: update both keys. Keep: set only `chat_language_default` to the current default, so the same difference is not asked again. Ticket only: write `chat_language:` in the brief and change nothing in `lore.yaml`.
+- no chat language yet: `Use <default language> for this repo (Recommended)` and other likely languages; save `chat_language` and `chat_language_default` in `lore.yaml`.
+- different default: say which language the repo uses and which is now the default, then `Switch the repo to <default language> (Recommended)`, `Keep <repo language>`, `Use <default language> for this ticket only`. Switch: update both keys. Keep: set only `chat_language_default` to the current default, so the same difference is not asked again. Ticket only: write `chat_language:` in the brief and change nothing in `lore.yaml`.
 Then continue in the chosen language. On resume of a ticket, the brief's `chat_language` wins over `lore.yaml` and the check is skipped.
 
 ## Gate 0a: read the ticket
@@ -99,19 +101,19 @@ If the argument contains a link (Jira, GitLab/GitHub issue, Confluence, or any U
 
 Before any code reading, make sure the request itself is understood and complete. Two steps, each a checkpoint.
 
-**I1. Nhận diện yêu cầu — CHECKPOINT.** A report in the document register (lore style), from the source only:
+**I1. Identify the request — CHECKPOINT.** A report in the document register (lore style), from the source only:
 - the source: what was read (tracker, link, message), how, and when;
 - the hypothesis: what kind of request this appears to be (bug, feature, issue or user feedback, question, improvement, tech debt), with the evidence for it, and what it is about in one or two sentences;
 - what the source states clearly, and what is missing or ambiguous for that kind of request.
-Then ask through `AskUserQuestion`: "Nội dung trên có đúng là vấn đề ông cần xử lý không?", options `Đúng, tiếp tục` and `Cần chỉnh sửa`. On `Cần chỉnh sửa`, ask what differs, revise the report and ask again. The confirmed kind becomes the ticket's type.
+Then ask through `AskUserQuestion`: "Is this the problem you need handled?", options `Correct, continue` and `Needs changes`. On `Needs changes`, ask what differs, revise the report and ask again. The confirmed kind becomes the ticket's type.
 
-**I2. Bổ sung thông tin — CHECKPOINT per question.** List what the confirmed kind needs and the source does not give; skip anything the source, the repo or the kb already answers. Ask **one question per message**, most decision-changing first, and record each answer in `## Ticket` before the next question:
+**I2. Fill in missing information — CHECKPOINT per question.** List what the confirmed kind needs and the source does not give; skip anything the source, the repo or the kb already answers. Ask **one question per message**, most decision-changing first, and record each answer in `## Ticket` before the next question:
 - bug: tracker id (when the source has none), reproduction steps, expected versus actual behavior, environment and version, frequency or scope of users affected;
 - feature: tracker id, acceptance criteria, scope and non-goals, who requested it and for which users;
 - issue or feedback: the user-facing problem behind the feedback, how to reproduce or observe it, whether a change is wanted at all;
 - question: what decision or output the user needs.
-Questions follow the document register: precise, neutral, complete sentences that state what is missing and why it is needed, e.g. "Nguồn chưa có ticket id. Ông cung cấp ticket id để tôi dùng cho tên nhánh và commit được không?". No exclamations or softening particles. Offer buttons when the answer space is small (e.g. "Tạo ticket sau (Đề xuất)", "Đã có ticket", "Không cần ticket"); free-text answers are typed. For a source without a tracker id, the brief key, the tracker-ticket question and the later id rules are under gate 0a and step 1.
-When nothing is missing, present a short summary of the completed request and ask to start the main flow (`Approve` / `Làm rõ thêm`). Only then continue with gate 0.
+Questions follow the document register: precise, neutral, complete sentences that state what is missing and why it is needed, e.g. "The source has no ticket id. Could you provide one, so I can use it in the branch name and commits?". No exclamations or softening particles. Offer buttons when the answer space is small (e.g. "Create a ticket later (Recommended)", "A ticket exists", "No ticket needed"); free-text answers are typed. For a source without a tracker id, the brief key, the tracker-ticket question and the later id rules are under gate 0a and step 1.
+When nothing is missing, present a short summary of the completed request and ask to start the main flow (`Approve` / `Clarify more`). Only then continue with gate 0.
 
 ## Gate 0: load knowledge
 
@@ -121,7 +123,7 @@ If `.kb/lore.yaml` has no `security:` key (a repo inited before this rule), run 
 
 ## Deviation log
 
-Log mistakes as they happen, not from memory at the end. Whenever one of these occurs, append one factual line to `## Sai lệch` in `.kb/.work/<ticket>.md` (create the brief early if Phase A hasn't locked yet): `<gate>: <what was expected or proposed> → <what turned out true> (<evidence>)`.
+Log mistakes as they happen, not from memory at the end. Whenever one of these occurs, append one factual line to `## Deviations` in `.kb/.work/<ticket>.md` (create the brief early if Phase A hasn't locked yet): `<gate>: <what was expected or proposed> → <what turned out true> (<evidence>)`.
 - the user rejects or corrects a root cause, an option, a plan or a brief;
 - the user picks an option other than your recommendation (log the reason they gave);
 - Phase B or C goes back to Phase A;
@@ -142,10 +144,10 @@ Do everything you can on your own first (gates 0a, 0 and 1), then settle the ope
 
 Each step's message follows the step report or approval-gate form of `reporting.md` and ends with the question for that step only.
 
-**A step is a hard gate.** The next step (or gate) starts only when the current one is done: its choice is made or its recommendation accepted, and every `[chặn]` question in it is answered. Record progress in the brief frontmatter as `step: <n> <tên bước>` with the decisions so far, so a resumed session continues from the same step.
+**A step is a hard gate.** The next step (or gate) starts only when the current one is done: its choice is made or its recommendation accepted, and every `[blocking]` question in it is answered. Record progress in the brief frontmatter as `step: <n> <step name>` with the decisions so far, so a resumed session continues from the same step.
 - If the user's answer leaves the step unfinished (a blocking question skipped, a choice not made, an answer that doesn't fit the options), don't move on. Reply with what was settled, then restate what is still missing in this step, with the same recommendation, and ask again.
-- If the user asks for later work before the step is done (e.g. "tạo nhánh đi" or "fix luôn" during step 1), don't do it. Say which step is still open and what it needs, and that the requested work comes at step N; the user can settle the current step in the same reply.
-- Every Phase A message ends with a short reminder while the step is open, in plain words: `Đang chặn ở Bước <n>: còn thiếu <what, by content>`.
+- If the user asks for later work before the step is done (e.g. "create the branch" or "just fix it" during step 1), don't do it. Say which step is still open and what it needs, and that the requested work comes at step N; the user can settle the current step in the same reply.
+- Every Phase A message ends with a short reminder while the step is open, in plain words: `Blocked at step <n>: still missing <what, by content>`.
 
 **Phase A is read-only for the repo.** Before the lock, create or edit nothing in the working tree outside `.kb/`, apart from the branch switch in step 4. Probe scripts and throwaway tests go under `.kb/.work/<ticket>/` or the session's scratch dir. If a probe can only run from inside the source tree (e.g. the test runner only collects files under `src/`), ask first, naming the file, and delete it before presenting the result it served. Use the runtime recorded in `.kb/conventions/env.md` (`runtime.switch` in `lore.yaml`) for any command that needs it.
 
@@ -169,13 +171,13 @@ Each step's message follows the step report or approval-gate form of `reporting.
 - **Address**: if `address:` in `.kb/lore.yaml` is empty, look for the user's address preference in CLAUDE.md and memory; if found, save it without asking. Only if none exists, ask here once. Save it (keep every other key) and never ask again in this repo:
 
   ```yaml
-  address: {user: ông, self: tôi}
+  address: {user: you, self: I}
   ```
 
-- **Tracker ticket** (only when the work came from a source without one and intake did not settle it): show the proposed brief key and ask whether a tracker ticket already exists, with buttons such as "Tạo sau (Đề xuất)", "Đã có, nhập id", "Không cần ticket". Say whether the repo's conventions require a ticket id in branch names or commits (`.kb/conventions/commit.md`), since that decides when the id will be needed.
-- Last line: "Tôi hiểu ticket như vậy đúng chưa?", followed by the questions of this step.
+- **Tracker ticket** (only when the work came from a source without one and intake did not settle it): show the proposed brief key and ask whether a tracker ticket already exists, with buttons such as "Create later (Recommended)", "It exists, enter the id", "No ticket needed". Say whether the repo's conventions require a ticket id in branch names or commits (`.kb/conventions/commit.md`), since that decides when the id will be needed.
+- Last line: "Is this understanding of the ticket right?", followed by the questions of this step.
 
-After the answer, update `## Ticket` and `## Câu hỏi` in the brief. When the user gives a tracker id (now or later), ask before renaming: propose renaming the brief and its sibling files to the tracker id, keeping the source link in `## Ticket`, and rename only on approval.
+After the answer, update `## Ticket` and `## Questions` in the brief. When the user gives a tracker id (now or later), ask before renaming: propose renaming the brief and its sibling files to the tracker id, keeping the source link in `## Ticket`, and rename only on approval.
 
 **Tracker id needed later**: before the branch step (when the branch name uses the ticket id) and before the commit step (when the commit convention requires it), if the work still has no tracker id, stop and ask. Offer to draft the tracker ticket from the analysis so far (title, description, repro, expected and actual behavior, environment, the source link) for the user to create; never create it yourself. Continue only with the id the user gives, or with the user's explicit choice to proceed without one where the convention allows it.
 
@@ -186,19 +188,19 @@ Suggested with evidence; the user decides:
 - variant (optional): `perf-crash` for a bug, `config-flag` for a feature;
 - size `S` (a few lines, clear scope), `M` (one area), `L` (several modules or high risk), based on the files and modules the quick read actually found;
 - **spec?** whether this ticket needs a written spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b; its `R…` and `AC…` become part of what gets locked.
-- **models for this ticket**: show the table of the Models section with the repo's values from `lore.yaml` (or the defaults, saying they are not confirmed for the repo yet), `phase_b` resolved for the proposed size, and a recommendation adjusted to this ticket where it matters, with the reason (e.g. size L or a root cause still unclear: `phase_b` opus and `explore_complex` for exploration; a one-line config change: the repo values as they are). Mark which rows run in the main session (the user switches with `/model`) and which are subagents (lore passes them). Ask through `AskUserQuestion`, as its own question in this step: `Dùng cấu hình này (Đề xuất)`, `Chỉnh cho ticket này` (the change in the free-text field), `Lưu làm mặc định của repo`; when `lore.yaml` has no `models:` yet, recommend `Lưu làm mặc định của repo` instead. Write the result as `models:` in the brief; update `lore.yaml` only for the last option.
+- **models for this ticket**: show the table of the Models section with the repo's values from `lore.yaml` (or the defaults, saying they are not confirmed for the repo yet), `phase_b` resolved for the proposed size, and a recommendation adjusted to this ticket where it matters, with the reason (e.g. size L or a root cause still unclear: `phase_b` opus and `explore_complex` for exploration; a one-line config change: the repo values as they are). Mark which rows run in the main session (the user switches with `/model`) and which are subagents (lore passes them). Ask through `AskUserQuestion`, as its own question in this step: `Use this configuration (Recommended)`, `Adjust for this ticket` (the change in the free-text field), `Save as the repo default`; when `lore.yaml` has no `models:` yet, recommend `Save as the repo default` instead. Write the result as `models:` in the brief; update `lore.yaml` only for the last option.
 
 After the answer: read the matching references from `.kb/.lore/refs/` (bug → `bug-ui.md` + `perf-crash.md` if that variant; feature → `feature.md` + `config-flag.md` if that variant). If later evidence suggests a different type or size, ask; don't reclassify on your own. When the size changes, propose the matching `phase_b` model in the same question.
 
 ### Step 3: AI resources — CHECKPOINT (only if `kb-ai.mjs --changed` found any)
 
-One short table `resource | mới/đổi | nó làm gì (đổi gì) | đề xuất`, in the same classes and choices as `lore:init` step 2 (safety items are only listed, as followed). After the user answers, update `ai_resources` in `.kb/lore.yaml` (keep every other key), then `node .kb/.lore/bin/kb-ai.mjs --stamp <paths...>` so they aren't raised again until they change.
+One short table `resource | new/changed | what it does (what changed) | recommendation`, in the same classes and choices as `lore:init` step 2 (safety items are only listed, as followed). After the user answers, update `ai_resources` in `.kb/lore.yaml` (keep every other key), then `node .kb/.lore/bin/kb-ai.mjs --stamp <paths...>` so they aren't raised again until they change.
 
 ### Step 4: branch — CHECKPOINT
 
 Ask, never guess. One choice per message, in this order; skip a part that needs no decision:
 
-- **4a Base**: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "nhánh release đang nhận nhiều MR nhất, ông merge vào 3 lần tháng này"), plus "nhánh khác". Mark one as `Đề xuất`: the one the ticket itself suggests (fix version, epic) if any, otherwise the top-ranked, with the reason. The user picks or accepts the recommendation; never create the branch before that answer.
+- **4a Base**: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "the release branch receives the most MRs; you merged into it 3 times this month"), plus "another branch". Mark one as `Recommended`: the one the ticket itself suggests (fix version, epic) if any, otherwise the top-ranked, with the reason. The user picks or accepts the recommendation; never create the branch before that answer.
 - **4b Name**: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `proj-123-search-contact-accent`). If `branching.prefix` is saved in `.kb/lore.yaml`, propose the full name for confirmation; otherwise ask for the prefix, and whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
 - **4c Before switching — CHECKPOINT**: check the current state with `git status --short`, `git submodule status` and, if the current branch has an upstream, `git log --oneline @{u}..`. If it is all clean, say so in one line and go on. Otherwise warn before anything moves, grouped by kind, each group with what happens to it on a switch and a recommended handling:
 
@@ -210,7 +212,7 @@ Ask, never guess. One choice per message, in this order; skip a part that needs 
   | Untracked files | `??` entries | they follow the switch; say which ones, and whether they belong to another ticket |
   | Unpushed commits | `@{u}..` is not empty | they stay on the current branch; mention it so the user can push later |
 
-  Say plainly what is at risk: a switch carries uncommitted changes onto the new branch, a conflicting change blocks it, a stash is easy to forget. Mark one handling per group as `Đề xuất`. Run only what the user approved: never commit, stash, discard or switch on your own, and confirm each discard by naming the files. After the handling, show `git status --short` again; switch only when nothing unintended would come along.
+  Say plainly what is at risk: a switch carries uncommitted changes onto the new branch, a conflicting change blocks it, a stash is easy to forget. Mark one handling per group as `Recommended`. Run only what the user approved: never commit, stash, discard or switch on your own, and confirm each discard by naming the files. After the handling, show `git status --short` again; switch only when nothing unintended would come along.
 
 Then `git fetch origin <base>` and `git switch -c <name> origin/<base>` (or `git worktree add -b <name> <path> origin/<base>` if the user chose a separate worktree, and continue the ticket there). After the switch, check `git status --short` and the submodules once more and report the result in one line. If any file read in gate 1 differs between the previous HEAD and the new branch (`git diff --stat <previous HEAD> HEAD -- <files>`), re-read it before going on. Record `base` and `branch` in the brief frontmatter.
 
@@ -232,46 +234,46 @@ Size sets the ceremony, not the rigor:
 
 ### Open questions
 
-Keep a list of open questions for the whole of Phase A under `## Câu hỏi` in the brief. The `Q1`, `Q2`… ids and the `[chặn]`/`[mặc định]`/`[PO]` tags are bookkeeping for the brief only; don't show them in chat.
+Keep a list of open questions for the whole of Phase A under `## Questions` in the brief. The `Q1`, `Q2`… ids and the `[blocking]`/`[default]`/`[PO]` tags are bookkeeping for the brief only; don't show them in chat.
 
-In chat, ask like a colleague: plain sentences, numbered `1.`, `2.` within the message only (numbers restart each message). Say in words when a question blocks the step ("cần ông trả lời để đi tiếp") and when it has a default ("nếu ông không ý kiến, tôi hiểu là…"); say who can answer only when it isn't the user ("câu này chắc phải hỏi PO"). Refer back to an earlier question by its content ("nội dung gốc của tin nhắn"), never by an id.
+In chat, ask like a colleague: plain sentences, numbered `1.`, `2.` within the message only (numbers restart each message). Say in words when a question blocks the step ("needs your answer before we continue") and when it has a default ("unless you say otherwise, I take it that…"); say who can answer only when it isn't the user ("this one probably needs the PO"). Refer back to an earlier question by its content ("the original message content"), never by an id.
 
 - **Ask every question that belongs to the current step or gate**; never hold one back to keep the message short. A question that belongs to a later step waits for that step. When later evidence raises a new question, ask it at the step or gate it affects.
 - Don't ask what the code, git history, the kb or the ticket can answer: look it up first, then state it as a fact with its source so the user can correct it.
-- Group them by the decision they affect (behavior, scope, root cause, option, test), most decision-changing group first. In the brief, mark each `[chặn]` (the next step can't proceed without it) or `[mặc định]` (you can proceed if the user accepts your stated assumption); in chat, say the same in words.
+- Group them by the decision they affect (behavior, scope, root cause, option, test), most decision-changing group first. In the brief, mark each `[blocking]` (the next step can't proceed without it) or `[default]` (you can proceed if the user accepts your stated assumption); in chat, say the same in words.
 - Each question states: the question, the decision it affects, and the assumption you would make if it stayed open. Offer choices when the answer space is small.
 - Write every question in the document register: precise, neutral, a complete sentence that names what is missing and why it is needed; no exclamations or softening particles.
-- Ask through a concrete scenario, not in the abstract: "Dán ảnh vào giữa 2 block: caret nên (a) sau ảnh hay (b) giữ chỗ cũ?" rather than "xử lý edge case thế nào?". Scenarios force a clear choice and surface edge cases.
-- Attach the evidence behind each question so the user can answer without opening code: "Ticket nói X, code đang Y (block.ts:42), test Z khẳng định Y — giữ Y hay đổi?"
-- Tag who can answer: `[PO]` scope, priority, user-facing behavior; `[QC]` repro, environment, test data; `[bạn]` technical choices. The user forwards what isn't theirs.
+- Ask through a concrete scenario, not in the abstract: "Pasting an image between 2 blocks: should the caret go (a) after the image or (b) stay where it was?" rather than "how should edge cases be handled?". Scenarios force a clear choice and surface edge cases.
+- Attach the evidence behind each question so the user can answer without opening code: "The ticket says X, the code does Y (block.ts:42), test Z asserts Y — keep Y or change it?"
+- Tag who can answer: `[PO]` scope, priority, user-facing behavior; `[QC]` repro, environment, test data; `[you]` technical choices. The user forwards what isn't theirs.
 - The user can answer in short form (`1: a, 2: ok`, or in plain words); map it to the brief entries yourself. A question stays open until answered or until the user explicitly accepts your assumption; never proceed on an assumption silently.
-- When questions remain open, end the message with one plain line saying how many and how many block (`Còn 2 câu chưa trả lời, 1 câu cần để đi tiếp`).
+- When questions remain open, end the message with one plain line saying how many and how many block (`2 questions still open, 1 needed to continue`).
 
 ### Messages to PO / QC
 
-Only when the user asks for one. The `Q` list is the user's working copy; never collect names, roles or address forms of PO, QC or approvers on your own. When the user asks for a draft to someone not under `people:` in `.kb/lore.yaml`, ask the user then for that person's name, role and address form (Vietnamese address forms depend on the relationship, never guess them) and save them (keep every other key) as `- {name: Lan, role: PO, address: chị, self: em}`. The message is written like a colleague asking a colleague. One message per person, all their questions in it, in this order:
-1. Context: which ticket, what stage ("em đang làm PROJ-120, trước khi sửa muốn chốt với chị…").
+Only when the user asks for one. The `Q` list is the user's working copy; never collect names, roles or address forms of PO, QC or approvers on your own. When the user asks for a draft to someone not under `people:` in `.kb/lore.yaml`, ask the user then for that person's name, role and address form (Vietnamese address forms depend on the relationship, never guess them) and save them (keep every other key) as `- {name: Alex, role: PO, address: Alex, self: I}`. The message is written like a colleague asking a colleague. One message per person, all their questions in it, in this order:
+1. Context: which ticket, what stage ("I'm working on PROJ-120 and want to confirm with you before changing it…").
 2. What you understood, so they confirm or correct instead of explaining from scratch.
 3. The gap as a concrete situation the user of the product would see, with the options and your suggestion with its reason.
-4. How short an answer is enough ("chị chỉ cần trả lời đúng/sai và A/B").
+4. How short an answer is enough ("a yes/no and A/B is all I need").
 
-For a PO: describe what users see, no file paths, code terms or internal names. For QC: repro steps, environment, build, test data. No headings, no "vấn đề thứ N", no bullet dump; a short numbered list only when there are several questions. Show the drafts to the user before anything is sent; the user sends them. When the user pastes a reply, update the matching `Q` entries.
+For a PO: describe what users see, no file paths, code terms or internal names. For QC: repro steps, environment, build, test data. No headings, no "issue number N", no bullet dump; a short numbered list only when there are several questions. Show the drafts to the user before anything is sent; the user sends them. When the user pastes a reply, update the matching `Q` entries.
 
 Also question the ticket itself when there is reason to: if the request looks like a symptom of something else, or the expected behavior conflicts with existing behavior or a decision record, say so with the evidence and ask.
 
 ### Gates in Phase A (after step 4)
 
 2. **Root cause — CHECKPOINT**: find where the behavior originates. Start from the domain map if one was loaded; give it to the exploration subagent and ask it to confirm or correct the map and only search what the map doesn't cover. Then present in this order:
-   - **Kết luận**: one sentence, "<symptom> xảy ra vì <cause>". Keep cause (what is wrong) separate from mechanism (how it produces the symptom).
-   - **Cơ chế**: a short arrow chain, each step with file:line, e.g. `click → onSelect (block.ts:42) → selectable=false bỏ qua → caret về đầu dòng`.
-   - **Đã kiểm / Giả định**: two short lists; say how each verified item was checked.
-   - **Đơn vị của cơ chế**: the level where the fault really lives, stated in terms of the mechanism, not of how the code happens to represent the data (e.g. "một đoạn ký tự liền không có điểm ngắt", not "một token highlight"). Check that the conclusion and the fix target that unit.
-   - **Biến thể**: the other inputs and situations that reach the same mechanism besides the ticket's repro (other queries, data shapes, sizes, locales, call sites), found by tracing the whole path, including later transformations (merges, splits, normalization). Each one says whether it was checked and how. These carry into the plan's tests.
-   - **Độ chắc**: high/medium/low, the hypotheses ruled out (one line each, with why), and what would confirm it if not high.
-   - Last line: "Root cause này đúng chưa?"
+   - **Conclusion**: one sentence, "<symptom> happens because <cause>". Keep cause (what is wrong) separate from mechanism (how it produces the symptom).
+   - **Mechanism**: a short arrow chain, each step with file:line, e.g. `click → onSelect (block.ts:42) → selectable=false skipped → caret back to line start`.
+   - **Verified / Assumed**: two short lists; say how each verified item was checked.
+   - **Unit of the mechanism**: the level where the fault really lives, stated in terms of the mechanism, not of how the code happens to represent the data (e.g. "a run of characters with no break point", not "one highlight token"). Check that the conclusion and the fix target that unit.
+   - **Variants**: the other inputs and situations that reach the same mechanism besides the ticket's repro (other queries, data shapes, sizes, locales, call sites), found by tracing the whole path, including later transformations (merges, splits, normalization). Each one says whether it was checked and how. These carry into the plan's tests.
+   - **Confidence**: high/medium/low, the hypotheses ruled out (one line each, with why), and what would confirm it if not high.
+   - Last line: "Is this root cause right?"
    For a feature, the conclusion is where it plugs in and the main constraint. Once the files are known, run `kb-pick.mjs <paths>` for entries not loaded yet.
 
-3. **Solutions — CHECKPOINT**: 2–3 genuinely different options (not variants of one). Open with one sentence framing the decision: what is being chosen and the main axis on which the options differ (e.g. "Cần chọn chỗ sửa; 3 phương án khác nhau chủ yếu ở phạm vi ảnh hưởng"). Then name each option in one line, then a table, one row per criterion, one column per option, a short concrete note in each cell:
+3. **Solutions — CHECKPOINT**: 2–3 genuinely different options (not variants of one). Open with one sentence framing the decision: what is being chosen and the main axis on which the options differ (e.g. "We need to choose where to fix; the 3 options differ mainly in their scope of impact"). Then name each option in one line, then a table, one row per criterion, one column per option, a short concrete note in each cell:
    - fixes root cause vs guards the symptom
    - blast radius (files, modules, other users of the component)
    - regression risk
@@ -281,14 +283,14 @@ Also question the ticket itself when there is reason to: if the request looks li
    - performance (hot paths, render or startup cost, memory, large inputs) and backward compatibility
    - security (untrusted input, injection or XSS, secrets or personal data in logs, permissions, process boundaries such as IPC)
    For a feature of size M/L that needs a new module or subsystem, build the options with the `lore:design` skill (six design questions first, exemplars for style only); its options and table replace the ones here, with the criteria above included.
-   List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Chọn phương án nào?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
+   List each option's weaknesses as plainly as its strengths. Put your recommendation **after** the table (so the user can judge the table first), in two lines: the pick and the one or two criteria that decide it, plus what would make you pick differently. Last line: "Which option do you choose?" The user may pick, combine, ask to dig into one, or bring their own option; evaluate theirs with the same table.
 
 3b. **Plan — CHECKPOINT**: for the chosen option:
-   - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Bước | file | thay đổi | kiểm bằng`;
+   - ordered small steps, each with the files it changes and how it is checked (which test or command). A step should be small enough that a failure points at it. Table: `Step | file | change | checked by`;
    - the regression tests: what each asserts and why it fails without the fix (or why no test is feasible, and the manual check instead). They cover the ticket's repro and every variant from the root cause, not the repro alone;
    - **performance and security impact**: what the change could make slower or heavier (hot paths, loops over user data, extra renders, memory, large inputs) and what it could expose (untrusted input reaching rendering or commands, secrets or personal data in logs, permission or process-boundary changes), each with how it will be checked, or one line saying why there is none;
    - what is explicitly out of scope.
-   Last line: "Ông duyệt kế hoạch này không?" 
+   Last line: "Do you approve this plan?" 
 
 3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
    > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` (and the spec if listed), the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
@@ -296,7 +298,7 @@ Also question the ticket itself when there is reason to: if the request looks li
 
 ### Lock — CHECKPOINT
 
-Phase A ends only when no open question could change the option or plan, and the user explicitly locks it ("chốt"). Present the brief below and ask "Ông chốt brief này không?". You never end Phase A yourself, and no code edits happen before the lock.
+Phase A ends only when no open question could change the option or plan, and the user explicitly locks it (e.g. "lock", "approve"). Present the brief below and ask "Do you lock this brief?". You never end Phase A yourself, and no code edits happen before the lock.
 
 On lock, write `.kb/.work/<ticket>.md`:
 
@@ -314,50 +316,50 @@ phase_log:
   - {phase: A, at: "2026-12-16T02:10:00Z"}
   - {phase: B, at: "2026-12-16T03:40:00Z"}
 ---
-- Vấn đề: <one line>
-- Hành vi mong đợi: <what the user should see after the change; with a spec, its AC ids> (the QC role tests against this)
-- Root cause: <one line, with file:line>; đơn vị: <the unit of the mechanism>
-- Biến thể: <other inputs reaching the same mechanism, each with its test or manual check>
+- Problem: <one line>
+- Expected behavior: <what the user should see after the change; with a spec, its AC ids> (the QC role tests against this)
+- Root cause: <one line, with file:line>; unit: <the unit of the mechanism>
+- Variants: <other inputs reaching the same mechanism, each with its test or manual check>
 - Review plan: <findings and how each was settled, or skipped and why>
-- Phương án chốt: <option> — vì <deciding criteria>
-- Đã loại: <option> — <why> (one line each)
-- Kế hoạch: <files and changes>
+- Chosen option: <option> — because <deciding criteria>
+- Rejected: <option> — <why> (one line each)
+- Plan: <files and changes>
 - Test: <regression test and what it asserts>
-- Ngoài phạm vi: <...>
+- Out of scope: <...>
 - Spec: .kb/.work/<ticket>.spec.md (if one was written)
-- Câu hỏi đã chốt: <question → answer> (only those that shaped the decision)
+- Settled questions: <question → answer> (only those that shaped the decision)
 
-## Câu hỏi
-- Q1 [chặn|mặc định] [PO|QC|bạn] <question> — bằng chứng: <...> — ảnh hưởng: <decision> — giả định: <...> — trả lời: <answer | mở>
+## Questions
+- Q1 [blocking|default] [PO|QC|you] <question> — evidence: <...> — affects: <decision> — assumption: <...> — answer: <answer | open>
 
-## Sai lệch
+## Deviations
 ```
 
-Then suggest `/compact`, and the switch to the brief's `phase_b` model if this session runs on another one ("Ticket M: nên đổi sang Sonnet bằng `/model sonnet` sau khi compact"). The user decides.
+Then suggest `/compact`, and the switch to the brief's `phase_b` model if this session runs on another one ("Ticket M: switch to Sonnet with `/model sonnet` after compacting"). The user decides.
 
 ## Phase B: implement the locked brief
 
 ### Recap after every step
 
-After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), give a step report (`reporting.md`); its **Kết quả** field for a code step is this table:
+After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), give a step report (`reporting.md`); its **Result** field for a code step is this table:
 
 ```
-| | Trước | Sau |
+| | Before | After |
 |---|---|---|
-| Hành vi | <what the user/test saw before> | <what it does now> |
+| Behavior | <what the user/test saw before> | <what it does now> |
 | Code | <file:line — old logic, one line> | <new logic, one line> |
 | Test | <baseline: pass/fail counts or the failing test> | <now> |
 ```
 
 Then the transition question (buttons), as under Checkpoints.
 
-Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append one line ("<step>: <result> — <Trước> → <Sau>") to `## Tiến độ` in `.kb/.work/<ticket>.md`, so the history survives `/compact`. Steps of Phase A and C are appended there too, one line each, as they finish.
+Keep only the rows that changed in that step. Describe logic, not diffs; the user can ask for the diff. Append one line ("<step>: <result> — <Before> → <After>") to `## Progress` in `.kb/.work/<ticket>.md`, so the history survives `/compact`. Steps of Phase A and C are appended there too, one line each, as they finish.
 
 ### Working rules
 
 - Follow the locked steps in order. After each step: run its check, then `lint --fix` (the repo's own lint command) and the repo's formatter (e.g. `prettier --write`, per `.kb/conventions/code.md`) on the files changed in that step, then the recap. Report only errors that weren't auto-fixed.
 - **No logic outside the plan.** A condition, branch, threshold or behavior that the locked plan doesn't contain is a plan change, even when it looks small or is meant to keep a test passing: stop, present it as an approval gate (what, why, which variant it affects), and code it only after the user approves. This also holds while handling review findings.
-- **Two failed attempts, then stop.** If a step's check still fails after two fixes, stop changing code. State a hypothesis for why, test it cheaply (a log line, a smaller test, reading the exact path), and fix only once the cause is confirmed. If the hypothesis shakes the root cause or the plan, it's a deviation: back to Phase A. Log it under `## Sai lệch`.
+- **Two failed attempts, then stop.** If a step's check still fails after two fixes, stop changing code. State a hypothesis for why, test it cheaply (a log line, a smaller test, reading the exact path), and fix only once the cause is confirmed. If the hypothesis shakes the root cause or the plan, it's a deviation: back to Phase A. Log it under `## Deviations`.
 - Edit with targeted replacements, never rewrite whole files; don't re-read a file you just edited; read `kb-run` logs by line range, not whole.
 - Slow commands (full suite, full typecheck) run in the background (`run_in_background`) through `kb-run`, so you keep working while they run; read their summary when they finish.
 
@@ -368,11 +370,11 @@ Keep only the rows that changed in that step. Describe logic, not diffs; the use
 
 6. **Verify**: run all targeted tests with `--baseline`. Check the performance and security points from the plan: measure when the plan says the change touches a hot path (timing, render count, memory, against the baseline), and confirm no secret or personal data was added to logs and no untrusted input reaches rendering, commands or file paths unchecked; report what was checked and how. Then start the full suite (`--baseline base-full`) and the typecheck in the background, and draft the report while they run; finish it with their results. Lint was already fixed per step; run it once more on all changed files.
 
-6b. **Dev self-check** before the report, in one short table `điểm kiểm | kết quả | bằng chứng`: the diff matches the locked plan and adds no logic beyond it; every variant from the root cause has a passing test or a stated manual check; lint and formatter pass on all changed files (`--check` mode); the performance and security points of the plan were checked; no temporary file, debug output or `.kb/` file is in the change. Any failed point is fixed first, or raised as a deviation.
+6b. **Dev self-check** before the report, in one short table `check | result | evidence`: the diff matches the locked plan and adds no logic beyond it; every variant from the root cause has a passing test or a stated manual check; lint and formatter pass on all changed files (`--check` mode); the performance and security points of the plan were checked; no temporary file, debug output or `.kb/` file is in the change. Any failed point is fixed first, or raised as a deviation.
 
-7. **Report**: first sentence is the outcome ("Đã fix X; regression test và suite không có lỗi mới"). Then, in this order:
-   - **Đã làm**: the steps from `## Tiến độ`, one line each.
-   - **Trước → Sau** for the whole ticket: behavior (repro result before vs after), code (one row per changed file: old logic → new logic, and why), tests (baseline vs final: counts, the new regression test, failures that remain from the baseline).
+7. **Report**: first sentence is the outcome ("Fixed X; regression test and suite show no new failures"). Then, in this order:
+   - **Done**: the steps from `## Progress`, one line each.
+   - **Before → After** for the whole ticket: behavior (repro result before vs after), code (one row per changed file: old logic → new logic, and why), tests (baseline vs final: counts, the new regression test, failures that remain from the baseline).
    - **Verify**: what was verified and how (`kb-run` name, command), what was not verified and why. With a spec, one row per `AC`: covered by which test or manual check, or not verified.
    - Risks left and any deviation from the locked brief.
    No retelling of how you explored. This is the author's self-report; Phase C checks it independently.
@@ -385,13 +387,13 @@ The author (this session) does not judge its own work. Review and QC run in fres
    > You are reviewing a change you did not write. Your job is to find reasons it is wrong, not to confirm it is right. Read `.kb/.work/<ticket>.md` (and the spec if listed) for what the change must do, `git diff <locked_at>` (plus uncommitted changes) for what it does, and the repo's CLAUDE.md/AGENTS.md/rules. Check: does it satisfy every AC/expected behavior; does it fix the root cause or only the symptom; regressions in callers and shared components; edge cases and error paths; performance (work added to hot paths or loops, extra renders, memory growth, behavior with large or many inputs); security (untrusted input reaching rendering, commands, queries or file paths; secrets or personal data in logs or errors; permission, IPC or process-boundary changes; new dependencies); conventions of this repo, including its own performance and privacy rules. Report only findings with evidence: `id | severity (blocker/major/minor) | file:line | what is wrong | the input or scenario that breaks it`. No style nits unless a repo rule requires it. If you find nothing, say what you checked.
    For size `L`, also ask the user whether to run the `/code-review` skill at a higher effort; they decide.
 
-7b. **Author response**: for each finding, either fix it (with a recap Trước → Sau) or dispute it with evidence. A fix that needs logic beyond the plan follows the "No logic outside the plan" rule: approval first, then code. After the fixes, run the dev self-check (6b) again. You never close or downgrade a finding yourself.
+7b. **Author response**: for each finding, either fix it (with a recap Before → After) or dispute it with evidence. A fix that needs logic beyond the plan follows the "No logic outside the plan" rule: approval first, then code. After the fixes, run the dev self-check (6b) again. You never close or downgrade a finding yourself.
    **Disputes — CHECKPOINT**: if any finding is disputed, show `finding | reviewer's evidence | author's evidence` and ask the user to rule on each. After fixes, re-run the targeted tests via `kb-run` with `--baseline`.
    **Review result — CHECKPOINT**: in its own message, the review outcome only: findings and how each was settled (fixed, disputed and ruled, open). Start QC only after the user accepts it.
 
 7c. **QC writes the test cases — CHECKPOINT**: only after the review is accepted. Start a fresh `general-purpose` subagent (`model` = the brief's `qc`) with this brief:
-   > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Hành vi mong đợi` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | điều kiện / bước | kết quả mong đợi | auto/manual`, and return the table.
-   Show the cases to the user in their own message, named by what they check, and ask "Các case kiểm thử này đủ chưa?". The user may add, drop or change cases.
+   > You are QC for a change you did not write. Write black-box test cases from what the change must do: the `## Ticket` section and `Expected behavior` in `.kb/.work/<ticket>.md`, and the spec's `AC`s if listed. Do not read the diff or the code yet: cases come from expected behavior, not from the implementation. Cover the main case, boundaries, error paths and neighboring behavior that must not change. Mark each `auto` (a test can check it) or `manual`. Save them to `.kb/.work/<ticket>.qc.md` as `TC | AC/expected | conditions / steps | expected result | auto/manual`, and return the table.
+   Show the cases to the user in their own message, named by what they check, and ask "Are these test cases sufficient?". The user may add, drop or change cases.
 
 7c'. **QC executes**: after the user approves the cases, continue the same QC subagent (SendMessage), or start a fresh one pointed at `.kb/.work/<ticket>.qc.md`:
    > Execute the approved test cases in `.kb/.work/<ticket>.qc.md` exactly as written; do not change or drop any. Now you may read the diff and the code to run them. Run automated ones through `node .kb/.lore/bin/kb-run.mjs qc-<TC> -- <command>`; you may add tests in test files only to cover an `auto` case, and list them. Never edit product code. For each case report `TC | pass/fail/not run | evidence (test name, kb-run name, log line) | note`. Mark `manual` cases as not run, with the steps a human should follow. Report any behavior you noticed outside the test cases separately.
@@ -413,28 +415,28 @@ The author (this session) does not judge its own work. Review and QC run in fres
    - conflicts before they happen: `git merge-tree --write-tree origin/<base> HEAD` (or a dry-run merge on a temporary branch when git is too old), listing conflicting files;
    - the remote branch: whether it exists, and whether it has commits the local branch lacks (someone else pushed, or an earlier push before a rebase, which would need a force-push);
    - the outgoing diff once more: only this ticket's files, no debug leftovers, temporary tests, `.kb/` files or secrets.
-   If everything is clean, say so in one line and push on the user's go-ahead. Otherwise show what was found and recommend a fix, with `Đề xuất` marked: rebase onto the new base (with the conflicting files and how each would be resolved), merge the base when the repo's convention prefers it, or `--force-with-lease` only after a rebase of a branch nobody else uses. Run only what the user approves; after a rebase or merge, re-run the targeted tests through `kb-run` before pushing. Never use a plain `--force`.
+   If everything is clean, say so in one line and push on the user's go-ahead. Otherwise show what was found and recommend a fix, with `Recommended` marked: rebase onto the new base (with the conflicting files and how each would be resolved), merge the base when the repo's convention prefers it, or `--force-with-lease` only after a rebase of a branch nobody else uses. Run only what the user approves; after a rebase or merge, re-run the targeted tests through `kb-run` before pushing. Never use a plain `--force`.
 
-8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Sai lệch`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes.
+8. **Write back**: use the `lore:kb` skill (end). Build the decision record from the brief, and run the retro from `## Deviations`. Include token usage: run `node .kb/.lore/bin/kb-stats.mjs <ticket>` and show it as in `lore:stats`; a waste pattern from its review can be one of the retro's lessons. If this ticket built a new module that answered the design questions well, offer to save it as an exemplar (`.kb/architecture/arch-<name>.md`, format in `lore:design`); save only on the user's yes.
 
-9. **Tổng kết**: the last message of the ticket, after the user clicks `Hoàn thành ticket`. First the full dashboard (`reporting.md`) with every step's final status. Then a report that a teammate or lead could read without the ticket or the code. It follows the document rules of the lore style (professional register, concepts before details, Problem, Cause, Change and Result kept apart): describe behavior and mechanisms in product and system terms, with no file paths, line numbers, function names or code. Each part short and specific about behavior, conditions and outcomes, never generic:
+9. **Summary**: the last message of the ticket, after the user clicks `Complete ticket`. First the full dashboard (`reporting.md`) with every step's final status. Then a report that a teammate or lead could read without the ticket or the code. It follows the document rules of the lore style (professional register, concepts before details, Problem, Cause, Change and Result kept apart): describe behavior and mechanisms in product and system terms, with no file paths, line numbers, function names or code. Each part short and specific about behavior, conditions and outcomes, never generic:
 
-   1. **Kết quả**: one sentence: the ticket is done, its type (bug / feature, size), and what now works.
-   2. **Vấn đề**: for a bug, the symptom as the user saw it and the conditions that triggered it; for a feature, what was missing and for whom. Why it mattered, in one line.
-   3. **Nguyên nhân** (bug): the cause, then the mechanism as a short arrow chain in system terms (e.g. "chuỗi dài không có điểm ngắt → bị đẩy xuống dòng thứ ba → giới hạn hai dòng cắt mất phần hiển thị"). For a feature: where it fits in the product and the main constraint.
-   4. **Thay đổi cơ chế**: what changed in how the system behaves, one line per mechanism: the old rule → the new rule, and why the change is made at that level.
-   5. **Trước / Sau**: a table with one row per aspect that changed, and only those:
+   1. **Result**: one sentence: the ticket is done, its type (bug / feature, size), and what now works.
+   2. **Problem**: for a bug, the symptom as the user saw it and the conditions that triggered it; for a feature, what was missing and for whom. Why it mattered, in one line.
+   3. **Cause** (bug): the cause, then the mechanism as a short arrow chain in system terms (e.g. "a long string with no break point → pushed to a third line → the two-line limit cuts off the visible part"). For a feature: where it fits in the product and the main constraint.
+   4. **Mechanism change**: what changed in how the system behaves, one line per mechanism: the old rule → the new rule, and why the change is made at that level.
+   5. **Before / After**: a table with one row per aspect that changed, and only those:
 
-      | | Trước | Sau |
+      | | Before | After |
       |---|---|---|
-      | Hành vi | <what the user saw> | <what they see now> |
-      | Cơ chế | <old rule> | <new rule> |
-      | Kiểm thử | <coverage before> | <coverage now> |
+      | Behavior | <what the user saw> | <what they see now> |
+      | Mechanism | <old rule> | <new rule> |
+      | Tests | <coverage before> | <coverage now> |
 
-   6. **Phạm vi ảnh hưởng**: other screens or flows that share the mechanism and how each was checked; what was deliberately left out.
-   7. **Kiểm chứng**: automated tests against the baseline, review and how its findings were settled, QC results and manual cases still to run.
-   8. **Quyết định**: the chosen approach and the main rejected one, with the deciding reason; any deviation from the locked brief.
-   9. **Bàn giao**: commit and MR state, knowledge saved, token usage, each in a line.
-   10. **Việc còn lại**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line.
+   6. **Scope of impact**: other screens or flows that share the mechanism and how each was checked; what was deliberately left out.
+   7. **Verification**: automated tests against the baseline, review and how its findings were settled, QC results and manual cases still to run.
+   8. **Decisions**: the chosen approach and the main rejected one, with the deciding reason; any deviation from the locked brief.
+   9. **Handover**: commit and MR state, knowledge saved, token usage, each in a line.
+   10. **Remaining work**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line.
 
    Skip a part only when it does not apply. No retelling of the process. Self-review the report against the document rules before sending it. Then set `phase: done` in the brief.

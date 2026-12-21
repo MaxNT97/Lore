@@ -1,12 +1,12 @@
 ---
 name: debug
-description: Simulate a ticket through the lore:start workflow without side effects, to see how the flow actually runs - every message, dashboard, question and button, plus a trace of the rules applied and the actions that would run. Use when the user wants to test or preview the lore workflow, e.g. /lore:debug PROJ-123 or /lore:debug "mô tả ticket" --auto.
+description: Simulate a ticket through the lore:start workflow without side effects, to see how the flow actually runs - every message, dashboard, question and button, plus a trace of the rules applied and the actions that would run. Use when the user wants to test or preview the lore workflow, e.g. /lore:debug PROJ-123 or /lore:debug "ticket description" --auto.
 argument-hint: "[ticket link | id | description | sample] [--auto]"
 ---
 
 # lore:debug
 
-Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("This repo is not initialized for lore; run /lore:init") and stop.
 
 Run the `lore:start` workflow exactly as that skill describes, on the given ticket, inside a sandbox. The point is to show the real flow, so follow `lore:start` and `.kb/.lore/refs/reporting.md` as written; never shorten or improve the flow for the simulation. Talk in the repo's chat language (`chat_language` in `.kb/lore.yaml`; the language check of `lore:start` runs as usual, with any change shown rather than written).
 
@@ -24,7 +24,7 @@ Everything the workflow would change is simulated, not done:
 |---|---|
 | Read code, git history, kb, the ticket | done for real |
 | Explore or review subagents | run for real, read-only |
-| Write the brief, `## Tiến độ`, `## Sai lệch` | written to `.kb/.work/debug/<ticket>.md` only |
+| Write the brief, `## Progress`, `## Deviations` | written to `.kb/.work/debug/<ticket>.md` only |
 | `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions, chat language, sensitive files, models) | shown as the change that would be made, not written |
 | `kb-secure.mjs apply` (ask rules in `.claude/settings.local.json`) | not run; shown as the rules that would be added |
 | `git fetch` | done (it changes no branch or file) |
@@ -42,13 +42,13 @@ Never touch the working tree outside `.kb/.work/debug/`, never change `.kb/` ent
 
 ## Trace
 
-After each message of the workflow, add one short block marked `[debug]` that is not part of the real flow. It says, in the chat language and in plain words (no fixed labels, no rule or gate names), three things: why the flow sent this message at this point, what a real run would execute here (the exact command or write, or that nothing runs), and what the real flow now waits for. For example, in Vietnamese:
+After each message of the workflow, add one short block marked `[debug]` that is not part of the real flow. It says, in the chat language and in plain words (no fixed labels, no rule or gate names), three things: why the flow sent this message at this point, what a real run would execute here (the exact command or write, or that nothing runs), and what the real flow now waits for. For example:
 
 ```
-[debug] Phase A · Nhánh
-  Tới bước chọn base vì nhánh ticket chưa có.
-  Bản thật sẽ chạy: git switch -c quynt2/cf/search/... origin/release/26.12.20
-  Bản thật dừng ở đây chờ ông bấm chọn base.
+[debug] Phase A · Branch
+  Reached base selection because the ticket branch does not exist yet.
+  A real run would execute: git switch -c dev/fix/search/... origin/release/26.12.20
+  A real run stops here and waits for you to pick the base.
 ```
 
 Keep it to these three lines. It shows what the real run would do at this point without hiding the real message above it.

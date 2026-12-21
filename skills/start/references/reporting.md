@@ -14,51 +14,51 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 
 | Symbol | Meaning |
 |---|---|
-| ✓ | đã xong |
-| ◉ | đang làm |
-| ◇ | chờ duyệt |
-| ○ | chưa làm |
-| ✕ | thất bại |
-| ! | bị chặn |
-| ↻ | cần làm lại (stale) |
-| – | bỏ qua |
+| ✓ | done |
+| ◉ | in progress |
+| ◇ | awaiting approval |
+| ○ | not started |
+| ✕ | failed |
+| ! | blocked |
+| ↻ | needs redoing (stale) |
+| – | skipped |
 
 ## Workflow steps
 
 Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted.
 
-- Phase A · Phân tích: Đọc nguồn, Nhận diện yêu cầu, Bổ sung thông tin, Hiểu ticket, Phân loại, AI resource, Nhánh, Root cause, Phương án, Kế hoạch, Review plan, Chốt brief
-- Phase B · Implement: Môi trường & baseline, one line per plan step, Verify, Tự kiểm, Báo cáo
-- Phase C · Review & QC: Review, Xử lý review, QC viết case, QC chạy, Kết luận, Commit, Đồng bộ base, Handoff, MR, Ghi kiến thức, Tổng kết
+- Phase A · Analysis: Read source, Identify request, Fill in information, Understand ticket, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Lock brief
+- Phase B · Implement: Environment & baseline, one line per plan step, Verify, Self-check, Report
+- Phase C · Review & QC: Review, Review response, QC writes cases, QC runs, Verdict, Commit, Sync base, Handoff, MR, Write knowledge, Summary
 
-Loading the kb and the quick code read are internal and not shown as steps. Keep the current position in the brief (`phase`, `step`) and append each finished step to `## Tiến độ`, so the dashboard can be rebuilt after `/compact` or in a new session.
+Loading the kb and the quick code read are internal and not shown as steps. Keep the current position in the brief (`phase`, `step`) and append each finished step to `## Progress`, so the dashboard can be rebuilt after `/compact` or in a new session.
 
 ## Full dashboard
 
 Show it only at start, resume, `lore:status`, when a phase changes, and in the final summary. Inside a fenced block so alignment holds; the current phase is expanded, the others are one line each:
 
 ```
-PROJ-123 · Search preview snippet trên PC
+PROJ-123 · Search preview snippet on desktop
 Phase A · Root cause   ████░░░░░░░░░░░░░░░░ 6/27
 
-Phase A  Phân tích
-  ✓ Đọc nguồn
-  ✓ Nhận diện yêu cầu   bug
-  ✓ Bổ sung thông tin
-  ✓ Hiểu ticket
-  ✓ Phân loại          bug · S
-  – AI resource        không có thay đổi
-  ✓ Nhánh              quynt2/cf/search/proj-123-preview
-  ◇ Root cause         chờ duyệt
-  ○ Phương án
-  ○ Kế hoạch
-  ○ Review plan
-  ○ Chốt brief
+Phase A  Analysis
+  ✓ Read source
+  ✓ Identify request     bug
+  ✓ Fill in information
+  ✓ Understand ticket
+  ✓ Classify             bug · S
+  – AI resources         no changes
+  ✓ Branch               dev/fix/search/proj-123-preview
+  ◇ Root cause           awaiting approval
+  ○ Options
+  ○ Plan
+  ○ Plan review
+  ○ Lock brief
 Phase B  Implement     ○
 Phase C  Review & QC   ○
 ```
 
-Below the block, two lines only when they apply: `Đang chờ: <what the user must decide or provide>` and `Tiếp theo: <next step>`. The bar is 20 cells, filled in proportion to finished steps over counted steps.
+Below the block, two lines only when they apply: `Waiting for: <what the user must decide or provide>` and `Next: <next step>`. The bar is 20 cells, filled in proportion to finished steps over counted steps.
 
 ## Step report
 
@@ -66,13 +66,13 @@ Between steps, report only what changed. First line, outside any block: `<symbol
 
 | Field | Use for |
 |---|---|
-| Mục tiêu | what the step set out to settle, when not obvious |
-| Phát hiện | the key findings |
-| Bằng chứng | file:line, command, log; mark verified vs assumption |
-| Kết quả | the outcome; for a code step, the Trước → Sau table |
-| Rủi ro & chặn | risks or blockers that remain |
-| Đề xuất | the recommendation and the reason that decides it |
-| Tiếp theo | the next step |
+| Goal | what the step set out to settle, when not obvious |
+| Findings | the key findings |
+| Evidence | file:line, command, log; mark verified vs assumption |
+| Result | the outcome; for a code step, the Before → After table |
+| Risks & blockers | risks or blockers that remain |
+| Recommendation | the recommendation and the reason that decides it |
+| Next | the next step |
 
 Write each field as `**Field**: content` on its own line, or as a small table when it compares. Skip a field rather than fill it with nothing.
 
@@ -80,10 +80,10 @@ Write each field as `**Field**: content` on its own line, or as a small table wh
 
 When the user must decide, the message is a step report with status `◇` and these parts:
 
-- `◇ Chờ duyệt · <step>` as the first line.
-- Cần quyết định: the decision in one sentence.
+- `◇ Awaiting approval · <step>` as the first line.
+- Decision needed: the decision in one sentence.
 - The options compared in a table with their trade-offs, when there is more than one.
-- Đề xuất: the pick and the one or two reasons that decide it.
-- Hành động: what the user does ("chọn ở hộp bên dưới").
+- Recommendation: the pick and the one or two reasons that decide it.
+- Action: what the user does ("choose in the box below").
 
 Then ask through `AskUserQuestion` as `lore:start` describes. Never move to the next step before the answer. An approval gate carries enough to decide; an ordinary step report stays short.

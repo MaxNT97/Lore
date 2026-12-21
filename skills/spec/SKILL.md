@@ -12,7 +12,7 @@ A good spec is not the one with the most information. It is the one that leaves 
 
 - Understand the real goal before any solution. Keep these apart and never blur them: **Problem** (what hurts, for whom), **Objective** (the outcome wanted), **Requirement** (what must be true), **Constraint** (what limits the options), **Solution** (the approach), **Implementation** (the tech and code).
 - Hunt for implicit requirements, edge cases, dependencies and contradictions. Each unresolved one becomes an open question; it is never quietly decided.
-- Label every statement by status: **Đã thống nhất** (agreed with the user or the ticket), **Giả định** (assumption, needs confirmation), **Đề xuất** (your proposal). Never turn an assumption into a requirement.
+- Label every statement by status: **Agreed** (agreed with the user or the ticket), **Assumed** (assumption, needs confirmation), **Proposed** (your proposal). Never turn an assumption into a requirement.
 - In a code repo, ground the spec in current behavior: what the system does today, with file:line, verified by reading code or running it. Say which.
 - Don't pick technology or implementation early. Stay at the abstraction level that is detailed enough to build from, without constraining the design for no reason.
 - MVP first; name what is deferred. Challenge requirements that look wrong, with the reason.

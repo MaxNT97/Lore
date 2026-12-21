@@ -115,7 +115,7 @@ Initialize Lore for the repository, then start a ticket:
 /lore:status          current state and next step
 ```
 
-While a ticket is in progress, the developer responds in plain language, for example `1: a, 2: ok`, "chọn 2" (option 2), "chốt" (approve), "commit". Type `/lore:` to see the command list.
+While a ticket is in progress, the developer responds in plain language, in any language, for example `1: a, 2: ok`, "option 2", "lock", "commit". Type `/lore:` to see the command list.
 
 | Group | Command | Purpose |
 |---|---|---|
@@ -137,7 +137,7 @@ While a ticket is in progress, the developer responds in plain language, for exa
 
 ## Scope and limitations
 
-- **Version 0.8.2, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.9.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
