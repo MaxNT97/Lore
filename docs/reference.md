@@ -20,7 +20,8 @@ Enabling Lore writes `"lore@lore": true` to `.claude/settings.local.json`, which
 | `/lore:learn <domain \| path>` | Learns or refreshes an area of code: rechecks outdated entries, explores the code with a subagent, then proposes a domain map and a few facts. Nothing is written until the developer approves. |
 | `/lore:prune` | Restructures the knowledge base: merges domains that are used together, merges duplicate facts, fixes or removes broken entries, and removes unused ones. Proposals are based on `kb-prune.mjs` data and applied only after approval. `kb-pick` logs which entries are loaded, so unused entries become visible after a few weeks. |
 | `/lore:stats [ticket]` | Summarizes a ticket's tokens by phase, model and subagent, and points out the one or two largest costs with a cheaper alternative. Gate 8 runs it at the end of every ticket. |
-| `/lore:reset` | Removes Lore from the repository so that `/lore:init` can start over. The developer chooses which groups to keep: knowledge, conventions, configuration, ticket briefs, logs. Nothing is deleted: groups not kept are moved to `.kb/.backup/<timestamp>/` and can be moved back. |
+| `/lore:report day \| week \| month \| year [--edit]` | Writes a work report for this repository over a date range chosen at each run, from the tickets, the developer's own commits, the knowledge written and the tokens used in that range. Each kind has its own template, for its own reader. The first run of a kind asks whether the developer provides a template or uses one Lore suggests; Lore refines it with the developer, shows a preview filled with real data, and saves it to `.kb/reports/templates/<kind>.md` only after confirmation. Reports are shown in chat and saved to `.kb/reports/<kind>/`. `--edit` reopens the template. Data Lore does not have is asked for or marked as unknown, never invented. |
+| `/lore:reset` | Removes Lore from the repository so that `/lore:init` can start over. The developer chooses which groups to keep: knowledge (including playbooks), conventions, configuration, ticket briefs, reports, logs. Nothing is deleted: groups not kept are moved to `.kb/.backup/<timestamp>/` and can be moved back. |
 | `/lore:ls [repo]` | Lists every repository using Lore with its configuration and state: initialized or not, knowledge (and how much is outdated), domains, open tickets, AI resource decisions, branch prefix. With a repository name, shows details. The list is maintained by the SessionStart hook in `~/.claude/lore/registry.json`. |
 | `/lore:kb` | Loads knowledge at the start of a ticket and proposes one to three facts at the end. Used internally by `/lore:start`. |
 
@@ -268,6 +269,7 @@ node .kb/.lore/bin/kb-pick.mjs [PATH...] [--changed [BASE]] [--domain NAME] [--m
 node .kb/.lore/bin/kb-base.mjs [--days N] [--max N]     # rank base branch candidates
 node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] -- <command>
 node .kb/.lore/bin/kb-ai.mjs [--scan | --changed]       # repository AI resources and decisions
+node .kb/.lore/bin/kb-report.mjs --from YYYY-MM-DD --to YYYY-MM-DD   # data for /lore:report
 node .kb/.lore/bin/kb-secure.mjs scan | apply <pattern...> | remove | list   # sensitive files and their ask rules
 ```
 

@@ -20,10 +20,11 @@ One message. First sentence: what clearing does ("Các phần ông không giữ 
 
 | Nhóm | Gồm | Đề xuất |
 |---|---|---|
-| knowledge | Kiến thức đã học: domain, bản đồ, fact, decision, lesson, exemplar kiến trúc | Giữ: tốn công học lại, và tự stale khi code đổi |
+| knowledge | Kiến thức đã học: domain, bản đồ, fact, decision, lesson, playbook, exemplar kiến trúc | Giữ: tốn công học lại, và tự stale khi code đổi |
 | conventions | Quy ước commit, code, test, env học lúc init | Bỏ: init học lại từ repo |
 | config | `lore.yaml`: quyết định về AI resource, xưng hô, prefix nhánh, cách đọc ticket, danh sách domain | Hỏi: giữ nếu chỉ muốn học lại quy ước; bỏ nếu muốn trả lời lại từ đầu |
 | work | Brief của các ticket | Giữ, nhất là khi còn ticket chưa xong (nêu tên chúng) |
+| reports | Mẫu report đã xác nhận và các report đã xuất | Giữ: tạo lại mẫu tốn công |
 | logs | Log `kb-run`, số liệu token, log `kb-pick` | Giữ: `lore:prune` và `lore:stats` cần lịch sử |
 
 `INDEX.md` is always rebuilt. The user answers per group; "giữ hết trừ conventions" or "bỏ hết" are fine. If they drop `work` while a ticket is unfinished, or drop `knowledge`, repeat that consequence once and get a clear yes.

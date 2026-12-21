@@ -3,10 +3,11 @@ import path from 'path';
 import { findRoot, kbDir } from './kb-lib.mjs';
 
 const GROUPS = {
-  knowledge: ['domains', 'architecture', 'lessons.md'],
+  knowledge: ['domains', 'architecture', 'playbooks', 'lessons.md'],
   conventions: ['conventions'],
   config: ['lore.yaml'],
   work: ['.work'],
+  reports: ['reports'],
   logs: ['.lore/runs', '.lore/usage']
 };
 const ALWAYS = ['INDEX.md'];
