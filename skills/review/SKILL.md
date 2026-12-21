@@ -21,11 +21,11 @@ Show the user one line before starting: target, base, files and lines changed, s
 
 ## 2. Review
 
-Start a fresh `general-purpose` subagent (`model` = `models.review` in `.kb/lore.yaml`, default opus) with the reviewer brief from `lore:start` 7a, replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
+Start a fresh `general-purpose` subagent (`model` = `models.review` in `.kb/lore.yaml`, default opus) with the reviewer brief of 7a in `.kb/.lore/refs/phase-c.md` (the Phase C file of `lore:start`), replacing the brief/diff references with the intent source and the diff command above. For a large diff (roughly 1000 lines or more), ask the user whether to also run `/code-review` at a higher effort.
 
 ## 3. QC suggestions
 
-For a lore ticket, QC is its own role: run `lore:start` 7c after this review is accepted, not here. For any other change, propose test cases from the change (`TC | conditions / steps | expected result | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
+For a lore ticket, QC is its own role: run 7c of `lore:start` (`.kb/.lore/refs/phase-c.md`) after this review is accepted, not here. For any other change, propose test cases from the change (`TC | conditions / steps | expected result | auto/manual`), focused on what the diff can break; run nothing until the user approves them.
 
 ## 4. Report
 
