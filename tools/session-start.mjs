@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill, detectLanguage, readLoreLanguage } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -58,9 +58,17 @@ try {
         '. Bring them to the user in the AI resources step of the next lore:start (see that skill), or now if they ask; until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.';
     }
   } catch (e) {}
-  let lang = '';
-  try { const m = fs.readFileSync(path.join(root, '.kb', 'lore.yaml'), 'utf8').match(/^chat_language:\s*([^#\n]+)/m); lang = m ? m[1].trim() : ''; } catch (e) {}
-  if (lang) style = 'Chat language for this repo (chosen by the user at init): ' + lang + '. Use it in every message.\n\n' + style;
+  let langNote = '';
+  try {
+    const d = detectLanguage(root);
+    const r = readLoreLanguage(root);
+    const def = d.language ? d.language + ' (Claude Code setting `language` in ' + d.source + ')' :
+      'not set in Claude Code settings: take it from the language the user\'s CLAUDE.md or memory asks for, else from the language of the user\'s messages';
+    langNote = 'Default AI language: ' + def + '. ' + (r.chat ?
+      'Chat language for this repo (chosen by the user): ' + r.chat + '; use it in every lore message. If the default AI language differs from it and from chat_language_default (' + (r.checked || 'not recorded') + '), lore:start asks the user first, in the default language.' :
+      'No chat language chosen for this repo yet: lore:start and lore:init ask the user first, in the default AI language.');
+  } catch (e) {}
+  if (langNote) style = langNote + '\n\n' + style;
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',

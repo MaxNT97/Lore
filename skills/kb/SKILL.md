@@ -45,7 +45,7 @@ domains:
    - `fresh`: trust it. Don't re-verify.
    - `stale(n)` / `broken`, and the ticket needs it: run `git diff <verified_at>..HEAD -- <sources>` (for broken, `git log --oneline -n 5 -- <path>`), fix the facts that changed, drop sources that no longer matter, then `node .kb/.lore/bin/kb-stamp.mjs <id>` (add `--source <path>` / `--drop-source <path>` / `--dep <name>` as needed). If the diff doesn't touch the facts, just re-stamp.
    - `stale` / `broken`, and the ticket doesn't need it: leave it.
-4. Tell the user in one or two lines in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese) which entries you are relying on, and anything an entry changes about the approach (e.g. a rejected option from a decision record).
+4. Tell the user in one or two lines in the chat language (`chat_language` in the brief or `.kb/lore.yaml`) which entries you are relying on, and anything an entry changes about the approach (e.g. a rejected option from a decision record).
 
 ## End of a ticket
 

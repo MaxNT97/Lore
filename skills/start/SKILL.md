@@ -8,7 +8,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
 
-Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese). Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket. Data security follows `.kb/.lore/refs/security.md` in every phase and role: sensitive files are opened only after the user agrees, secrets and user data never appear in chat, `.kb`, the brief, commits or MRs.
+Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`), or in the brief's `chat_language` when the user chose one for this ticket only. Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket. Data security follows `.kb/.lore/refs/security.md` in every phase and role: sensitive files are opened only after the user agrees, secrets and user data never appear in chat, `.kb`, the brief, commits or MRs.
 
 If `.kb/.work/<ticket>.md` already exists (resumed session, or after `/compact`), read it first and continue from its `phase`; its `## Ticket` section replaces re-reading the link.
 
@@ -63,6 +63,13 @@ Strong model where a wrong judgment is expensive, cheap model where the work fol
 | 7c QC subagent, 7g handoff | sonnet |
 
 Subagents: pass `model` explicitly when you start them. The main session's model is the user's call (`/model`): never assume it changed; propose a switch only at the lock checkpoint, right before `/compact`, where the prompt cache is rebuilt anyway and the brief carries the decisions.
+
+## Language check (every ticket start, before gate 0a)
+
+Run `node .kb/.lore/bin/kb-lang.mjs`. If its verdict is `ok`, say nothing and go on. If it says `ask` (no chat language yet, or the default AI language differs from `chat_language` and from `chat_language_default`), or `compare` and the default you take from the user's CLAUDE.md, memory or messages differs from both, ask first, as its own message, written in the default AI language, through `AskUserQuestion`:
+- no chat language yet: `Dùng <ngôn ngữ mặc định> cho repo này (Đề xuất)` and other likely languages; save `chat_language` and `chat_language_default` in `lore.yaml`.
+- different default: say which language the repo uses and which is now the default, then `Đổi repo sang <ngôn ngữ mặc định> (Đề xuất)`, `Giữ <ngôn ngữ của repo>`, `Chỉ dùng <ngôn ngữ mặc định> cho ticket này`. Switch: update both keys. Keep: set only `chat_language_default` to the current default, so the same difference is not asked again. Ticket only: write `chat_language:` in the brief and change nothing in `lore.yaml`.
+Then continue in the chosen language. On resume of a ticket, the brief's `chat_language` wins over `lore.yaml` and the check is skipped.
 
 ## Gate 0a: read the ticket
 

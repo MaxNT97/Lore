@@ -735,3 +735,27 @@ export function removeUserSkill() {
   try { fs.rmdirSync(skillDir); } catch (e) {}
   return 'removed';
 }
+
+export function detectLanguage(root) {
+  const home = process.env.LORE_HOME || os.homedir();
+  const files = [
+    { file: process.platform === 'darwin' ? '/Library/Application Support/ClaudeCode/managed-settings.json' : '/etc/claude-code/managed-settings.json', source: 'managed settings' },
+    { file: root ? path.join(root, '.claude', 'settings.json') : '', source: '.claude/settings.json' },
+    { file: path.join(home, '.claude', 'settings.json'), source: '~/.claude/settings.json' }
+  ];
+  for (let i = 0; i < files.length; i++) {
+    if (!files[i].file) continue;
+    try {
+      const v = JSON.parse(fs.readFileSync(files[i].file, 'utf8')).language;
+      if (typeof v === 'string' && v.trim()) return { language: v.trim(), source: files[i].source };
+    } catch (e) {}
+  }
+  return { language: '', source: '' };
+}
+
+export function readLoreLanguage(root) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(kbDir(root), 'lore.yaml'), 'utf8'); } catch (e) { return { chat: '', checked: '' }; }
+  const get = function (key) { const m = text.match(new RegExp('^' + key + ':\\s*([^#\\n]*)', 'm')); return m ? m[1].trim().replace(/^["']|["']$/g, '') : ''; };
+  return { chat: get('chat_language'), checked: get('chat_language_default') };
+}

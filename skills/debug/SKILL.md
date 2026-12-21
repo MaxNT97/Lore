@@ -8,7 +8,7 @@ argument-hint: "[ticket link | id | description | sample] [--auto]"
 
 Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("Repo chưa init lore, chạy /lore:init") and stop.
 
-Run the `lore:start` workflow exactly as that skill describes, on the given ticket, inside a sandbox. The point is to show the real flow, so follow `lore:start` and `.kb/.lore/refs/reporting.md` as written; never shorten or improve the flow for the simulation. Talk in the repo's chat language (`chat_language` in `.kb/lore.yaml`, default Vietnamese).
+Run the `lore:start` workflow exactly as that skill describes, on the given ticket, inside a sandbox. The point is to show the real flow, so follow `lore:start` and `.kb/.lore/refs/reporting.md` as written; never shorten or improve the flow for the simulation. Talk in the repo's chat language (`chat_language` in `.kb/lore.yaml`; the language check of `lore:start` runs as usual, with any change shown rather than written).
 
 ## Input
 

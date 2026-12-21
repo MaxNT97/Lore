@@ -5,7 +5,7 @@ description: Set up the lore knowledge base (.kb/) for the current repo by learn
 
 # lore:init
 
-Run at the root of the target repo (the session's project dir). Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`, default Vietnamese); before it is set, in the language of the user's CLAUDE.md or memory.
+Run at the root of the target repo (the session's project dir). Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`); before it is set, in the default AI language (step 1b).
 If the session context has no lore style (repos not inited yet, or outside a repo), read `${CLAUDE_PLUGIN_ROOT}/style.md` before your first message and follow it in every message.
 
 Hard rules:
@@ -27,7 +27,9 @@ ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 
 ## 1b. Chat language — CHECKPOINT
 
-Unless `chat_language` is already set in `.kb/lore.yaml` (re-init), ask first which language lore uses to talk with the user in this repo, through `AskUserQuestion`: recommended option first, taken from the user's CLAUDE.md or memory (e.g. "Tiếng Việt (Đề xuất)", "English"). Save the answer as `chat_language:` in `lore.yaml` (step 4) and use it for every later message of init. Documents follow the same language unless the user says otherwise.
+The chat language is not fixed: it follows the AI's default language, confirmed by the user per repo. Run `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-lang.mjs"`. Its `default` line gives the default AI language: the Claude Code `language` setting if one is set; otherwise take it from the language the user's CLAUDE.md or memory asks for, else from the language of the user's messages.
+
+Unless `chat_language` is already set (re-init), ask in that default language, through `AskUserQuestion`, whether lore uses it in this repo: `Dùng <ngôn ngữ mặc định> (Đề xuất)` and the other likely languages (e.g. English or Vietnamese), free text for any other. Write the question and options themselves in the default language. Save the answer as `chat_language:` and the default language at that moment as `chat_language_default:` in `lore.yaml` (step 4), and use the chosen language for every later message of init. Documents follow the same language unless the user says otherwise.
 
 ## 2. AI resources: read, classify, let the user decide
 
@@ -100,7 +102,8 @@ conventions:
 playbooks: []   # ids of .kb/playbooks entries, proposed at the end of tickets and approved by the user
 security:
   sensitive: [".env", ".env.*", ".npmrc", "*.pem", "*.key"]   # patterns and paths the agent asks before opening (step 2c); paths relative to the repo root
-chat_language: <answer of step 1b, e.g. vi | en>
+chat_language: <answer of step 1b, e.g. vietnamese | english>
+chat_language_default: <the default AI language when the user chose, e.g. vietnamese>
 address: {}   # {user, self}: how Claude addresses the user; copied from CLAUDE.md/memory if present, else asked once by lore:start
 people: []   # {name, role, address, self}, asked by lore:start only when the user wants a message drafted to that person
 branching: {}   # {prefix: ...}, saved by lore:start only when the user chooses to use it for the whole repo
