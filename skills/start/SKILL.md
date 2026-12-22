@@ -59,7 +59,7 @@ A checkpoint message opens with the conclusion in one sentence, then only the ev
 
 **Never move on by yourself.** After an answer settles a step, gate or phase, record it, confirm it in one line, and end your turn with the transition question. Start the next step only on a go-ahead; if the user asks something instead, handle it as Steps and interruptions describes, then ask again. This holds at every transition, in every phase and before write-back. The only exception is the user explicitly asking to run named steps in a row.
 
-**Ask with buttons.** Write the step's content as text first, then ask through `AskUserQuestion` (if the tool fails, ask in text with the same options):
+**Ask with buttons.** Write the step's full content as text first (context, every option with its consequence, the recommendation and its reasons), then ask through `AskUserQuestion` as the last thing in the message; never open the dialog with nothing or only a line before it (if the tool fails, ask in text with the same options):
 - One decision per message and per call, in every step of the ticket, as Questions to the user describes. A multiSelect counts as one decision when its items are alike (e.g. which files to protect).
 - Detail and evidence stay in the text; the dialog carries the gist and must stand on its own (name the decision, or the step just finished and the next one). Each label is a few words, with a one-line description of what happens if chosen.
 - Labels and descriptions say what the user gets, the outcome or the question it answers ("Depth and age measured separately", "Keeps current reports unchanged"), never a mechanism ("send max index") or a term lore coined ("two independent maxes").
