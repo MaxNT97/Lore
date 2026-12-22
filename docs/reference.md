@@ -230,7 +230,7 @@ When a step needs something from a protected file, the agent asks first and reco
 
 ## Token measurement and reduction
 
-After each turn, Lore's `Stop` hook reads the Claude Code transcript, including subagents, and writes a token summary to `.kb/.lore/usage/<session>.json`. The hook works even where a guardrail blocks Claude from reading files outside the repository, because guardrails do not apply to hooks. Tokens are attributed to a ticket through the git branch recorded in the brief, and split by phase through `phase_log`, the phase transition times Lore records in the brief.
+After each turn, Lore's `Stop` hook reads the Claude Code transcript, including subagents, and writes a token summary to `.kb/.lore/usage/<session>.json`. It also refreshes the summaries of the last three days' sessions whose transcript changed since, so a subagent that finished after its session's last turn is still counted. `kb-stats` counts each model call once, even when a resumed or compacted session carries a copy of earlier calls. The hook works even where a guardrail blocks Claude from reading files outside the repository, because guardrails do not apply to hooks. Tokens are attributed to a ticket through the git branch recorded in the brief, and split by phase through `phase_log`, the phase transition times Lore records in the brief.
 
 `/lore:stats` reports how many tokens a ticket used, in which phase, on which model, and in the main session or subagents. It flags waste: oversized tool outputs, repeated reads of the same file, large context without compaction, and opus used for Phase B of a small ticket. Figures are in tokens only; `/cost` shows the cost of the current session. The transcript format is not an official API and may change between Claude Code versions.
 
@@ -240,7 +240,9 @@ Token use is reduced by design:
 - Broad exploration is delegated to the Explore subagent on a low-cost model (haiku), which returns only conclusions with file:line.
 - Knowledge is selected by path with `kb-pick`. Fresh entries are trusted as they are; for stale entries only the source diff is read.
 - The ticket workflow is split by phase: `lore:start` holds the rules for every phase, and the steps of each phase are in `phase-a.md`, `phase-b.md` and `phase-c.md` under `.kb/.lore/refs/`, read when that phase starts. After `/compact` at the lock, Phase B carries only the shared rules and its own steps.
-- One ticket per session. Lore suggests `/compact` when Phase A is locked.
+- Compacting is the recommended option at the lock, before review and before QC, and at the next transition whenever the `UserPromptSubmit` hook notes that the context is over 200k tokens. The brief and the spec carry every decision, so the work resumes from them.
+- No model call is spent only on bookkeeping: brief, spec and task-list updates ride along with the step's real work or its question, and progress is recorded once per step.
+- One ticket per session.
 
 ## Architecture design
 

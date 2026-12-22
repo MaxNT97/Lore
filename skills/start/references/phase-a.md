@@ -243,5 +243,5 @@ phase_log:
 ## Deviations
 ```
 
-Then suggest `/compact`, and the switch to the brief's `phase_b` model if this session runs on another one ("Ticket M: switch to Sonnet with `/model sonnet` after compacting"). The user decides.
+Then the move to Phase B is its own question, and compacting is its recommended option: every later call re-reads the whole Phase A conversation (often 200k+ tokens), while the brief and spec already hold every decision. Say what compacting keeps (the brief, the spec, the branch) and what it drops (the Phase A conversation). Options: `Compact, then start Phase B (Recommended)`: the user runs `/compact`, and `/model <phase_b model>` when the brief's `phase_b` model differs from this session's ("Ticket M: Sonnet is enough for the code"); `Start Phase B without compacting`. On the first option, end the turn and wait: start Phase B only after the user is back from `/compact` (the brief tells where to resume).
 

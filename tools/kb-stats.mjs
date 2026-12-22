@@ -73,6 +73,17 @@ if (branch) {
   });
   scope = 'all sessions, last ' + days + ' days, by branch';
 }
+(function dedupe() {
+  const best = {};
+  const order = [];
+  reqs.forEach(function (r) {
+    const key = r[8] ? r[3] + '|' + r[8] : r.slice(2, 8).concat([r[0]]).join('|');
+    const size = r[4] + r[5] + r[6] + r[7];
+    if (!best[key]) { order.push(key); best[key] = r; }
+    else if (size > best[key][4] + best[key][5] + best[key][6] + best[key][7]) best[key] = r;
+  });
+  reqs = order.map(function (key) { return best[key]; });
+})();
 if (!reqs.length) { console.log('no usage for ' + scope); process.exit(0); }
 
 function k(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n); }

@@ -40,7 +40,7 @@ Never touch the working tree outside `.kb/.work/debug/`, never change `.kb/` ent
 ## Modes
 
 - **Interactive** (default): the user plays the developer. Every checkpoint, transition and question works as in `lore:start`, with the same buttons, and waits for the answer.
-- **Auto** (`--auto`): play the developer yourself by accepting the marked recommendation at every checkpoint and transition, and the stated default for every question. A question that only the developer can answer (content to paste, a fact not in the repo) gets a clearly labeled invented answer. Still print every message the user would see, in order, so the whole flow can be read end to end. Stop early only if the flow is blocked in a way no recommendation covers, and say why.
+- **Auto** (`--auto`): play the developer yourself by accepting the marked recommendation at every checkpoint and transition, and the stated default for every question. A question that only the developer can answer (content to paste, a fact not in the repo) gets a clearly labeled invented answer. A recommended `/compact` or `/model` switch cannot run inside the run: print the question, note it as accepted, and continue as if the developer had come back from it. Still print every message the user would see, in order, so the whole flow can be read end to end. Stop early only if the flow is blocked in a way no recommendation covers, and say why.
 
 ## Trace
 

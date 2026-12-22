@@ -64,14 +64,15 @@ A checkpoint message opens with the conclusion in one sentence, then only the ev
 - Detail and evidence stay in the text; the dialog carries the gist and must stand on its own (name the decision, or the step just finished and the next one). Each label is a few words, with a one-line description of what happens if chosen.
 - Labels and descriptions say what the user gets, the outcome or the question it answers ("Depth and age measured separately", "Keeps current reports unchanged"), never a mechanism ("send max index") or a term lore coined ("two independent maxes").
 - 2–4 options covering the likely answers, the recommended one first with "(Recommended)"; no "Other" option (the tool adds a free-text field). Questions whose real answer is free content still get options: the recommended default plus practical alternatives ("Create a ticket later", "Skip, use the stated assumption"); the user types the content in the free-text field. Never end a decision point with a text-only question.
-- Transitions: "Done with <step>. Move on to <next step>?", options `Approve` and `Clarify more` (ask what to clarify, answer, ask again). Before the summary, the first option is `Complete ticket`: it runs the summary and sets `phase: done`.
+- Transitions: "Done with <step>. Move on to <next step>?", options `Approve` and `Clarify more` (ask what to clarify, answer, ask again). Before the summary, the first option is `Complete ticket`: it runs the summary and sets `phase: done`. At the compact points of Token rules, the first option is to compact first.
 
 ## Token rules (all gates)
 
 - Every test, typecheck, lint or build command goes through `node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] -- <command>`. It keeps the full log in `.kb/.lore/runs/<name>.log` and prints only the summary, the failures and a few detail lines. Read the log only by line range, when the summary is not enough. Never pipe raw test output into the conversation.
 - Wide searches (more than ~3 files to open, or "where is X handled") go to an `Explore` subagent (model per the table below). Ask it for conclusions with file:line references, not file contents. Read only the lines you then need.
 - Grep before reading; read by line range in large files.
-- One ticket per session. When Phase A is locked, suggest the user run `/compact`; the brief carries the decisions forward.
+- One ticket per session. Compacting is the recommended option of the transition question at three points: the lock (Phase A to B), Phase B to review, and review to QC. It is also recommended at the next transition whenever lore's hook notes that the context is over 200k. Never compact or wait for it in the middle of an open decision.
+- **No call only for bookkeeping.** Every model call re-reads the whole context, so a call that only updates the brief, the spec or the task list costs as much as real work. Write those updates in the same message as the step's real work or its question, and record `## Progress` once per step, at its transition.
 
 ## Models
 

@@ -591,7 +591,7 @@ export function summarizeTranscript(file, agent) {
       if (!u || !id) return;
       if (!reqs[id]) order.push(id);
       reqs[id] = [ts, o.gitBranch || '', o.message.model || '', agent,
-        u.input_tokens || 0, u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0, u.output_tokens || 0];
+        u.input_tokens || 0, u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0, u.output_tokens || 0, String(id)];
     } else if (o.type === 'user' && o.message && Array.isArray(o.message.content)) {
       o.message.content.forEach(function (c) {
         if (!c || c.type !== 'tool_result') return;
@@ -620,11 +620,61 @@ export function recordUsage(root, sessionId, transcriptPath) {
     main.requests = main.requests.concat(s.requests);
     main.tools = main.tools.concat(s.tools);
   });
-  const out = { session: sessionId, updated: Math.round(Date.now() / 1000), cols: {
-    requests: ['ts', 'branch', 'model', 'agent', 'input', 'cache_write', 'cache_read', 'output'],
+  const out = { session: sessionId, transcript: transcriptPath, updated: Math.round(Date.now() / 1000), cols: {
+    requests: ['ts', 'branch', 'model', 'agent', 'input', 'cache_write', 'cache_read', 'output', 'id'],
     tools: ['ts', 'branch', 'agent', 'tool', 'key', 'chars'] }, requests: main.requests, tools: main.tools };
   fs.writeFileSync(path.join(dir, String(sessionId).replace(/[^\w.-]/g, '_') + '.json'), JSON.stringify(out));
   return out.requests.length;
+}
+
+function mtimeSec(file) {
+  try { return Math.round(fs.statSync(file).mtimeMs / 1000); } catch (e) { return 0; }
+}
+
+export function refreshUsage(root, projectDir, exceptSession) {
+  const dir = path.join(kbDir(root), '.lore', 'usage');
+  let names = [];
+  try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { return 0; }
+  const cutoff = Date.now() / 1000 - 3 * 86400;
+  let n = 0;
+  names.forEach(function (name) {
+    let rec;
+    try { rec = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')); } catch (e) { return; }
+    if (!rec || !rec.session || rec.session === exceptSession || (rec.updated || 0) < cutoff) return;
+    const tp = rec.transcript || (projectDir ? path.join(projectDir, rec.session + '.jsonl') : '');
+    if (!tp || !fs.existsSync(tp)) return;
+    let latest = mtimeSec(tp);
+    const subDir = tp.replace(/\.jsonl$/, '') + '/subagents';
+    try {
+      fs.readdirSync(subDir).forEach(function (f) { if (/\.jsonl$/.test(f)) latest = Math.max(latest, mtimeSec(path.join(subDir, f))); });
+    } catch (e) {}
+    if (latest > (rec.updated || 0)) { recordUsage(root, rec.session, tp); n++; }
+  });
+  return n;
+}
+
+export function lastContext(transcriptPath) {
+  let fd;
+  try {
+    fd = fs.openSync(transcriptPath, 'r');
+    const size = fs.fstatSync(fd).size;
+    const len = Math.min(size, 400000);
+    const buf = Buffer.alloc(len);
+    fs.readSync(fd, buf, 0, len, size - len);
+    const lines = buf.toString('utf8').split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].indexOf('"usage"') < 0) continue;
+      let o;
+      try { o = JSON.parse(lines[i]); } catch (e) { continue; }
+      if (o.type !== 'assistant' || !o.message || !o.message.usage || o.isSidechain) continue;
+      const u = o.message.usage;
+      return (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+    }
+  } catch (e) {
+  } finally {
+    try { if (fd !== undefined) fs.closeSync(fd); } catch (e) {}
+  }
+  return 0;
 }
 
 export function loadUsage(root) {

@@ -10,7 +10,7 @@ If the session context has no lore style (repos not inited yet, or outside a rep
 
 Guard: if `.kb/lore.yaml` does not exist, reply "This repo is not initialized for lore; run /lore:init" and stop.
 
-The lore's Stop hook records token usage after every turn into `.kb/.lore/usage/` (one file per session, from Claude Code's transcripts, subagents included). This command reads those files; it never reads transcripts outside the repo itself.
+The lore's Stop hook records token usage after every turn into `.kb/.lore/usage/` (one file per session, from Claude Code's transcripts, subagents included, refreshed when a subagent finishes after its session's last turn; calls copied into a resumed or compacted session are counted once). This command reads those files; it never reads transcripts outside the repo itself.
 
 Run `node .kb/.lore/bin/kb-stats.mjs <args>`. No argument: the ticket of the current branch, otherwise all work of the last 7 days split by branch. If it says nothing is recorded, say the hook only records turns since the lore was enabled, and in repos already inited.
 
