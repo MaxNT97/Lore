@@ -30,6 +30,9 @@ Everything the workflow would change is simulated, not done:
 | `lore.yaml` changes (address, prefix, ticket sources, AI resource decisions, chat language, sensitive files, models) | shown as the change that would be made, not written |
 | `kb-secure.mjs apply` (ask rules in `.claude/settings.local.json`) | not run; shown as the rules that would be added |
 | `git fetch` | done (it changes no branch or file) |
+| Handoff subagent (7g) | run for real; it writes only under `.kb/.work/debug/` |
+| `kb-stats` at write-back | not available for a debug brief; say that token usage is not reported |
+| `kb-pick` (gate 0, and when the files are known) | not run, since it writes `.kb/INDEX.md` and the pick log; read `.kb/INDEX.md` and pick the entries by their paths by hand, saying so |
 | `git switch`, `git worktree`, stash, discard, commit, push | not run; shown as the exact command |
 | Code edits and new tests in Phase B | not made; show the planned change per step (file, old logic → new logic, the test that would be written and why it would fail first) |
 | Running tests or builds | not run; show the `kb-run` command that would run |

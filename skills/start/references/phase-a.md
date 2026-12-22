@@ -39,17 +39,17 @@ Then ask through `AskUserQuestion`: "Is this the problem you need handled?", opt
 - issue or feedback: the user-facing problem behind the feedback, how to reproduce or observe it, whether a change is wanted at all;
 - question: what decision or output the user needs.
 Questions follow the document register: precise, neutral, complete sentences that state what is missing and why it is needed, e.g. "The source has no ticket id. Could you provide one, so I can use it in the branch name and commits?". No exclamations or softening particles. Offer buttons when the answer space is small (e.g. "Create a ticket later (Recommended)", "A ticket exists", "No ticket needed"); free-text answers are typed. For a source without a tracker id, the brief key, the tracker-ticket question and the later id rules are under gate 0a and step 1.
-When nothing is missing, present a short summary of the completed request and ask to start the main flow (`Approve` / `Clarify more`). Only then continue with gate 0.
+When nothing is missing, the I1 answer `Correct, continue` is the go-ahead; when I2 asked questions, the last answer is. Either way, confirm the completed request in one line and continue with gate 0, without another question.
 
 ## Gate 0: load knowledge
 
-Use the `lore:kb` skill (start). Mention any `decision-*` or `lesson-*` entry that touches this area, and any playbook that fits the ticket (kb-pick lists them; e.g. log tracing for a crash report) and say at which step it will be used, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
+Use the `lore:kb` skill (start). In the next message the user sees (the Process level message), mention any `decision-*` or `lesson-*` entry that touches this area, and any playbook that fits the ticket (kb-pick lists them; e.g. log tracing for a crash report) and say at which step it will be used, and read `.kb/lessons.md` (general lessons) if it exists; apply them as checks during this ticket.
 
 If `.kb/lore.yaml` has no `security:` key (a repo inited before this rule), run the sensitive-file checkpoint of `lore:init` step 2c and the `kb-secure.mjs apply` of its step 5 once, as its own step before understanding, then continue. Then check the repo's AI resources: `node .kb/.lore/bin/kb-ai.mjs --changed`. For each NEW one, read it and classify it as in `lore:init` step 2. For each CHANGED one, read its diff (the command it prints) and say what changed in what it asks of Claude. Until the user decides, keep the previous decision for changed ones and follow only safety rules from new ones.
 
 ## Phase A: clarify until the user locks the final option
 
-Do everything you can on your own first (gates 0a, 0 and 1), then settle the open points **one step per message**: present one step, end your turn, wait for the user's answer, record it, then move to the next. Never put two steps in one message, and never do the next step's work as if the current one were settled.
+Do everything you can on your own first (gates 0a, 0 and 1), then settle the open points **one step per message** (size S merges understanding, spec, root cause, fix and plan into the one analysis message of the S path): present one step, end your turn, wait for the user's answer, record it, then move to the next. Never put two steps in one message, and never do the next step's work as if the current one were settled.
 
 The order is in the workflow diagram of `lore:start`.
 
@@ -70,7 +70,27 @@ Each step's message follows the step report or approval-gate form of `reporting.
 
    Stop once you can state what the system does now and where the change would go, or when you hit an ambiguity about intent that code can't settle. If the user later picks the other type, read the missing column then.
 
-### Step 1: understanding — CHECKPOINT
+### Process level — CHECKPOINT
+
+Right after the quick read, before any question about intent, propose the level (`size`) from what the read actually found, as Process level in `lore:start` defines it: the files and modules involved, whether one fix is plausible or several, whether stored data, reports or other teams are affected, and how sure the read is about where the change goes. Say in one or two lines what the level changes for the user (how many steps they will approve), then ask: the recommended level first, the neighbouring level second, each label carrying the go-ahead (`S, continue (Recommended)`, `M, continue`). Write `size:` in the brief. With S, read the type's references now (bug → `bug-ui.md`, plus `perf-crash.md` for that variant; feature → `feature.md`, plus `config-flag.md`), since S has no step 2, and go to the S path below; with M or L, step 1.
+
+### S path: one analysis message — CHECKPOINT (size S only)
+
+1. **Intent questions** only for what intake left open and the code read could not settle (intake already asked for repro, expected behavior and scope); usually none. One per message, each answer also the go-ahead. A scope choice the code reveals (the same defect in a sibling place, a second screen with the same rule) is such a question, asked here with its consequence, never decided inside the analysis. For a visual symptom with no screenshot, ask for one here (the type reference's first-gate advice).
+2. **AI resources** (step 3, only if `kb-ai.mjs --changed` found anything) and **branch** in its S form: when `kb-base.mjs`'s first entry is clearly first (the base of the user's last brief, or the most merges in the last week with no close second) and `branching.prefix` is saved, propose base and name together in one question (`Create <name> from <base> (Recommended)`, `Another base or name`); otherwise as step 4. Check the working tree as 4c does, but ask only when something would move or be at risk: with a clean tree, another ticket's brief on the current branch, submodule drift or unpushed commits that the switch leaves alone are one line in the message, not a question, and so is the result of the switch (the first line of the analysis message).
+3. **Analysis**: trace the root cause (an Explore subagent when it needs more than ~3 files), read the kb lessons and playbooks gate 0 found for this area, and write the spec file (objective, expected behavior, scope and out of scope, acceptance criteria) in product terms only: QC reads it, so no code facts, not even as the reason for an exclusion. Then one message, in this order:
+   - the problem and what the code does now, in a few lines (no separate restatement of the ticket);
+   - the acceptance criteria and out of scope from the spec (the full spec stays in the file, linked);
+   - the root cause with its evidence, each claim marked verified or assumed, how sure it is (and which hypotheses were ruled out), and a small variant table: each input or environment that reaches the same mechanism and the test or check that covers it, including environments the ticket names that will not be tested;
+   - how the fix reaches what the user sees (the call path from the UI to the changed code, in one line);
+   - the fix. A second fix is **viable** when it removes the same cause without breaking a verified behavior and gives the user a different consequence; then both go in a small table with a recommendation, and that choice is asked first, on its own. A non-viable alternative gets one line with why. An alternative that would itself raise the level (it changes stored data, reports or other teams) is not offered inside S: recommend M instead if it is the better fix;
+   - the plan in a few steps, each with its check, and the regression test that fails without the fix, with what it needs to run (mocks, fixtures);
+   - models: the brief's or the repo's `models:` in one line (if none are set, ask as step 2 describes).
+4. **One approval, which is also the lock and the move to Phase B**: write the brief as the Lock section shows (with `Review plan: none (size S)` and the spec locked at this step), then ask once: `Approve, compact, then Phase B (Recommended)` (the user runs `/compact`, and `/model` when the brief's `phase_b` differs), `Approve, start Phase B now`, or `Clarify` (what to change, in the free-text field). An edit is applied, shown as before → after, and asked again. On approval set `spec_locked_at`, `locked_at` and `phase: B`.
+
+Anything found here that matches the signals for raising the level (Process level in `lore:start`) stops the S path: say what was found and recommend M.
+
+### Step 1: understanding — CHECKPOINT (size M and L)
 
 - **Ticket + code**: what the ticket asks (stated / implied / missing) and what the code shows now, each item with its source (ticket / code file:line / kb / assumption).
 - **Questions about intent**: expected behavior, repro, scope and rules, asked one per message after this report, as Questions to the user in `lore:start` describes. Questions about implementation wait for options or plan.
@@ -99,7 +119,7 @@ The answers of step 1 are scattered across messages; the user needs one document
 - **Deferred**: what the MVP leaves for later, with why.
 - **Open**: assumptions not yet confirmed, each with the default lore would use.
 
-No implementation in the spec: no file, function or field names unless the requirement itself is about them. A bug of size S gets only objective, expected behavior, scope and acceptance criteria, a few lines in all.
+No implementation in the spec: no file, function or field names unless the requirement itself is about them. (Size S writes its short spec in the S path instead.)
 
 Show the whole spec in chat, then ask through `AskUserQuestion`: `Lock the spec (Recommended)` or `Edit` (the change in the free-text field, or the user edits the file and says so). After an edit, apply it, show only what changed (before → after, one line each) and ask again. On lock, set `spec: .kb/.work/<ticket>.spec.md` and `spec_locked_at: <timestamp>` in the brief frontmatter.
 
@@ -110,7 +130,7 @@ From then on the spec is the reference for root cause, options, plan, QC and the
 Suggested with evidence; the user decides. Ask these one per message, in this order, each with its context; skip one that needs no decision:
 - type: confirmed at intake; ask again only if the code reading contradicts it;
 - variant (optional): `perf-crash` for a bug, `config-flag` for a feature;
-- size `S` (a few lines, clear scope), `M` (one area), `L` (several modules or high risk), based on the files and modules the quick read actually found;
+- size: settled at Process level; ask again only if understanding or the spec contradicts it;
 - **full spec?** whether the MVP spec should grow into a full spec (likely for a feature of size M/L, or when QC/PO will read it). If yes, use the `lore:spec` skill during gates 2–3b on the same file; its `R…` and `AC…` extend the locked MVP spec and become part of what gets locked.
 - **models for this ticket**: show the table of the Models section of `lore:start` with the repo's values from `lore.yaml` (or the defaults, saying they are not confirmed for the repo yet), `phase_b` resolved for the proposed size, and a recommendation adjusted to this ticket where it matters, with the reason (e.g. size L or a root cause still unclear: `phase_b` opus and `explore_complex` for exploration; a one-line config change: the repo values as they are). Mark which rows run in the main session (the user switches with `/model`) and which are subagents (lore passes them). Ask through `AskUserQuestion`, as its own question in this step: `Use this configuration (Recommended)`, `Adjust for this ticket` (the change in the free-text field), `Save as the repo default`; when `lore.yaml` has no `models:` yet, recommend `Save as the repo default` instead. Write the result as `models:` in the brief; update `lore.yaml` only for the last option.
 
@@ -125,7 +145,7 @@ One short table `resource | new/changed | what it does (what changed) | recommen
 Ask, never guess. One choice per message, in this order; skip a part that needs no decision:
 
 - **4a Base**: it changes per ticket, so ask every time, but make it a quick pick. Run `git fetch origin --prune`, then `node .kb/.lore/bin/kb-base.mjs`: it ranks remote branches by recent merges into them (the user's own weigh more) and by bases used in earlier briefs. Show its top entries as a numbered list with the reason for each in plain words (e.g. "the release branch receives the most MRs; you merged into it 3 times this month"), plus "another branch". Mark one as `Recommended`: the one the ticket itself suggests (fix version, epic) if any, otherwise the top-ranked, with the reason. The user picks or accepts the recommendation; never create the branch before that answer.
-- **4b Name**: `<prefix>/<slug>`. Propose the slug from the ticket id and content, short and kebab-case (e.g. `proj-123-search-contact-accent`). If `branching.prefix` is saved in `.kb/lore.yaml`, propose the full name for confirmation; otherwise ask for the prefix, and whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
+- **4b Name**: `<prefix>/<slug>`, or the longer pattern the repo's conventions or the user's own recent branches show (e.g. `<prefix>/<area>/<slug>`; check `git branch -r --list '<prefix>/*'`). Propose the slug from the ticket id and content, short and kebab-case (e.g. `proj-123-search-contact-accent`). If `branching.prefix` is saved in `.kb/lore.yaml`, propose the full name for confirmation; otherwise ask for the prefix, and whether to save it for the whole repo or use it only this once. Save it (keeping every other key) only when the user says whole repo.
 - **4c Before switching — CHECKPOINT**: check the current state with `git status --short`, `git submodule status` and, if the current branch has an upstream, `git log --oneline @{u}..`. If it is all clean, say so in one line and go on. Otherwise warn before anything moves, grouped by kind, each group with what happens to it on a switch and a recommended handling:
 
   | Kind | How to recognize it | Recommended handling |
@@ -151,10 +171,7 @@ What "clear enough" means depends on the type:
 | solutions differ by | fix root cause vs guard the symptom | placement, flag/config gating, rollout |
 | test | one regression test that fails without the fix | a test per acceptance item, plus existing behavior |
 
-Size sets the ceremony, not the rigor:
-- `S`: every gate is still its own checkpoint, but keep each message short (root cause in a few lines, 2 options in a small table, a plan of a few steps).
-- `M`: the full form of each gate.
-- `L`: before gate 2, ask whether to split the ticket; spend more of Phase A on scope and risks.
+Size sets the ceremony, not the rigor, as Process level in `lore:start` describes: S takes the S path, M the full form of each step and gate, L the M steps plus, before gate 2, whether to split the ticket and more of Phase A on scope and risks.
 
 ### Messages to PO / QC
 
@@ -200,13 +217,13 @@ Also question the ticket itself when there is reason to: if the request looks li
    - **variant coverage**: a short table `variant | covered by (test or manual check) | plan step`, one row per variant listed at the root cause. Before presenting the plan, check that no row is empty: a variant without coverage gets a test and a step, or moves to out of scope with the reason. This check runs whether or not the plan review below runs.
    Last line: "Do you approve this plan?" 
 
-3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`, and for size `S` when the root cause confidence is not high; otherwise mark it skipped with the reason. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
+3c. **Plan review — CHECKPOINT** (conditional): run it for every ticket of size `M` or `L`. Size S has none: a root cause that is not clearly confirmed is a reason to raise the level to M, not to review an S plan. Write the draft brief first (problem, expected behavior, root cause with its unit and variants, chosen option and rejected ones, plan, performance and security impact) to `.kb/.work/<ticket>.md`. Then start a fresh `general-purpose` subagent (no fork, `model` = the brief's `plan_review`) with this brief, filled in:
    > You are reviewing a plan before any code is written; you did not write it. Your job is to find reasons it will fail, not to approve it. Read `.kb/.work/<ticket>.md` and its spec `.kb/.work/<ticket>.spec.md`, the code it names, and the repo's CLAUDE.md/AGENTS.md/rules. Check: is the root cause at the level of the real mechanism or only of a code representation; which inputs or situations reach the same mechanism but are not covered by the plan or its tests (trace the whole path, including later transformations); does the chosen option fix the cause or guard a symptom; impact on other callers and shared components; performance and security risks the plan misses; steps that are missing or in the wrong order. Report only findings with evidence: `id | severity (blocker/major/minor) | what is wrong | the input or scenario that breaks the plan | suggested change`. If you find nothing, say what you checked.
    Save the findings under `## Review plan` in `.kb/.work/<ticket>.review.md`. Present them as an approval gate: for each finding, the dev's proposed handling (change the plan, or dispute with evidence); the user decides each. Update the root cause, plan and tests accordingly; a change of root cause or option goes back to that gate.
 
 ### Lock — CHECKPOINT
 
-Phase A ends only when no open question could change the option or plan, and the user explicitly locks it (e.g. "lock", "approve"). Present the brief below and ask "Do you sign off on this brief?". You never end Phase A yourself, and no code edits happen before the lock.
+Phase A ends only when no open question could change the option or plan, and the user explicitly locks it (e.g. "lock", "approve"). Present the brief below and ask "Do you sign off on this brief?". You never end Phase A yourself, and no code edits happen before the lock. For size S, the analysis approval of the S path is the lock and the move to Phase B in one question; nothing is asked again here.
 
 On lock, write `.kb/.work/<ticket>.md`:
 
@@ -224,6 +241,11 @@ phase_log:
   - {phase: A, at: "2026-12-16T02:10:00Z"}
   - {phase: B, at: "2026-12-16T03:40:00Z"}
 ---
+
+## Ticket
+<the source summary written at gate 0a; QC reads only this section and the spec>
+
+## Analysis
 - Problem: <one line>
 - Expected behavior: <one line; the full behavior and the AC ids are in the spec> (the QC role tests against the spec)
 - Root cause: <one line, with file:line>; unit: <the unit of the mechanism>
@@ -234,7 +256,7 @@ phase_log:
 - Plan: <files and changes>
 - Test: <regression test and what it asserts>
 - Out of scope: <...>
-- Spec: .kb/.work/<ticket>.spec.md (locked at step 1b)
+- Spec: .kb/.work/<ticket>.spec.md (locked at step 1b, or at the analysis for size S)
 - Settled questions: <question → answer> (only those that shaped the decision)
 
 ## Questions
@@ -243,5 +265,5 @@ phase_log:
 ## Deviations
 ```
 
-Then the move to Phase B is its own question, and compacting is its recommended option: every later call re-reads the whole Phase A conversation (often 200k+ tokens), while the brief and spec already hold every decision. Say what compacting keeps (the brief, the spec, the branch) and what it drops (the Phase A conversation). Options: `Compact, then start Phase B (Recommended)`: the user runs `/compact`, and `/model <phase_b model>` when the brief's `phase_b` model differs from this session's ("Ticket M: Sonnet is enough for the code"); `Start Phase B without compacting`. On the first option, end the turn and wait: start Phase B only after the user is back from `/compact` (the brief tells where to resume).
+For size M and L, the move to Phase B is its own question, and compacting is its recommended option: every later call re-reads the whole Phase A conversation (often 200k+ tokens), while the brief and spec already hold every decision. Say what compacting keeps (the brief, the spec, the branch) and what it drops (the Phase A conversation). Options: `Compact, then start Phase B (Recommended)`: the user runs `/compact`, and `/model <phase_b model>` when the brief's `phase_b` model differs from this session's ("Ticket M: Sonnet is enough for the code"); `Start Phase B without compacting`. On the first option, end the turn and wait: start Phase B only after the user is back from `/compact` (the brief tells where to resume).
 

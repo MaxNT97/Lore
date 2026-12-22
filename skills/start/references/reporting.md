@@ -27,9 +27,15 @@ How lore shows where a ticket stands. The goal is a small engineering dashboard 
 
 Use these names, in this order. Count only steps that apply to the ticket; a skipped one is shown as `–` and not counted. Language and Sensitive files are one-time repo setup steps: show and count them only in the ticket where they run (no chat language yet or a changed default; no `security:` in `lore.yaml` yet), and leave them out of the list otherwise.
 
-- Phase A · Analysis: Language, Read ticket, Identify request, Fill in information, Sensitive files, Agree on understanding, MVP spec, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Sign off brief
+- Phase A · Analysis: Language, Read ticket, Identify request, Fill in information, Sensitive files, Process level, Agree on understanding, MVP spec, Classify, AI resources, Branch, Root cause, Options, Plan, Plan review, Sign off brief
+- Phase A for size S: Language, Read ticket, Identify request, Fill in information, Sensitive files, Process level, Clarify intent (only if questions were open), AI resources, Branch, Analysis, Sign off brief
 - Phase B · Implement: Environment & baseline, one line per plan step, Verify, Self-check, Report
 - Phase C · Review & QC: Review, Address review comments, QC writes test cases, QC runs test cases, Verdict, Commit, Sync with base, Handoff, MR, Save knowledge, Summary
+- Phase C for size S: Review, Address review comments, QC and verdict, Commit, Sync with base, Handoff & MR, Save knowledge, Summary
+
+Until Process level is settled, the dashboard shows the steps up to Process level and one line `rest depends on the level`, and counts only those; the full list for the chosen level replaces it right after. Counts in step reports (`<done>/<total>`) are for the whole ticket. A skipped step that still has a fact to report (sync not needed) gives its one line in the next message.
+
+Phase B lists one line per plan step at every level; under size S the steps are ticked as they finish and the dashboard appears with the single report at the end. Before the plan exists, Phase B counts as one step.
 
 Loading the kb and the quick code read are internal and not shown as steps. Keep the current position in the brief (`phase`, `step`) and append each finished step to `## Progress`, so the dashboard can be rebuilt after `/compact` or in a new session.
 

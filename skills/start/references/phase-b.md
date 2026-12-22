@@ -6,7 +6,7 @@ The rules in `lore:start` apply throughout.
 
 ### Recap after every step
 
-After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), give a step report (`reporting.md`); its **Result** field for a code step is this table:
+After each of gates 4, 5 and 6 (and after each logical change inside gate 5 when it has several), give a step report (`reporting.md`); size S gives one report at the end, after verify and self-check, covering every step, with the transition question only there (a new case, a failed check or a plan change still stops the work at once). Its **Result** field for a code step is this table:
 
 ```
 | | Before | After |

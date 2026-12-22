@@ -22,11 +22,13 @@ Never read `.kb/.backup/`: it holds earlier runs of restarted tickets and cleare
 ## Workflow and its files
 
 ```
-Phase A  0a read the ticket → 0b intake → 0 load kb → 1 quick code read
-         → step 1 understanding → step 1b MVP spec → step 2 classification → step 3 AI resources (if any) → step 4 branch
-         → 2 root cause → 3 options → 3b plan → 3c plan review (if needed) → lock
+Phase A  0a read the ticket → 0b intake → 0 load kb → 1 quick code read → process level
+   M, L  → step 1 understanding → step 1b MVP spec → step 2 classification → step 3 AI resources (if any) → step 4 branch
+         → 2 root cause → 3 options → 3b plan → 3c plan review → lock
+   S     → intent questions (if any) → step 3 AI resources (if any) → step 4 branch → S analysis → lock
 Phase B  environment and baseline → plan steps, test first → verify → self-check → report
 Phase C  review → response → QC cases → QC run → verdict → commit → sync base → handoff → MR → write-back → summary
+   S     review → response → QC pass with verdict → commit → sync base → handoff & MR → write-back → summary
 ```
 
 This file holds the rules for every phase. The steps of each phase are in their own file; read it when the phase starts, and on resume read the file of the brief's `phase` (only that one):
@@ -38,6 +40,20 @@ This file holds the rules for every phase. The steps of each phase are in their 
 | C (review, QC, commit, handoff, MR, write-back, summary) | `.kb/.lore/refs/phase-c.md` |
 
 If `.kb/.lore/refs/` lacks them (tools not synced yet), read them from `${CLAUDE_PLUGIN_ROOT}/skills/start/references/`.
+
+## Process level
+
+The ceremony follows the ticket's difficulty, so a small fix does not pay for a large feature's process; the rigor does not change (the user still decides, the spec still exists, review and the regression test still run). The level is the ticket's size, proposed right after the quick code read and settled by the user before understanding starts (Phase A file, "Process level").
+
+| | S: clear bug or small change, 1–3 files, one plausible fix | M: one area (default) | L: several modules, a new subsystem or high risk |
+|---|---|---|---|
+| Phase A | One analysis message: understanding, a short spec, root cause, the fix and a plan of a few steps, approved together. Questions about intent still one at a time before it. Options asked only when more than one fix is viable | Every step and gate in its own message | As M, plus asking whether to split the ticket, a full spec (`lore:spec`) and `lore:design` for a new module |
+| Plan review | none | yes | yes |
+| Phase B | one report at the end (after verify and self-check) | a report per step | a report per step |
+| QC | one pass: QC writes and runs the cases, the user approves cases and results together | cases approved, then run | cases approved, then run |
+| Handoff and MR | one step | separate steps | separate steps |
+
+**Raise the level, never lower it on your own.** When an S ticket turns out to need more (a second viable fix, an effect on stored data, reports or other teams, more files than the read found, a root cause still uncertain), stop, say what was found, and recommend M; on yes, continue with the M steps from where the work is, marking the merged S steps `↻` on the dashboard if they must be redone. The user can change the level at any time; lower it only when the user asks.
 
 ## Three separate roles
 
@@ -57,7 +73,7 @@ The user makes every decision, including the ones that look obvious: type and si
 
 A checkpoint message opens with the conclusion in one sentence, then only the evidence needed to judge it, then the question. Write for a reader who has not followed your exploration: no tool narration, no file dumps.
 
-**Never move on by yourself.** After an answer settles a step, gate or phase, record it, confirm it in one line, and end your turn with the transition question. Start the next step only on a go-ahead; if the user asks something instead, handle it as Steps and interruptions describes, then ask again. This holds at every transition, in every phase and before write-back. The only exception is the user explicitly asking to run named steps in a row.
+**Never move on by yourself.** After an answer settles a step, gate or phase, record it, confirm it in one line, and end your turn with the transition question. Start the next step only on a go-ahead; if the user asks something instead, handle it as Steps and interruptions describes, then ask again. This holds at every transition, in every phase and before write-back. The exceptions: the user explicitly asks to run named steps in a row; and size S, where the step's own question carries the go-ahead (labels such as `S, continue`, `Approve and continue`), its free-text field stays open for questions, and a separate transition question is asked only where the rules name one.
 
 **Ask with buttons.** Write the step's full content as text first (context, every option with its consequence, the recommendation and its reasons), then ask through `AskUserQuestion` as the last thing in the message; never open the dialog with nothing or only a line before it (if the tool fails, ask in text with the same options):
 - One decision per message and per call, in every step of the ticket, as Questions to the user describes. A multiSelect counts as one decision when its items are alike (e.g. which files to protect).
@@ -71,7 +87,7 @@ A checkpoint message opens with the conclusion in one sentence, then only the ev
 - Every test, typecheck, lint or build command goes through `node .kb/.lore/bin/kb-run.mjs <name> [--baseline <name>] -- <command>`. It keeps the full log in `.kb/.lore/runs/<name>.log` and prints only the summary, the failures and a few detail lines. Read the log only by line range, when the summary is not enough. Never pipe raw test output into the conversation.
 - Wide searches (more than ~3 files to open, or "where is X handled") go to an `Explore` subagent (model per the table below). Ask it for conclusions with file:line references, not file contents. Read only the lines you then need.
 - Grep before reading; read by line range in large files.
-- One ticket per session. Compacting is the recommended option of the transition question at three points: the lock (Phase A to B), Phase B to review, and review to QC. It is also recommended at the next transition whenever lore's hook notes that the context is over 200k. Never compact or wait for it in the middle of an open decision.
+- One ticket per session. Compacting is the recommended option of the transition question at three points: the lock (Phase A to B), Phase B to review, and review to QC. Size S compacts only at the lock, since its context stays small; the other two points apply to S only when the hook reports a context over 200k. It is also recommended at the next transition whenever lore's hook notes that the context is over 200k. Never compact or wait for it in the middle of an open decision.
 - **No call only for bookkeeping.** Every model call re-reads the whole context, so a call that only updates the brief, the spec or the task list costs as much as real work. Write those updates in the same message as the step's real work or its question, and record `## Progress` once per step, at its transition.
 
 ## Models
@@ -122,7 +138,7 @@ Facts only: no lesson, no excuse. Lessons are drawn at gate 8.
   - **an unrelated question**: answer it briefly, then return.
   **Every interruption is recorded, none is lost.** Questions, preferences and requests go under `## Questions` in the brief, in the user's own words, tagged with the step they belong to and marked as raised by the user; the return line says so ("I noted your question; it comes up at the options step"). When that step starts, its first message takes up the user's recorded items before lore's own questions, quoting them ("You asked earlier whether…"), and answers or decides each one with its context. An item still open at the summary is listed under remaining work.
   Never let an interruption settle or skip the open decision, and never answer it with work from a later phase.
-- Every message ends with a short reminder while the step is open, in plain words: `Still on <step name>: waiting for <what, by content>` (the step by its name, never its number).
+- Every message ends with a short reminder while the step is open, in plain words: `Still on <step name>: waiting for <what, by content>` (the step by its name, never its number), placed as the last line of text, right before the dialog.
 
 ## Questions to the user
 
