@@ -27,10 +27,18 @@ The reader is the human reviewer: they should understand what changed and where 
 
 ## 3. Content
 
-Fill the template with: the problem and root cause (one line each), the chosen solution and the rejected ones with why, the change by file or area, where to look hardest (risky spots, shared components), how it was tested (regression test, QC test cases from `.kb/.work/<ticket>.qc.md` with results, what is still manual), potential impact, and AI review findings with how each was resolved. With a spec, reference the `AC` ids.
+Fill the template with: the problem and root cause (one line each), the chosen solution and the rejected ones with why, the change by file or area, where to look hardest (risky spots, shared components), how it was tested (regression test, QC test cases from `.kb/.work/<ticket>.qc.md` with results, what is still manual), potential impact, and the review findings that still shape the code. With a spec, reference the `AC` ids.
+
+Write it for a reviewer who reads it once, in the document register of the lore style:
+- **Say each thing once.** A short summary block (when the template has one) states the gist in a few lines and points to the detail; it never restates the detail sections. A rule or limitation appears in the one section where it belongs, not again in the risks or the summary.
+- **One name per concept.** Technical terms stay in the English developers use (tracker, session, click, payload, legacy log); a code name is explained once where it first appears, then used as is. No coined translations, no two names for the same thing.
+- **Natural sentences.** The text around the terms reads as written in the description's language, not translated from English; a definition states one thing per sentence.
+- **Only what the reviewer needs.** Review findings: keep those that led to a decision still visible in the code (a rule kept on purpose, a known limitation, a rejected approach), each with its resolution; drop findings that were simply fixed, and anything outside the change (other submodules, local setup, the workflow itself). Name people by role ("the developer confirmed QoS is on"), never as "user", which reads as the end user.
+- **No lore labels.** Headings carry their content; no section letters or internal ids (`A–H`, `TC3`, `R2`) unless the template uses them. `AC` ids are fine when the spec is linked.
+- **Numbers that agree.** Before showing it, check every count and name against the rest of the text and the run logs: test suites and test totals match the tests listed, files listed match the diff, command ids and thresholds match the code. Fix any mismatch before showing the draft.
 
 ## 4. Deliver
 
 Show the title and the full description in one copyable block, and save them to `.kb/.work/<ticket>.mr.md`. Then list what is left before opening the MR: uncommitted changes, unpushed commits, open review findings, failing or not-run QC test cases.
 
-Pushing and creating the MR are outward-facing: do them only if the user asks, and confirm the remote branch and target first. Before pushing, run the pre-push check described in `lore:start` step 7h (base distance, predicted conflicts, remote branch state, outgoing diff) and recommend a rebase or merge when needed. If they ask, use `glab mr create` / `gh pr create` when available, otherwise give the push command and the MR URL to open.
+Pushing and creating the MR are outward-facing: do them only if the user asks, and confirm the remote branch and target first. Before pushing, run the pre-push check of step 7h in `.kb/.lore/refs/phase-c.md` (base distance, predicted conflicts, remote branch state, outgoing diff) and recommend a rebase or merge when needed. If they ask, use `glab mr create` / `gh pr create` when available, otherwise give the push command and the MR URL to open.
