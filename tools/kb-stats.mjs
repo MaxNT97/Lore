@@ -133,15 +133,14 @@ console.log('\ncontext: max ' + k(maxCtx) + ' per call; ' + big + ' calls above 
 const top = tools.slice().sort(function (a, b) { return b[5] - a[5]; }).slice(0, 5).filter(function (t) { return t[5] > 8000; });
 if (top.length) {
   console.log('\nlargest tool results (~chars/4 tokens, re-sent on every later call until compact):');
-  top.forEach(function (t) { console.log('  ' + t[3] + ' ' + t[4] + ' | ~' + k(Math.round(t[5] / 4)) + ' tokens | ' + t[2]); });
+  top.forEach(function (t) { console.log('  ' + t[3] + ' | ~' + k(Math.round(t[5] / 4)) + ' tokens | ' + t[2] + ' | ' + new Date(t[0] * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); });
 }
 
 const reads = {};
 tools.filter(function (t) { return t[3] === 'Read' && t[4]; }).forEach(function (t) { reads[t[4]] = (reads[t[4]] || 0) + 1; });
 const repeated = Object.keys(reads).filter(function (p) { return reads[p] >= 3; }).sort(function (a, b) { return reads[b] - reads[a]; });
 if (repeated.length) {
-  console.log('\nfiles read 3+ times:');
-  repeated.slice(0, 5).forEach(function (p) { console.log('  ' + p + ' x' + reads[p]); });
+  console.log('\nfiles read 3+ times (file names are not stored): ' + repeated.length + ' files, up to x' + reads[repeated[0]]);
 }
 
 const flags = [];

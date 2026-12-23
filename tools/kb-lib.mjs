@@ -559,10 +559,13 @@ export function stampAiDecisions(root, paths) {
   return done;
 }
 
+export const USAGE_FORMAT = 2;
+
 function toolKey(name, input) {
   input = input || {};
-  const v = input.file_path || input.path || input.notebook_path || input.command || input.pattern || input.url || input.query || input.description || '';
-  return String(v).replace(/\s+/g, ' ').slice(0, 100);
+  const file = input.file_path || input.notebook_path || '';
+  if (!file) return '';
+  return crypto.createHash('sha1').update(String(file)).digest('hex').slice(0, 12);
 }
 
 function resultChars(c) {
@@ -614,15 +617,15 @@ export function recordUsage(root, sessionId, transcriptPath) {
     let label = 'subagent';
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(subDir, n.replace(/\.jsonl$/, '.meta.json')), 'utf8'));
-      label = 'sub:' + (meta.agentType || 'agent') + (meta.description ? ' (' + String(meta.description).slice(0, 40) + ')' : '');
+      label = 'sub:' + (meta.agentType || 'agent') + '#' + n.replace(/^agent-|\.jsonl$/g, '').slice(0, 6);
     } catch (e) {}
     const s = summarizeTranscript(path.join(subDir, n), label);
     main.requests = main.requests.concat(s.requests);
     main.tools = main.tools.concat(s.tools);
   });
-  const out = { session: sessionId, transcript: transcriptPath, updated: Math.round(Date.now() / 1000), cols: {
+  const out = { session: sessionId, format: USAGE_FORMAT, transcript: transcriptPath, updated: Math.round(Date.now() / 1000), cols: {
     requests: ['ts', 'branch', 'model', 'agent', 'input', 'cache_write', 'cache_read', 'output', 'id'],
-    tools: ['ts', 'branch', 'agent', 'tool', 'key', 'chars'] }, requests: main.requests, tools: main.tools };
+    tools: ['ts', 'branch', 'agent', 'tool', 'file_hash', 'chars'] }, requests: main.requests, tools: main.tools };
   fs.writeFileSync(path.join(dir, String(sessionId).replace(/[^\w.-]/g, '_') + '.json'), JSON.stringify(out));
   return out.requests.length;
 }
@@ -640,7 +643,9 @@ export function refreshUsage(root, projectDir, exceptSession) {
   names.forEach(function (name) {
     let rec;
     try { rec = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')); } catch (e) { return; }
-    if (!rec || !rec.session || rec.session === exceptSession || (rec.updated || 0) < cutoff) return;
+    if (!rec || !rec.session || rec.session === exceptSession) return;
+    if (rec.format !== USAGE_FORMAT) { scrubUsageRecord(root, dir, name, rec, projectDir); n++; return; }
+    if ((rec.updated || 0) < cutoff) return;
     const tp = rec.transcript || (projectDir ? path.join(projectDir, rec.session + '.jsonl') : '');
     if (!tp || !fs.existsSync(tp)) return;
     let latest = mtimeSec(tp);
@@ -651,6 +656,21 @@ export function refreshUsage(root, projectDir, exceptSession) {
     if (latest > (rec.updated || 0)) { recordUsage(root, rec.session, tp); n++; }
   });
   return n;
+}
+
+function scrubUsageRecord(root, dir, name, rec, projectDir) {
+  const tp = rec.transcript || (projectDir ? path.join(projectDir, rec.session + '.jsonl') : '');
+  if (tp && fs.existsSync(tp)) { recordUsage(root, rec.session, tp); return; }
+  const hash = function (v) { return v ? crypto.createHash('sha1').update(String(v)).digest('hex').slice(0, 12) : ''; };
+  rec.requests = (rec.requests || []).map(function (r) { r = r.slice(); r[3] = String(r[3] || '').replace(/ \(.*$/, ''); return r; });
+  rec.tools = (rec.tools || []).map(function (t) {
+    t = t.slice(); t[2] = String(t[2] || '').replace(/ \(.*$/, '');
+    t[4] = (t[3] === 'Read' || t[3] === 'Edit' || t[3] === 'Write' || t[3] === 'NotebookEdit') ? hash(t[4]) : '';
+    return t;
+  });
+  rec.format = USAGE_FORMAT;
+  rec.cols = { requests: ['ts', 'branch', 'model', 'agent', 'input', 'cache_write', 'cache_read', 'output', 'id'], tools: ['ts', 'branch', 'agent', 'tool', 'file_hash', 'chars'] };
+  try { fs.writeFileSync(path.join(dir, name), JSON.stringify(rec)); } catch (e) {}
 }
 
 export function lastContext(transcriptPath) {

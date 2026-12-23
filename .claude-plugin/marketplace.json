@@ -1,5 +1,6 @@
 {
   "name": "lore",
+  "description": "Lore: an AI engineering framework for Claude Code with git-tracked codebase knowledge, a governed ticket workflow and token observability",
   "owner": {
     "name": "max",
     "url": "https://github.com/MaxNT97"

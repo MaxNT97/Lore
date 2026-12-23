@@ -139,12 +139,28 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.13.1, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.14.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
 - **Role of automated review:** Lore's review and QC are a first-pass filter. They do not replace human reviewers and QC.
 - **Language:** Lore converses in a chat language chosen per repository, proposed from the AI's default language (the Claude Code `language` setting, else the developer's instructions) and checked again at each ticket; its reports follow a professional document register.
+
+## Privacy and what Lore does on your machine
+
+Lore runs entirely on the developer's machine. It sends nothing to any server and has no telemetry; the only network access is what the developer's own agent session does (reading a ticket link, `git fetch`), each step visible in the conversation.
+
+| What | Where | When |
+|---|---|---|
+| Knowledge base, ticket briefs and specs | `.kb/` in the repository, excluded from git through `.git/info/exclude` | written during the workflow; every knowledge entry is approved by the developer |
+| Copies of Lore's tools and references | `.kb/.lore/bin`, `.kb/.lore/refs` | at session start, by the `SessionStart` hook |
+| Token usage summaries | `.kb/.lore/usage/` | after each turn, by the `Stop` hook: counts and metadata only (time, branch, model, role, token counts, tool names, result sizes, an opaque hash per file read), never prompts, replies, commands, file names or contents |
+| Test and lint logs | `.kb/.lore/runs/`, deleted after 14 days | when a command runs through `kb-run` |
+| A note on context size | injected into the session, nothing stored | before each prompt, by the `UserPromptSubmit` hook, only when the context exceeds 200k tokens |
+| Plugin enablement and ask rules for sensitive files | `.claude/settings.local.json` (git-ignored) | only during `/lore:init`, after the developer approves each change |
+| Repository registry for `/lore:ls` | `~/.claude/lore/registry.json`, with a copy in `.kb/.lore/repos.json` of initialized repositories | at session start in any git repository where the plugin is enabled: its path, remote URL (credentials stripped) and Lore configuration summary |
+
+Hooks run Node.js scripts shipped in the plugin's `tools/` folder, as readable source with no dependencies and no install step. Lore never reads files the developer marked as sensitive without asking, and never prints or stores secret values. `/lore:reset` clears Lore's data from a repository after showing what it removes. Details: [PRIVACY.md](PRIVACY.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Further documentation
 

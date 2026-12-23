@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, removeUserSkill, detectLanguage, readLoreLanguage, cleanRuns, pruneHint } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, detectLanguage, readLoreLanguage, cleanRuns, pruneHint } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -13,12 +13,7 @@ if (!syncOnly) {
 
 const start = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const root = findRoot(start);
-let skillMsg = '';
-if (!syncOnly) {
-  try {
-    if (removeUserSkill() === 'removed') skillMsg = 'lore: removed the old /lore command from ~/.claude/skills; commands now use the /lore:<command> form, e.g. /lore:start';
-  } catch (e) {}
-}
+const skillMsg = '';
 if (!root) {
   if (skillMsg) process.stdout.write(JSON.stringify({ systemMessage: skillMsg }));
   process.exit(0);
