@@ -22,7 +22,9 @@ ls -la .kb 2>/dev/null; cat .kb/lore.yaml 2>/dev/null
 ```
 
 - If `--git-dir` differs from `--git-common-dir`, this is a linked worktree. The main checkout is the parent of the common dir. If the main checkout has `.kb/`, create the link `ln -s <main>/.kb .kb`, ensure the exclude entry (step 5), tell the user, and stop. If the main checkout has no `.kb/`, ask the user whether to init there first or init here.
+- If `.kb/lore.yaml` has `bootstrap: <brief>`, this init is step C3 of `lore:new`: run it as a first init (this takes precedence over the re-init rule below), reading the brief's `## Decisions`. Keep `chat_language` and `chat_language_default`; take conventions from the files the flow created (they are the evidence); record a `CLAUDE.md` written by that flow as `{class: learn, decision: follow}` without asking, and ask about any other AI resource as usual; still ask the default models (step 1c) and sensitive files (step 2c). Its report leaves out the domains proposal, the exemplar question and the next-step line: `lore:new` continues with its own steps. Leave `bootstrap:` in place: `lore:new` removes it when it finishes.
 - If `.kb/lore.yaml` exists, this is a re-init: keep existing entries and `domains`, and only add or update convention entries after showing the user the diff. Step 2 only asks about AI resources that are new or changed.
+- If the repository has no commits and no source files, there are no conventions to learn yet: say so in one line and suggest `/lore:new` to define and build the repository first; continue only if the user insists.
 - If `.kb/` exists without `lore.yaml` (after `/lore:reset`, or a lost config), keep every entry, brief and log that is there; don't rewrite them. Rebuild `domains:` from the folder names under `.kb/domains/` and the common path prefixes of each folder's entry sources, and show it to the user to confirm with the other step 7 questions. Everything else in `lore.yaml` is asked again as on a first init. `.kb/.backup/` is never read or changed.
 
 ## 1b. Chat language — CHECKPOINT
@@ -95,7 +97,7 @@ ai_resources:   # decision: follow | learn | partial | ignore
   - {path: .claude/rules/always/baseline-communication.md, class: conflict, decision: partial, note: "drop: no address forms, one question only; keep: no fabricated facts"}
   - {path: .codex/, class: noise, decision: ignore}
 runtime:
-  node: <version or "unknown"> # evidence: .nvmrc / engines / CI
+  node: <version or "unknown"> # evidence: .nvmrc / engines / CI; a repo on another runtime adds its own key instead (python: 3.12, evidence: .python-version)
   switch: <command that puts the matching node first in PATH, or "" if the default already matches, or "not installed">
   package_manager: <npm|yarn|pnpm|unknown>
 conventions:
@@ -157,6 +159,8 @@ git check-ignore -q .claude/settings.local.json || echo '/.claude/settings.local
 ```
 
 Check `.claude/settings.local.json` has `"enabledPlugins": {"lore@lore": true}`. If missing, merge that key in (keep every other key). Never write it to `.claude/settings.json`.
+
+If `.claude/settings.local.json` is not yet under `ai_resources`, or lore just created it, record it there as `{path: .claude/settings.local.json, class: safety, decision: follow, note: "plugin enablement and lore's ask rules"}`, so the next ticket does not raise a file lore wrote itself as a new AI resource; step 6 stamps it with the other decisions, and `kb-secure` re-stamps it whenever it rewrites the file. Never record or change it this way when the repo's own settings deny reading it: then it stays as the user decided in step 2.
 
 Then write the sensitive-file rules: `node "${CLAUDE_PLUGIN_ROOT}/tools/kb-secure.mjs" apply <every entry of security.sensitive>`. It adds `Read(...)` and `Edit(...)` ask rules to `permissions.ask` in `.claude/settings.local.json`, keeps every other rule, and replaces only the rules lore wrote before. Claude Code reads them from the next session.
 

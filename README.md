@@ -24,7 +24,9 @@ Open a new Claude Code session in that repository, then:
 /lore:start PROJ-123  take a ticket by ID, link or a short description
 ```
 
-Lore asks before every decision and writes only to `.kb/` in the repository, which it keeps out of git. A small ticket is a good first try. Details: [Installation](#installation), [Usage](#usage).
+Lore asks before every decision and writes only to `.kb/` in the repository, which it keeps out of git. A small ticket is a good first try.
+
+Starting a project from nothing? Create an empty folder, run the two install commands inside it, open a session there and run `/lore:new "<your idea>"`. Lore defines the product brief, stack, architecture and conventions with you, builds a running skeleton, then initializes the knowledge base and proposes the first tickets. Details: [Installation](#installation), [Usage](#usage).
 
 ## Context and problems
 
@@ -141,6 +143,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 | Group | Command | Purpose |
 |---|---|---|
 | Setup | `/lore:init` | Survey the repository and create the knowledge base |
+| | `/lore:new <idea>` | Start a new repository: define it with the developer, build a running skeleton, initialize the knowledge base, propose the first tickets |
 | | `/lore:ls [repo]` | List repositories using Lore, with each one's configuration |
 | | `/lore:restart <ticket>` | Run one ticket again from zero context; its work files are moved to `.kb/.backup/` |
 | | `/lore:reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
@@ -159,7 +162,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.15.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.16.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux; Windows with Git for Windows, since the hooks run in Git Bash. Windows support follows Claude Code's documented hook behavior and has been checked by simulation, not yet on a Windows machine. Without Git Bash, Claude Code runs hooks in PowerShell, where Lore's hooks fail with an error message: knowledge status, the session-start sync and token measurement are then unavailable.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
@@ -178,6 +181,7 @@ Lore runs entirely on the developer's machine. It sends nothing to any server an
 | Test and lint logs | `.kb/.lore/runs/`, deleted after 14 days | when a command runs through `kb-run` |
 | A note on context size | injected into the session, nothing stored | before each prompt, by the `UserPromptSubmit` hook, only when the context exceeds 200k tokens |
 | Plugin enablement and ask rules for sensitive files | `.claude/settings.local.json` (git-ignored) | only during `/lore:init`, after the developer approves each change |
+| Project files of a new repository (skeleton, `README.md`, `.gitignore`, `CLAUDE.md`) and its first commit | the new repository | only during `/lore:new`, each after the developer approves the build plan, the `CLAUDE.md` text and the commit; generators and installs run only as approved, with pinned versions |
 | Repository registry for `/lore:ls` | `~/.claude/lore/registry.json`, with a copy in `.kb/.lore/repos.json` of initialized repositories | at session start in any git repository where the plugin is enabled: its path, remote URL (credentials stripped) and Lore configuration summary |
 
 Hooks run Node.js scripts shipped in the plugin's `tools/` folder, as readable source with no dependencies and no install step. Lore never reads files the developer marked as sensitive without asking, and never prints or stores secret values. `/lore:reset` clears Lore's data from a repository after showing what it removes. Details: [PRIVACY.md](PRIVACY.md). Security issues: see [SECURITY.md](SECURITY.md).

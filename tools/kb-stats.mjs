@@ -54,9 +54,9 @@ const now = Date.now() / 1000;
 let reqs = [];
 let tools = [];
 let scope;
-if (branch) {
+if (branch || phases.length) {
   sessions.forEach(function (s) {
-    const touches = s.requests.some(function (r) { return r[1] === branch; });
+    const touches = !branch || s.requests.some(function (r) { return r[1] === branch; });
     if (!touches) return;
     const from = phases.length ? phases[0].at : 0;
     const to = phases.length && phases[phases.length - 1].phase === 'done' ? phases[phases.length - 1].at : Infinity;
@@ -64,7 +64,7 @@ if (branch) {
     reqs = reqs.concat(s.requests.filter(function (r) { return inWin(r[0], r[1]); }));
     tools = tools.concat(s.tools.filter(function (t) { return inWin(t[0], t[1]); }));
   });
-  scope = (ticket ? ticket + ', ' : '') + 'branch ' + branch + (phases.length ? ', from the first phase_log time' : ', branch only (no phase_log)');
+  scope = (ticket ? ticket + ', ' : '') + (branch ? 'branch ' + branch : 'all branches') + (phases.length ? ', from the first phase_log time' : ', branch only (no phase_log)');
 } else {
   const since = now - days * 86400;
   sessions.forEach(function (s) {

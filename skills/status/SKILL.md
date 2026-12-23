@@ -30,4 +30,4 @@ First sentence: what the user should do next, e.g. "PROJ-123 is waiting for your
 - new or changed AI resources (they are raised in the AI resources step of the next `lore:start`, or now if the user wants);
 - configuration the next `lore:start` will ask for: the chat language (verdict `ask`), sensitive files (no `security:`), default models (no `models:`).
 
-Say how to continue: `/lore:start <id>` resumes from the brief. No open ticket: say so in one line and suggest `/lore:start <link>`.
+Say how to continue: `/lore:start <id>` resumes from the brief; a brief with `kind: new-repo` (a `lore:new` setup) resumes with `/lore:new`. No open ticket: say so in one line and suggest `/lore:start <link>`.

@@ -66,18 +66,29 @@ try {
       'No chat language chosen for this repo yet: lore:start and lore:init ask the user first, in the default AI language.');
   } catch (e) {}
   if (langNote) style = langNote + '\n\n' + style;
+  let boot = '';
+  try {
+    const y = fs.readFileSync(path.join(root, '.kb', 'lore.yaml'), 'utf8');
+    const bm = y.match(/^bootstrap:\s*([\w.-]+)/m);
+    if (bm) {
+      const brief = fs.readFileSync(path.join(root, '.kb', '.work', bm[1] + '.md'), 'utf8');
+      const pm = brief.match(/^phase:\s*(\S+)/m);
+      if (pm && pm[1] !== 'done') boot = '\n\nA new-repository setup is in progress (.kb/.work/' + bm[1] + '.md, phase ' + pm[1] + '): lore:new resumes it from its brief; finish it before starting tickets with lore:start.';
+    }
+  } catch (e) {}
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
       additionalContext: 'lore: this repo has a knowledge base at .kb/ (' + results.length + ' entries, ' + bad +
-        ' not fresh; list in .kb/INDEX.md). Use the lore:kb skill at ticket start and end; lore:start for the ticket workflow.' +
-        ai + (style ? '\n\n' + style : '')
+        ' not fresh; list in .kb/INDEX.md). ' + (boot ? '' : 'Use the lore:kb skill at ticket start and end; lore:start for the ticket workflow.') +
+        boot + ai + (style ? '\n\n' + style : '')
     }
   };
   const msgs = [];
   if (bad) msgs.push(bad + ' knowledge entries outdated');
   if (prune) msgs.push('consider /lore:prune (' + prune + ')');
-  if (aiNew) msgs.push(aiNew + ' AI resources new or changed, raised at the next ticket');
+  if (aiNew && !boot) msgs.push(aiNew + ' AI resources new or changed, raised at the next ticket');
+  if (boot) msgs.push('new-repository setup in progress, /lore:new resumes it');
   if (msgs.length) out.systemMessage = 'lore: ' + msgs.join(', ');
   if (skillMsg) out.systemMessage = out.systemMessage ? out.systemMessage + '\n' + skillMsg : skillMsg;
   process.stdout.write(JSON.stringify(out));

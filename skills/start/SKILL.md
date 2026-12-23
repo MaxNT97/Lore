@@ -6,7 +6,7 @@ argument-hint: "<ticket link | ticket id | description>"
 
 # lore:start
 
-Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("This repo is not initialized for lore; run /lore:init") and stop.
+Guard: if `.kb/lore.yaml` does not exist in the repo root, reply with one line ("This repo is not initialized for lore; run /lore:init", or `/lore:new` when the folder has no code yet) and stop. If it has `bootstrap: <brief>` and that brief is not `done`, a new-repository setup is still open: say so in one line and recommend `/lore:new` to finish it; start the ticket only if the user insists.
 
 Repo rules (CLAUDE.md, AGENTS.md, `.claude/rules`, `.agents/` guardrails and skills) override this workflow wherever they differ, except where the user decided otherwise under `ai_resources` in `.kb/lore.yaml`; safety rules always win. Talk to the user briefly, in the chat language in `.kb/lore.yaml` (`chat_language`), or in the brief's `chat_language` when the user chose one for this ticket only. Report progress as `.kb/.lore/refs/reporting.md` describes (status symbols, full dashboard at start, resume and phase change; a short step report between steps; the approval-gate form when the user decides). Read it once at the start of the ticket. Data security follows `.kb/.lore/refs/security.md` in every phase and role: sensitive files are opened only after the user agrees, secrets and user data never appear in chat, `.kb`, the brief, commits or MRs.
 

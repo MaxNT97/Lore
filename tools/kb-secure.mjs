@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { findRoot, kbDir, git } from './kb-lib.mjs';
+import { findRoot, kbDir, git, stampAiDecisions } from './kb-lib.mjs';
 
 export const STANDARD = ['.env', '.env.*', '.npmrc', '.yarnrc.yml', '.netrc', '.git-credentials', '*.pem', '*.key',
   '*.p12', '*.pfx', '*.jks', '*.keystore', 'id_rsa*', 'id_ed25519*', 'credentials*', 'secrets.*', '*.secret*',
@@ -101,6 +101,10 @@ function writeRules(root, patterns) {
   fs.mkdirSync(path.dirname(ownedPath(root)), { recursive: true });
   if (added.length) fs.writeFileSync(ownedPath(root), JSON.stringify(added, null, 2) + '\n');
   else { try { fs.unlinkSync(ownedPath(root)); } catch (e) {} }
+  try {
+    const y = fs.readFileSync(path.join(kbDir(root), 'lore.yaml'), 'utf8');
+    if (/path:\s*\.claude\/settings\.local\.json[^\n]*lore's ask rules/.test(y)) stampAiDecisions(root, ['.claude/settings.local.json']);
+  } catch (e) {}
   return mine;
 }
 
