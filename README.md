@@ -8,6 +8,24 @@ The framework is built on three pillars:
 - **Workflow Governance**: standardizes how tickets are handled, so that the developer approves every key decision and results are evaluated independently of their author.
 - **Token Observability**: measures token consumption per ticket and identifies sources of waste.
 
+## Quick start
+
+You need Claude Code, git and Node.js 12 or later, on macOS, Linux or Windows (with Git for Windows). Run these in a terminal, inside the repository you work on:
+
+```bash
+claude plugin marketplace add MaxNT97/Lore
+claude plugin install lore@lore --scope local
+```
+
+Open a new Claude Code session in that repository, then:
+
+```
+/lore:init            survey the repository once: conventions, tests, AI configuration
+/lore:start PROJ-123  take a ticket by ID, link or a short description
+```
+
+Lore asks before every decision and writes only to `.kb/` in the repository, which it keeps out of git. A small ticket is a good first try. Details: [Installation](#installation), [Usage](#usage).
+
 ## Context and problems
 
 When an AI agent is used regularly on the same repository, its limits are not in writing code. They lie in three places. The agent does not retain what it has learned. Its workflow lacks control. Its operating cost is not measured. The specific problems and their impact:
@@ -78,7 +96,7 @@ Phase C  Evaluation      independent review → independent QC → developer con
 
 ## Installation
 
-Requirements: Claude Code, git and Node.js 12 or later. Without Node.js, Lore still works, but it cannot check knowledge status or measure tokens.
+Requirements: Claude Code, git and Node.js 12 or later. Without Node.js, Lore still works, but it cannot check knowledge status or measure tokens. On Windows, Lore needs Git for Windows: its hooks and commands run in Git Bash, which Claude Code uses when Git for Windows is installed. If Claude Code cannot find Git Bash, set `CLAUDE_CODE_GIT_BASH_PATH` as the Claude Code setup guide describes.
 
 Add the marketplace from GitHub, once per machine. `MaxNT97/Lore` is the GitHub shorthand for https://github.com/MaxNT97/Lore:
 
@@ -99,6 +117,8 @@ Update to a new version:
 ```bash
 claude plugin marketplace update lore && claude plugin update lore@lore
 ```
+
+Each `&&` line above also runs in Git Bash on Windows; in PowerShell, run the two commands one after the other.
 
 If you use the Claude desktop app and the terminal has no `claude` command, call the CLI by its full path. On macOS:
 
@@ -139,8 +159,8 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.14.1, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
-- **Operating systems:** macOS and Linux only, because the hooks use shell syntax.
+- **Version 0.15.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Operating systems:** macOS and Linux; Windows with Git for Windows, since the hooks run in Git Bash. Windows support follows Claude Code's documented hook behavior and has been checked by simulation, not yet on a Windows machine. Without Git Bash, Claude Code runs hooks in PowerShell, where Lore's hooks fail with an error message: knowledge status, the session-start sync and token measurement are then unavailable.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
 - **Role of automated review:** Lore's review and QC are a first-pass filter. They do not replace human reviewers and QC.

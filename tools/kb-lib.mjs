@@ -18,7 +18,25 @@ export function git(cwd, args) {
 }
 
 export function findRoot(start) {
-  return git(start || process.cwd(), ['rev-parse', '--show-toplevel']);
+  const top = git(start || process.cwd(), ['rev-parse', '--show-toplevel']);
+  return top ? path.resolve(top) : top;
+}
+
+export function gitBash() {
+  if (process.platform !== 'win32') return null;
+  const env = process.env;
+  const list = [env.CLAUDE_CODE_GIT_BASH_PATH];
+  [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs')].forEach(function (d) {
+    if (d) list.push(path.join(d, 'Git', 'bin', 'bash.exe'));
+  });
+  for (let i = 0; i < list.length; i++) { if (list[i] && fs.existsSync(list[i])) return list[i]; }
+  return null;
+}
+
+function managedSettingsFile() {
+  if (process.platform === 'darwin') return '/Library/Application Support/ClaudeCode/managed-settings.json';
+  if (process.platform === 'win32') return path.join(process.env.ProgramFiles || 'C:\\Program Files', 'ClaudeCode', 'managed-settings.json');
+  return '/etc/claude-code/managed-settings.json';
 }
 
 export function kbDir(root) {
@@ -819,7 +837,7 @@ export function removeUserSkill() {
 export function detectLanguage(root) {
   const home = process.env.LORE_HOME || os.homedir();
   const files = [
-    { file: process.platform === 'darwin' ? '/Library/Application Support/ClaudeCode/managed-settings.json' : '/etc/claude-code/managed-settings.json', source: 'managed settings' },
+    { file: managedSettingsFile(), source: 'managed settings' },
     { file: root ? path.join(root, '.claude', 'settings.json') : '', source: '.claude/settings.json' },
     { file: path.join(home, '.claude', 'settings.json'), source: '~/.claude/settings.json' }
   ];

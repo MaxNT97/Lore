@@ -32,8 +32,9 @@ if (!target) usage();
 
 const entries = loadEntries(root);
 const abs = path.resolve(process.cwd(), target);
+const relTarget = target.split(path.sep).join('/');
 const entry = entries.filter(function (e) {
-  return e.meta.id === target || e.file === abs || e.rel === target || path.join(kbDir(root), target) === e.file;
+  return e.meta.id === target || e.file === abs || e.rel === relTarget || path.join(kbDir(root), target) === e.file;
 })[0];
 if (!entry) usage('entry not found: ' + target);
 

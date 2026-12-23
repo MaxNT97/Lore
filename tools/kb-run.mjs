@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
-import { findRoot, isInited, kbDir, git } from './kb-lib.mjs';
+import { findRoot, isInited, kbDir, git, gitBash } from './kb-lib.mjs';
 
 function usage(msg) {
   if (msg) console.error(msg);
@@ -41,8 +41,9 @@ const logFile = path.join(dir, name + '.log');
 const jsonFile = path.join(dir, name + '.json');
 const fd = fs.openSync(logFile, 'w');
 const t0 = Date.now();
-const res = cmd.length === 1
-  ? spawnSync(cmd[0], { cwd: process.cwd(), shell: true, stdio: ['ignore', fd, fd], env: Object.assign({}, process.env, { FORCE_COLOR: '0', CI: process.env.CI || '1' }) })
+const winShell = process.platform === 'win32' ? (gitBash() || true) : null;
+const res = cmd.length === 1 || winShell
+  ? spawnSync(cmd.length === 1 ? cmd[0] : cmd.map(function (a) { return /^[\w@%+=:,.\/-]+$/.test(a) ? a : '"' + a.replace(/(["\\$`])/g, '\\$1') + '"'; }).join(' '), { cwd: process.cwd(), shell: winShell || true, stdio: ['ignore', fd, fd], env: Object.assign({}, process.env, { FORCE_COLOR: '0', CI: process.env.CI || '1' }) })
   : spawnSync(cmd[0], cmd.slice(1), { cwd: process.cwd(), stdio: ['ignore', fd, fd], env: Object.assign({}, process.env, { FORCE_COLOR: '0', CI: process.env.CI || '1' }) });
 fs.closeSync(fd);
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
@@ -60,7 +61,7 @@ function addKey(k, more) {
 }
 function shown(p) {
   const abs = path.resolve(process.cwd(), p);
-  return abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : p;
+  return abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs).split(path.sep).join('/') : p;
 }
 
 let eslintFile = null;
