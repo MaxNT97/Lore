@@ -1,6 +1,6 @@
 {
   "name": "lore",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "AI engineering framework for Claude Code: codebase knowledge with git-based staleness tracking, a governed ticket workflow, and token observability",
   "author": {
     "name": "max",
@@ -12,5 +12,6 @@
   ],
   "homepage": "https://github.com/MaxNT97/Lore",
   "repository": "https://github.com/MaxNT97/Lore",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "icon": ".claude-plugin/icon.png"
 }
