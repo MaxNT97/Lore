@@ -66,7 +66,7 @@ Before 7a, and again before 7c, the transition question recommends compacting fi
    7. **Verification**: automated tests against the baseline, each acceptance criterion of the spec and how it was verified, review and how its findings were settled, QC results and manual cases still to run.
    8. **Decisions**: the chosen approach and the main rejected one, with the deciding reason; any deviation from the locked brief.
    9. **Handover**: commit and MR state, knowledge saved, token usage, each in a line.
-   10. **Remaining work**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line.
+   10. **Remaining work**: what the user still has to do (push, open the MR, manual QC cases, rebase), as the closing line, followed by: when reviewers comment on the MR, `/lore:feedback <ticket>` handles them.
 
    Skip a part only when it does not apply. No retelling of the process. Self-review the report against the document rules before sending it. Then set `phase: done` in the brief.
 

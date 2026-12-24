@@ -95,6 +95,15 @@ lines.forEach(function (line, i) {
   }
 });
 
+if (!keys.length && code !== 0) {
+  const ai = lines.findIndex(function (l) { return /^\s*(?:Uncaught )?AssertionError\b/.test(l); });
+  if (ai >= 0) {
+    const at = lines.slice(ai + 1).find(function (l) { return /^\s+at .+[\\/][^\\/]+:\d+:\d+\)?\s*$/.test(l) && !/node:internal|internal[\\/]/.test(l); });
+    const loc = at ? at.replace(/^.*?([^\\/(\s]+:\d+):\d+\)?\s*$/, "$1") : "";
+    addKey("assert " + (loc || lines[ai].trim().slice(0, 80)), lines.slice(ai, ai + 6));
+  }
+}
+
 let generic = [];
 if (!keys.length && code !== 0) {
   generic = lines.filter(function (l) { return /\b(error|failed|failure|exception)\b/i.test(l); }).slice(0, 15);
