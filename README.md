@@ -138,7 +138,7 @@ Initialize Lore for the repository, then start a ticket:
 /lore:status          current state and next step
 ```
 
-While a ticket is in progress, the developer responds in plain language, in any language, for example by clicking an option or typing "option 2", "lock", "commit". Type `/lore:` to see the command list.
+While a ticket is in progress, the developer responds in plain language, in any language, for example by clicking an option or typing "option 2", "lock", "commit". To talk a step through before deciding it, run `/lore:discuss`; the step stays open until the developer goes back to it. Type `/lore:` to see the command list.
 
 | Group | Command | Purpose |
 |---|---|---|
@@ -149,6 +149,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 | | `/lore:reset` | Re-initialize; parts not kept are moved to `.kb/.backup/` |
 | Tickets | `/lore:start <ID \| link \| description>` | Handle a ticket through the three phases |
 | | `/lore:status [ticket]` | Current phase, open questions, next step |
+| | `/lore:discuss [topic]` | Talk the open step through before deciding it; the step's question returns when the developer goes back |
 | | `/lore:debug [ticket \| sample] [--auto]` | Simulate a ticket through the workflow without side effects, with a trace of each step |
 | | `/lore:review [branch \| MR]` | Independently review any change. On someone else's branch, Lore only drafts comments and never changes code |
 | | `/lore:mr [ticket]` | Draft a merge request following the repository's template |
@@ -162,7 +163,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.16.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.17.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux; Windows with Git for Windows, since the hooks run in Git Bash. Windows support follows Claude Code's documented hook behavior and has been checked by simulation, not yet on a Windows machine. Without Git Bash, Claude Code runs hooks in PowerShell, where Lore's hooks fail with an error message: knowledge status, the session-start sync and token measurement are then unavailable.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.

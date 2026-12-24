@@ -55,7 +55,7 @@ Propose S, M or L from the brief, with the one or two facts that decide it (the 
 
 ## A4. Stack
 
-When the brief already fixes the stack (the user named the language, runtime or framework), don't compare alternatives: confirm it in one message with the installed version checked locally (e.g. `python3 --version`), the test framework and whether a generator will be used, and flag a version past its upstream end of life as a judgment. Otherwise present 2–3 viable stacks (one when the constraints leave only one, and say why). For each: language, framework, runtime version, package manager, test framework, and whether an official generator exists (its exact command and current stable version, read from the official source now). Compare them in one table:
+When the brief already fixes the stack (the user named the language, runtime or framework), don't compare alternatives: confirm it in one message with the installed version checked locally (e.g. `python3 --version`), the test framework and whether a generator will be used, and flag a version past its upstream end of life as a judgment. Otherwise present 2–3 viable stacks (one when the constraints leave only one, and say why). For each: language, framework, runtime version, package manager, test framework, whether an official generator exists (its exact command and current stable version, read from the official source now), the hosting target, and the data store when the hosting model constrains it. Compare them in one table:
 
 | criterion | option 1 | option 2 |
 |---|---|---|
@@ -71,7 +71,7 @@ Recommend one with the deciding reasons. Ask one decision: the stack, including 
 ## A5. Architecture
 
 - S: one paragraph and a short arrow diagram of the main parts and data flow, followed in the same message by the conventions of step A6 (only the rows that apply); one approval covers both: `Approve (Recommended)`, `Edit`.
-- M and L: follow `${CLAUDE_PLUGIN_ROOT}/skills/design/SKILL.md` from the brief (no exemplars exist yet; say so). Present its options and recommendation; one decision: the shape. L adds the package or service boundaries and their dependencies.
+- M and L: follow `${CLAUDE_PLUGIN_ROOT}/skills/design/SKILL.md` from the brief (no exemplars exist yet; say so). Present its options and recommendation; one decision: the shape, which names where each part runs and where data is stored. L adds the package or service boundaries and their dependencies.
 
 Record the chosen shape under `## Decisions`, with what was deliberately left out of the MVP.
 

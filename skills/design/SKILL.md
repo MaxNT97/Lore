@@ -58,6 +58,6 @@ One message, in this order:
 3. **Options**: 2–3 when shapes compete, otherwise one. For each: a short arrow diagram of components and data flow, then a table `decision | from question | style follows`.
 4. **Comparison table** for options: the lore:start gate 3 criteria plus "complexity relative to the size of the problem".
 5. **What can wait**: layers or capabilities deliberately left out of the MVP and when they would be needed.
-6. Last line: "Which option do you choose?"
+6. Then ask which option to build through `AskUserQuestion`, the recommended one first; when a flow called this skill, as that flow describes.
 
 Never decide for the user. With a spec, each decision traces to an `R…`.

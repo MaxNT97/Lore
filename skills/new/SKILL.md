@@ -8,7 +8,7 @@ argument-hint: "<idea or short description>"
 
 Turns an idea into a repository that runs, with its decisions recorded and its first tickets ready for `lore:start`. An existing repo has conventions to discover; a new one has conventions to decide, so this flow asks the user for every decision and writes the answers into the code, `CLAUDE.md` and `.kb/`.
 
-Before the first message, read `${CLAUDE_PLUGIN_ROOT}/style.md` (unless the session already shows the lore style) and these sections of `${CLAUDE_PLUGIN_ROOT}/skills/start/SKILL.md`: Checkpoints, Steps and interruptions, Questions to the user, Token rules. Follow them throughout: one decision per message with its context, options and recommendation written before the dialog, a checkpoint at every step, never moving on by yourself, every interruption recorded. Talk in the chat language (step A1); documents use the document register.
+Before the first message, read `${CLAUDE_PLUGIN_ROOT}/style.md` (unless the session already shows the lore style) and these sections of `${CLAUDE_PLUGIN_ROOT}/skills/start/SKILL.md`: Checkpoints, Steps and interruptions, Questions to the user, Token rules. Follow them throughout: one decision per message with its context, options and recommendation written before the dialog, a checkpoint at every step, never moving on by yourself, every interruption recorded, and `/lore:discuss` available at every step to talk it through before deciding. Talk in the chat language (step A1); documents use the document register.
 
 Transitions: in this flow each step's own approval carries the go-ahead to the next step, so no separate "move on?" question follows it; its dialog keeps the free-text field open for questions. The only transition questions are the lock (end of Phase A) and the end of Phase B, where compacting is offered.
 
@@ -25,7 +25,7 @@ The repository is the user's own and has no team rules yet, so some of lore's us
 
 ## Preflight and resume
 
-1. If `.kb/lore.yaml` has `bootstrap: <brief>` and that brief's `phase` is not `done`, read the brief and continue from its `phase` and `step`. Read the phase file (below) before acting.
+1. If `.kb/lore.yaml` has `bootstrap: <brief>` and that brief's `phase` is not `done`, read the brief and continue from its `phase` and `step`. Read the phase file (below) before acting. A brief with `discussing:` resumes the discussion of that step, as `lore:discuss` describes.
 2. Otherwise look at the folder (`ls -A`, `git rev-parse --show-toplevel`, `git log -1`):
    - empty, or only `.git/`, `.claude/`, `.kb/`: start Phase A.
    - a repository with commits or source files: it already exists. Say so in one line and suggest `/lore:init`; stop unless the user insists, in which case only Phase A runs, as a design for a new part of that repo.
@@ -87,4 +87,4 @@ At the start of each phase, and on resume, read its file: `${CLAUDE_PLUGIN_ROOT}
 
 ## Reporting
 
-Each step ends with a short report: what was decided or done, what is next. At the start, on resume and at each phase change, show a compact dashboard: the phases with `✓` done, `▶` current, `·` pending, the current step by name, and the open questions in words. Model and compact: Phase A runs in the main session; the lock and the end of Phase B offer compacting first as the recommended option (size S: only the lock), as the Token rules of `lore:start` describe.
+Each step ends with a short report: what was decided or done, what is next. At the start, on resume and at each phase change, show a compact dashboard: the phases with `✓` done, `▶` current, `·` pending, the current step by name, and the open questions in words. While the brief has `discussing:`, the current step adds `discussing <topic>` and a line below says the user goes back to the decision when ready. Model and compact: Phase A runs in the main session; the lock and the end of Phase B offer compacting first as the recommended option (size S: only the lock), as the Token rules of `lore:start` describe.

@@ -65,7 +65,7 @@ Phase B  Implement     ○
 Phase C  Review & QC   ○
 ```
 
-Below the block, two lines only when they apply: `Waiting for: <what the user must decide or provide>` and `Next: <next step>`. The bar is 20 cells, filled in proportion to finished steps over counted steps.
+Below the block, two lines only when they apply: `Waiting for: <what the user must decide or provide>` and `Next: <next step>`. While the brief has `discussing:`, the current step reads `◉ <step>  discussing <topic>` and `Waiting for:` says the user is to go back to the decision when ready. The bar is 20 cells, filled in proportion to finished steps over counted steps.
 
 ## Step report
 
