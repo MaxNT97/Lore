@@ -1,5 +1,5 @@
 {
-  "description": "lore: sync .kb/.lore, report stale knowledge entries, record token usage, flag a large context",
+  "description": "lore: sync .kb/.lore, report stale knowledge entries, record token usage, flag a large context, keep the workflow state through compaction",
   "hooks": {
     "SessionStart": [
       {
@@ -30,6 +30,17 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/tools/context-hook.mjs\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/tools/precompact-hook.mjs\" || true",
             "timeout": 10
           }
         ]

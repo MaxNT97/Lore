@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, detectLanguage, readLoreLanguage, cleanRuns, pruneHint } from './kb-lib.mjs';
+import { findRoot, isInited, runCheck, syncKit, aiStatus, updateRegistry, detectLanguage, readLoreLanguage, cleanRuns, pruneHint, workInProgress, describeWork } from './kb-lib.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const syncOnly = process.argv.indexOf('--sync') >= 0;
@@ -76,12 +76,20 @@ try {
       if (pm && pm[1] !== 'done') boot = '\n\nA new-repository setup is in progress (.kb/.work/' + bm[1] + '.md, phase ' + pm[1] + '): lore:new resumes it from its brief; finish it before starting tickets with lore:start.';
     }
   } catch (e) {}
+  let resume = '';
+  if (input.source === 'compact') {
+    try {
+      const work = workInProgress(root);
+      if (work.length) resume = '\n\nThe context was just compacted. Lore work in progress: ' + work.slice(0, 10).map(describeWork).join('; ') +
+        '. Before replying, re-read the brief or work file of the item this session works on (and its flow\'s phase file), continue from its step, and do not ask settled decisions again.';
+    } catch (e) {}
+  }
   const out = {
     hookSpecificOutput: {
       hookEventName: 'SessionStart',
       additionalContext: 'lore: this repo has a knowledge base at .kb/ (' + results.length + ' entries, ' + bad +
         ' not fresh; list in .kb/INDEX.md). ' + (boot ? '' : 'Use the lore:kb skill at ticket start and end; lore:start for the ticket workflow.') +
-        boot + ai + (style ? '\n\n' + style : '')
+        boot + resume + ai + (style ? '\n\n' + style : '')
     }
   };
   const msgs = [];

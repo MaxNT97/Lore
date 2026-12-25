@@ -164,7 +164,7 @@ While a ticket is in progress, the developer responds in plain language, in any 
 
 ## Scope and limitations
 
-- **Version 0.18.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
+- **Version 0.19.0, experimental.** The tools and hooks have been verified on sample repositories and on real transcripts, but few real tickets have gone through the full workflow.
 - **Operating systems:** macOS and Linux; Windows with Git for Windows, since the hooks run in Git Bash. Windows support follows Claude Code's documented hook behavior and has been checked by simulation, not yet on a Windows machine. Without Git Bash, Claude Code runs hooks in PowerShell, where Lore's hooks fail with an error message: knowledge status, the session-start sync and token measurement are then unavailable.
 - **Knowledge scope:** the knowledge base belongs to each developer and is not shared between members of the same repository.
 - **Measurement:** token figures are based on the Claude Code transcript format. This format is not an official API and may change between versions. Figures are in tokens and are not converted to cost.
@@ -181,6 +181,7 @@ Lore runs entirely on the developer's machine. It sends nothing to any server an
 | Copies of Lore's tools and references | `.kb/.lore/bin`, `.kb/.lore/refs` | at session start, by the `SessionStart` hook |
 | Token usage summaries | `.kb/.lore/usage/` | after each turn, by the `Stop` hook: counts and metadata only (time, branch, model, role, token counts, tool names, result sizes, an opaque hash per file read), never prompts, replies, commands, file names or contents |
 | Test and lint logs | `.kb/.lore/runs/`, deleted after 14 days | when a command runs through `kb-run` |
+| Instructions for the compaction summary (which ticket, step and open question to keep) | passed to the summary, nothing stored | before each compaction, manual or automatic, by the `PreCompact` hook, read from `.kb/.work` |
 | A note on context size | injected into the session, nothing stored | before each prompt, by the `UserPromptSubmit` hook, only when the context exceeds 200k tokens |
 | Plugin enablement and ask rules for sensitive files | `.claude/settings.local.json` (git-ignored) | only during `/lore:init`, after the developer approves each change |
 | Project files of a new repository (skeleton, `README.md`, `.gitignore`, `CLAUDE.md`) and its first commit | the new repository | only during `/lore:new`, each after the developer approves the build plan, the `CLAUDE.md` text and the commit; generators and installs run only as approved, with pinned versions |

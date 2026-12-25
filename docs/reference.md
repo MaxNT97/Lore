@@ -164,7 +164,9 @@ domains:
 
 `kb-pick` selects entries by file path instead of reading the whole index. The priority is an exact source match, then the same directory, then the domain. By default it returns at most six entries plus the lists of conventions and playbooks.
 
-At the start of each session in an initialized repository, the SessionStart hook recopies `.kb/.lore/` if the plugin has changed, deletes `kb-run` logs older than 14 days, runs `kb-check`, reports the number of outdated entries when there are any, suggests `/lore:prune` when the knowledge base has more than 50 entries or 5 or more outdated ones, and injects the repository's chat language, the developer's AI configuration decisions and the Lore style into the session. On its first run after the update to the `/lore:<command>` form, it also removes the former `/lore` dispatcher from `~/.claude/skills/lore`, but only when that file is Lore's own.
+At the start of each session in an initialized repository, the SessionStart hook recopies `.kb/.lore/` if the plugin has changed, deletes `kb-run` logs older than 14 days, runs `kb-check`, reports the number of outdated entries when there are any, suggests `/lore:prune` when the knowledge base has more than 50 entries or 5 or more outdated ones, and injects the repository's chat language, the developer's AI configuration decisions and the Lore style into the session. After a compaction it also lists the work in progress and points the session back to its brief.
+
+Before every compaction, manual or automatic, the PreCompact hook lists the work in progress in `.kb/.work` (open tickets, a new-repository setup, team review rounds, with their step and any discussion) and tells the summary what to keep: the item, the open step and question, the developer's answers not yet written to the brief, and pending questions for later steps. It leaves out file contents and logs, which are re-read from the brief and `.kb/.lore/runs`. It stores nothing.
 
 ### Entry format
 
@@ -245,7 +247,7 @@ Token use is reduced by design:
 - Broad exploration is delegated to the Explore subagent on a low-cost model (haiku), which returns only conclusions with file:line.
 - Knowledge is selected by path with `kb-pick`. Fresh entries are trusted as they are; for stale entries only the source diff is read.
 - The ticket workflow is split by phase: `lore:start` holds the rules for every phase, and the steps of each phase are in `phase-a.md`, `phase-b.md` and `phase-c.md` under `.kb/.lore/refs/`, read when that phase starts. After `/compact` at the lock, Phase B carries only the shared rules and its own steps.
-- Compacting is the recommended option at the lock, before review and before QC, and at the next transition whenever the `UserPromptSubmit` hook notes that the context is over 200k tokens. The brief and the spec carry every decision, so the work resumes from them.
+- Compacting is the recommended option at the lock, before review and before QC, and at the next transition whenever the `UserPromptSubmit` hook notes that the context is over 200k tokens. The brief and the spec carry every decision, so the work resumes from them. Compacting by hand only saves tokens: when the developer skips it, Claude Code compacts on its own near its limit, and the PreCompact hook keeps the workflow state through it.
 - No model call is spent only on bookkeeping: brief, spec and task-list updates ride along with the step's real work or its question, and progress is recorded once per step.
 - One ticket per session.
 

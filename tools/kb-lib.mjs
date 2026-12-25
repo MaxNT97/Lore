@@ -862,6 +862,35 @@ export const RUNS_KEEP_DAYS = 14;
 export const PRUNE_ENTRIES = 50;
 export const PRUNE_NOT_FRESH = 5;
 
+export function workInProgress(root) {
+  const work = path.join(kbDir(root), '.work');
+  const out = [];
+  let names = [];
+  try { names = fs.readdirSync(work); } catch (e) { return out; }
+  names.filter(function (f) { return /^[^.]+(\.feedback)?\.md$/.test(f); }).sort().forEach(function (f) {
+    let m = null;
+    try { m = (parseEntry(fs.readFileSync(path.join(work, f), 'utf8')) || {}).meta; } catch (e) {}
+    if (!m) return;
+    const feedback = /\.feedback\.md$/.test(f);
+    if (feedback ? !m.step || String(m.step) === 'close' : String(m.phase || '') === 'done') return;
+    out.push({
+      file: '.kb/.work/' + f,
+      id: String(m.ticket || f.replace(/(\.feedback)?\.md$/, '')),
+      kind: feedback ? 'team review' : (m.kind === 'new-repo' ? 'new repository' : 'ticket'),
+      phase: feedback ? '' : String(m.phase || '?'),
+      step: String(m.step || ''),
+      round: feedback ? String(m.round || '') : '',
+      discussing: m.discussing ? String(m.discussing) : ''
+    });
+  });
+  return out;
+}
+
+export function describeWork(w) {
+  return w.id + ' (' + w.kind + (w.phase ? ', phase ' + w.phase : '') + (w.round ? ', round ' + w.round : '') +
+    (w.step ? ', step ' + w.step : '') + (w.discussing ? ', discussing: ' + w.discussing : '') + ') in ' + w.file;
+}
+
 export function cleanRuns(root, days) {
   const keep = (days || RUNS_KEEP_DAYS) * 86400000;
   const cutoff = Date.now() - keep;
